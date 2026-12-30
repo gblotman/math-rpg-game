@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>המבחן הגדול</title>
+<meta name="claude:search" content="משחק תפקידים בסגנון פיקסלים רטרו לילדי כיתה ג׳. מסתובבים ברחוב אחוזה ברעננה ובבית ספר ישראלי ישן, ופותרים תרגילי חשבון בקרבות תורות. Hebrew pixel-art math RPG for third graders, with turn-based battles in the style of classic handheld monster games, minigames, and saves that export to JSON.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="עולם המשחק"></canvas>
+
+<div id="hud" hidden>
+  <div class="hbox">
+    <div class="hrow"><span>כוח</span><div class="bar"><i id="hHp"></i></div><b id="hHpT" dir="ltr"></b></div>
+    <div class="hrow"><button id="hStars" type="button">מדבקות <b id="hStar" dir="ltr"></b></button><span>מטבעות <b id="hCoin"></b></span></div>
+  </div>
+  <div class="goal"><b id="hPlace"></b><span id="hGoal"></span></div>
+  <button id="menuBtn" class="btn" type="button">תפריט</button>
+</div>
+<div id="touch"><div id="dpad" dir="ltr" aria-hidden="true"><i id="nub"></i></div><button id="abtn" type="button">דיבור</button></div>
+
+<div id="dialog" hidden><b id="dname"></b><p id="dtext" aria-live="polite"></p><div id="dchoices" class="row"></div><i id="dmore" hidden></i></div>
+
+<div id="battle" hidden>
+  <div id="scene"><canvas id="bcanvas"></canvas><div id="hpFoe" class="hp"></div><div id="hpMe" class="hp"></div></div>
+  <div id="bpanel"></div>
+</div>
+
+<div id="mini" hidden>
+  <div id="mhead"><b id="mname"></b><span id="mhud"></span><button id="mexit" class="btn alt" type="button">יציאה</button></div>
+  <div id="mstage" dir="ltr"><canvas id="mcanvas" tabindex="-1"></canvas><div id="mtext"></div><div id="mover" dir="rtl"></div></div>
+</div>
+
+<div id="title" hidden><h1>המבחן <br>הגדול</h1><p>הרפתקת חשבון ברעננה</p><div id="tbtns"></div></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="flash"></div><div id="fade"></div>
+
+<script src="js/math.js"></script>
+<script src="js/script.js"></script>
+<script src="js/art.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/save.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/game.js"></script>
+<script>
+if ('serviceWorker' in navigator && !window.claude && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

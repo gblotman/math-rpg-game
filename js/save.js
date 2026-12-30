@@ -1,0 +1,34 @@
+/* שמירה ב-localStorage, ייצוא וייבוא של קובץ JSON.
+   לא לשנות את KEY ואת המזהים שבתוך השמירה, אחרת שמירות ישנות יאבדו. */
+const Save = (() => {
+  const KEY = 'raanana-math-rpg-save-v1', GAME = 'raanana-math-rpg';
+  const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
+  const fresh = hero => ({ v: 1, hero: hero || 'boy', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, stickers: {}, flags: {}, stats: {}, best: {}, opts: { sfx: true, music: false } });
+  const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
+  /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
+  function clean(s) {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    const f = fresh(s.hero === 'girl' ? 'girl' : 'boy'), o = x => x && typeof x === 'object' ? x : {};
+    f.lvl = int(s.lvl, 1, 50, 1); f.xp = int(s.xp, 0, 99999, 0); f.coins = int(s.coins, 0, 99999, 0); f.hp = int(s.hp, 1, maxHp(f), maxHp(f));
+    const at = s.map === 'art' ? 'class1' : s.map; // חדר האמנות של גרסה 0.1 הוחלף בכיתה ג׳1
+    if (Maps.ids.includes(at)) { f.map = at; f.x = int(s.x, 0, 2000, f.x); f.y = int(s.y, 0, 2000, f.y); }
+    for (const k in f.items) f.items[k] = int(o(s.items)[k], 0, 99, 0);
+    f.hats = (Array.isArray(s.hats) ? s.hats : []).filter(h => SCRIPT.items[h]?.hat); f.hat = f.hats.includes(s.hat) ? s.hat : null;
+    for (const t of TOP) { if (o(s.stickers)[t]) f.stickers[t] = 1; const q = o(s.stats)[t]; if (q) { const n = int(q.n, 0, 1e6, 0); f.stats[t] = { n, ok: int(q.ok, 0, n, 0) }; } }
+    for (const k of ['intro', 'won']) if (o(s.flags)[k]) f.flags[k] = 1;
+    for (const k of ['hoops', 'pits', 'dodge']) if (o(s.best)[k]) f.best[k] = int(s.best[k], 0, 9999, 0);
+    f.opts = { sfx: o(s.opts).sfx !== false, music: !!o(s.opts).music };
+    return f;
+  }
+  const maxHp = s => 40 + (s.lvl - 1) * 5;
+  const load = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } };
+  const store = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } };
+  const text = s => JSON.stringify({ game: GAME, version: 1, savedAt: new Date().toISOString(), save: s }, null, 2);
+  const parse = t => { try { const j = JSON.parse(t); return j?.game === GAME ? clean(j.save) : null; } catch { return null; } };
+  async function exportFile(s) {
+    const d = new Date(), p = n => String(n).padStart(2, '0'), filename = `math-rpg-save-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`, data = text(s);
+    if (window.claude?.use) { const dl = await window.claude.use('downloads'); if (!dl) return false; await dl.save({ filename, data }); return true; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+  }
+  return { fresh, load, store, text, parse, exportFile, maxHp, TOP };
+})();

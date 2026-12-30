@@ -1,0 +1,127 @@
+/* העולם: מפה, תנועה, שיחות, תפריט ושמירה */
+const Game = (() => {
+  const cv = $('#world'), g = cv.getContext('2d'); let S, map, P, floor, scale = 3, VW, VH, last = 0, busy = false, grace = 0, saveT = 0, cam = { x: 0, y: 0 }, time = 0;
+  const keys = new Set(), pad = { x: 0, y: 0 };
+  function resize() { const d = Math.min(3, devicePixelRatio || 1), w = innerWidth * d, H = innerHeight * d; scale = Math.max(2, Math.round(Math.min(w / 11.5, H / 14.5) / 16)); cv.width = w; cv.height = H; VW = Math.ceil(w / scale); VH = Math.ceil(H / scale); }
+  const need = () => 7 - Object.keys(S.stickers).length;
+  const fill = t => t.replace('{n}', need());
+
+  function loadMap(id, x, y, dir) {
+    map = Maps.get(id); const c = document.createElement('canvas'); c.width = map.w * 16; c.height = map.h * 16; const f = c.getContext('2d');
+    map.g.forEach((row, y) => row.forEach((n, x) => { f.setTransform(1, 0, 0, 1, x * 16, y * 16); Art.ground[n]((a, b, w, h, col) => { f.fillStyle = col; f.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); }, x, y); })); f.setTransform(1, 0, 0, 1, 0, 0);
+    map.paint?.((a, b, w, h, col) => { f.fillStyle = col; f.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); });
+    floor = c; map.objs.sort((a, b) => a.base - b.base); P = { x, y, dir: dir || 'down', step: 0, moving: false }; map.foes.forEach(e => Object.assign(e, { t: Math.random() * 6, dir: 1, vx: 0, vy: 0, wait: 0 })); map.npcs.forEach(n => map.solids.push([n.x - 6, n.y - 8, 12, 9]));
+    if (id === 'office' && S.flags.won) map.foes.forEach(e => e.calm = 1);
+    S.map = id; S.x = x; S.y = y; grace = 1.6; Sound.music(map.music); hud(); if (hits(P.x, P.y)) rescue();
+  }
+  /* שמירה ישנה או ערוכה יכולה להציב אותנו בתוך קיר: חוזרים הביתה */
+  function rescue() { if (map.id !== 'home' || P.x !== 104 || P.y !== 124) loadMap('home', 104, 124, 'down'); }
+  const hits = (x, y) => map.solids.some(([a, b, w, h]) => x + 5 > a && x - 5 < a + w && y > b && y - 6 < b + h);
+
+  function hud() {
+    if (!S) return; $('#hud').hidden = false; const m = Save.maxHp(S); $('#hHp').style.width = S.hp / m * 100 + '%'; $('#hHpT').textContent = `${S.hp}/${m}`; $('#hCoin').textContent = S.coins; $('#hStar').textContent = `${7 - need()}/7`; $('#hPlace').textContent = map.name;
+    $('#hGoal').textContent = S.flags.won ? SCRIPT.goal.end : !need() ? SCRIPT.goal.boss : ['town', 'home', 'shop'].includes(map.id) && need() === 7 ? SCRIPT.goal.start : SCRIPT.goal.hunt;
+  }
+  const save = () => { if (!S || !P) return; S.x = P.x; S.y = P.y; if (!Save.store(S) && !save.warned) { save.warned = 1; UI.toast('הדפדפן חוסם שמירה. אפשר לייצא קובץ מהתפריט'); } };
+  const fade = async fn => { busy = true; $('#fade').classList.add('on'); await new Promise(r => setTimeout(r, 220)); fn(); $('#fade').classList.remove('on'); await new Promise(r => setTimeout(r, 160)); busy = false; };
+
+  async function doExit(e) {
+    if (e.lock === 'boss' && need() > 0) { busy = true; P.y += 5; await UI.say('', fill(SCRIPT.acts.locked[0])); busy = false; return; }
+    Sound.play('door'); await fade(() => loadMap(e.to, e.tx, e.ty, e.dir)); save();
+  }
+  async function fight(e) {
+    busy = true; keys.clear(); pad.x = pad.y = 0; save(); const f = SCRIPT.foes[e.id]; $('#flash').classList.add('on'); await new Promise(r => setTimeout(r, 500)); $('#flash').classList.remove('on');
+    const r = await Battle.start(S, e.id, map.out); grace = 2.5; e.x = e.hx; e.y = e.hy; Sound.music(map.music);
+    if (r === 'win') { if (!f.sticker || f.boss) { map.foes = map.foes.filter(x => x !== e); if (f.boss && !S.flags.won) { S.flags.won = 1; if (!S.hats.includes('hat_crown')) S.hats.push('hat_crown'); S.hat = 'hat_crown'; hud(); save(); await UI.lines(SCRIPT.ending); report(); } } else { grace = 4; if (!need() && !S.flags.won) await UI.say('', 'יש לכם את כל שבע המדבקות! חדר המנהלת פתוח.'); } }
+    if (r === 'lose') { S.hp = Save.maxHp(S); await fade(() => loadMap('nurse', 96, 108, 'down')); }
+    hud(); save(); busy = false;
+  }
+  const heal = () => { S.hp = Save.maxHp(S); Sound.play('heal'); hud(); };
+  async function mini(id) { await Mini.play(S, id); Sound.music(map.music); hud(); save(); }
+  async function run(what) { if (what === 'heal') { heal(); UI.toast('הכוח מלא!'); } else if (what === 'shop') shop(); else await mini(what); }
+  async function talk(n) {
+    busy = true; keys.clear(); if (n.look) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+    const d = SCRIPT.npc[n.id], L = (!need() && d.done) || d.lines;
+    for (let i = 0; i < L.length; i++) { const lastLine = i === L.length - 1; if (lastLine && d.do && d.do !== 'shop') { if (await UI.say(d.name, fill(L[i]), ['כן', 'לא']) === 0) await run(d.do); } else await UI.say(d.name, fill(L[i])); }
+    if (d.do === 'shop') shop(); n.dir = n.home; busy = false;
+  }
+  async function act() {
+    if (busy || UI.open()) return; const o = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[P.dir], x = P.x + o[0] * 14, y = P.y - 4 + o[1] * 14;
+    const n = map.npcs.map(n => [n, Math.hypot(n.x - x, n.y - 4 - y)]).filter(a => a[1] < 17).sort((a, b) => a[1] - b[1])[0]; if (n) return talk(n[0]);
+    const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else { if (a.do === 'taps') heal(); for (const t of SCRIPT.acts[a.do]) await UI.say('', fill(t)); } busy = false;
+  }
+  const near = (x, y) => map.acts.find(a => x > a.x - 3 && x < a.x + a.w + 3 && y > a.y - 4 && y < a.y + a.h + 4);
+
+  function update(dt) {
+    time += dt; if (busy || UI.open()) return; grace -= dt;
+    let dx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) + pad.x, dy = (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0) + pad.y;
+    P.moving = !!(dx || dy);
+    if (P.moving) { const k = 88 * dt / Math.max(1, Math.hypot(dx, dy)); if (Math.abs(dx) > Math.abs(dy)) P.dir = dx > 0 ? 'right' : 'left'; else P.dir = dy > 0 ? 'down' : 'up'; if (!hits(P.x + dx * k, P.y)) P.x += dx * k; if (!hits(P.x, P.y + dy * k)) P.y += dy * k; P.step += dt; saveT += dt; if (saveT > 4) { saveT = 0; save(); } const e = map.exits.find(e => P.x > e.x && P.x < e.x + e.w && P.y > e.y && P.y < e.y + e.h); if (e) return doExit(e); }
+    for (const e of map.foes) {
+      e.t += dt; const d = Math.hypot(P.x - e.x, P.y - e.y), own = SCRIPT.foes[e.id].sticker && S.stickers[SCRIPT.foes[e.id].sticker];
+      if (grace <= 0 && d < 15) return fight(e);
+      let vx = 0, vy = 0; if (grace <= 0 && d < 60 && !own && e.r > 10) { vx = (P.x - e.x) / d * 30; vy = (P.y - e.y) / d * 30; } else { if ((e.wait -= dt) < 0) { const a = Math.random() * 6.28, go = Math.random() < .6; e.vx = go ? Math.cos(a) * 18 : 0; e.vy = go ? Math.sin(a) * 18 : 0; e.wait = 1 + Math.random() * 1.6; } vx = e.vx; vy = e.vy; if (Math.hypot(e.x + vx * dt - e.hx, e.y + vy * dt - e.hy) > e.r) { vx = (e.hx - e.x) * .5; vy = (e.hy - e.y) * .5; } }
+      const ok = (x, y) => !map.solids.some(([a, b, w, h]) => x + 11 > a && x - 11 < a + w && y > b && y - 8 < b + h); if (ok(e.x + vx * dt, e.y)) e.x += vx * dt; if (ok(e.x, e.y + vy * dt)) e.y += vy * dt; if (Math.abs(vx) > 2) e.dir = vx > 0 ? 1 : -1; e.mv = Math.hypot(vx, vy) > 3;
+    }
+  }
+  function draw() {
+    if (!map) return; const mw = map.w * 16, mh = map.h * 16; const cx = mw < VW ? (mw - VW) / 2 : Math.max(0, Math.min(mw - VW, P.x - VW / 2)), cy = mh < VH ? (mh - VH) / 2 : Math.max(0, Math.min(mh - VH, P.y - 10 - VH / 2)); cam = { x: Math.round(cx * scale) / scale, y: Math.round(cy * scale) / scale };
+    g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#141c30'; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(scale, 0, 0, scale, -cam.x * scale, -cam.y * scale); g.drawImage(floor, 0, 0);
+    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, vis = (x, y, w, h) => x < cam.x + VW && x + w > cam.x && y < cam.y + VH && y + h > cam.y;
+    if (map.id === 'town') for (let y = 24; y < 32; y++) for (let x = 40; x < 54; x++) if (map.g[y][x] === 'water' && vis(x * 16, y * 16, 16, 16)) { const k = Math.floor(Art.hash(x, y) * 16 + time * 3) % 14; R(x * 16 + k, y * 16 + 7, 3, 1, '#c8ecf8'); }
+    const L = map.objs.filter(o => vis(o.x, o.y, o.a.c.width, o.a.c.height)).map(o => ({ b: o.base, f: () => { g.drawImage(o.a.c, o.x, o.y); label(o); } }));
+    const shadow = (x, y, w) => { g.fillStyle = 'rgba(29,43,74,.25)'; g.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); g.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5); };
+    const label = o => { for (const [t, x, y, s, c] of o.a.labels) txt(t, o.x + x, o.y + y, s, c); };
+    for (const n of map.npcs) L.push({ b: n.y, f: () => { shadow(n.x, n.y, 12); g.drawImage(Art.char(n.look, n.dir, 0), Math.round(n.x - 9), Math.round(n.y - 25)); } });
+    for (const e of map.foes) L.push({ b: e.y, f: () => { const m = Art.mon(SCRIPT.foes[e.id].m), hop = e.mv ? Math.abs(Math.sin(e.t * 9)) * 3 : Math.abs(Math.sin(e.t * 2.4)); shadow(e.x, e.y, 20); g.save(); g.translate(Math.round(e.x), Math.round(e.y - hop)); g.scale(-e.dir, 1); g.drawImage(m, -Math.round(m.width / 2), -m.height + 1); g.restore(); const own = S.stickers[SCRIPT.foes[e.id].sticker]; if (own) g.drawImage(Art.icon('star'), Math.round(e.x - 6), Math.round(e.y - m.height - 12), 12, 12); } });
+    L.push({ b: P.y, f: () => { shadow(P.x, P.y, 12); const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step * 9) % 4] : 0; if (grace > 0 && grace < 4 && !UI.open() && Math.floor(time * 8) % 2 && map.foes.length) g.globalAlpha = .65; g.drawImage(Art.char(S.hero, P.dir, f, S.hat), Math.round(P.x - 9), Math.round(P.y - 25)); g.globalAlpha = 1; } });
+    L.sort((a, b) => a.b - b.b).forEach(o => o.f());
+    for (const [t, x, y, s, c] of map.labels) txt(t, x, y, s, c);
+    // בועה מעל מה שאפשר לדבר איתו
+    if (!busy) { const n = map.npcs.find(n => Math.hypot(n.x - P.x, n.y - P.y) < 26), a = !n && near(P.x + ({ left: -14, right: 14 }[P.dir] || 0), P.y - 4 + ({ up: -14, down: 14 }[P.dir] || 0)); if (n || a) { const x = n ? n.x : P.x, y = (n ? n.y : P.y) - 34 + Math.sin(time * 5); R(x - 6, y - 8, 12, 10, '#1d2b4a'); R(x - 5, y - 7, 10, 8, '#fff'); R(x - 1, y + 2, 3, 2, '#1d2b4a'); R(x - 1, y + 1, 2, 2, '#fff'); for (let i = -1; i < 2; i++) R(x - 1 + i * 3, y - 4, 2, 2, '#1d2b4a'); } }
+  }
+  /* טקסט חד על שלטים: מצויר ברזולוציה מלאה */
+  function txt(t, x, y, s, c) { g.save(); g.font = `700 ${s}px Rubik, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillStyle = c; g.fillText(t, x, y + .5); g.restore(); }
+  function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (S && $('#battle').hidden && $('#mini').hidden) { update(dt); draw(); } else if (!S) titleScene(t); }
+  let demo; function titleScene(t) { if (!demo) { S = Save.fresh('girl'); loadMap('town', 460, 232, 'down'); map.npcs = []; demo = { map, floor }; S = null; $('#hud').hidden = true; } S = Save.fresh('girl'); map = demo.map; floor = demo.floor; P = { x: 430 + Math.sin(t / 9000) * 190, y: 236, dir: Math.cos(t / 9000) > 0 ? 'right' : 'left', moving: true, step: t / 1000 }; time = t / 1000; grace = 0; draw(); S = null; }
+
+  /* ---------- חלונות ---------- */
+  function shop() {
+    const d = h('div', 'body'), draw = () => { d.replaceChildren(); const p = h('p', 'gain'); p.append(icon('coin', 26), h('span', '', `יש לכם ${S.coins} מטבעות`)); d.append(p); const l = h('div', 'list'); for (const [k, i] of Object.entries(SCRIPT.items)) { if (!i.price) continue; const own = i.hat && S.hats.includes(k), r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}</b><small>${i.desc}${!i.hat ? ` · יש לכם ${S.items[k]}` : ''}</small>`)); const b = btn(own ? 'יש לכם' : `${i.price} מטבעות`, () => { S.coins -= i.price; if (i.hat) { S.hats.push(k); S.hat = k; } else S.items[k]++; Sound.play('coin'); hud(); save(); draw(); }); b.disabled = own || S.coins < i.price; r.append(b); l.append(r); } d.append(l); }; draw(); UI.modal('המכולת', d);
+  }
+  function report() {
+    const d = h('div', 'body'); d.append(h('p', '', `${SCRIPT.hero}, רמה ${S.lvl}. כאן רואים כמה תרגילים פתרתם נכון בניסיון הראשון.`)); const l = h('div', 'list');
+    for (const t of Save.TOP) { const s = S.stats[t], p = s ? Math.round(s.ok / s.n * 100) : 0, f = Object.values(SCRIPT.foes).find(f => f.sticker === t), r = h('div', 'item'), m = spriteEl(Art.mon(f.m), 1.2); if (!S.stickers[t]) m.classList.add('ghost'); r.append(m, h('div', 'grow', `<b>${MathQ.TOPICS[t].name}</b><small>${s ? `${s.ok} מתוך ${s.n}` : 'עוד לא תרגלתם'}${S.stickers[t] ? ' · מדבקה נאספה' : ''}</small><div class="bar"><i style="width:${p}%"></i></div>`)); l.append(r); }
+    d.append(l); UI.modal('התעודה', d);
+  }
+  function bagWin() {
+    const d = h('div', 'body'), draw = () => { d.replaceChildren(); const l = h('div', 'list'); for (const [k, i] of Object.entries(SCRIPT.items)) { if (i.hat ? !S.hats.includes(k) : !S.items[k]) continue; const r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}${i.hat ? '' : ' × ' + S.items[k]}</b><small>${i.desc}</small>`)); const b = btn(i.hat ? (S.hat === k ? 'להוריד' : 'ללבוש') : 'לאכול', () => { if (i.hat) S.hat = S.hat === k ? null : k; else { S.items[k]--; S.hp = Math.min(Save.maxHp(S), S.hp + i.heal); Sound.play('heal'); } hud(); save(); draw(); }); if (!i.hat) b.disabled = S.hp >= Save.maxHp(S); r.append(b); l.append(r); } if (!l.children.length) l.append(h('p', '', 'התיק ריק. אפשר לקנות חטיפים במכולת.')); d.append(l); }; draw(); UI.modal('התיק', d);
+  }
+  const readFile = async (f, ok) => { const s = f && f.size < 2e5 ? Save.parse(await f.text()) : null; if (s) ok(s); else UI.toast('זה לא קובץ שמירה של המשחק'); };
+  const picker = (label, ok, cls) => { const l = h('label', 'btn ' + (cls || ''), label), i = h('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => { readFile(i.files[0], ok); i.value = ''; }; l.append(i); return l; };
+  const load = s => { UI.closeModal(); enter(s); save(); UI.toast('השמירה נטענה'); };
+  function saves() {
+    save(); const d = h('div', 'body'); d.append(h('p', '', 'המשחק נשמר לבד בדפדפן הזה. כדי לעבור למכשיר אחר, או לשמור עותק, מייצאים קובץ.')); const r = h('div', 'row');
+    r.append(btn('ייצוא לקובץ', async () => { try { if (await Save.exportFile(S)) UI.toast('הקובץ נשמר'); else UI.toast('כאן אי אפשר להוריד קבצים. השתמשו בהעתקה'); } catch { UI.toast('הקובץ לא נשמר'); } }), picker('ייבוא מקובץ', s => UI.confirmBox('לטעון את השמירה?', 'המשחק הנוכחי בדפדפן הזה יוחלף בשמירה מהקובץ.', 'לטעון', () => load(s), saves), 'alt'), btn('העתקה כטקסט', async () => { try { await navigator.clipboard.writeText(Save.text(S)); UI.toast('הועתק'); } catch { UI.toast('ההעתקה נחסמה'); } }, 'alt')); d.append(r); UI.modal('שמירה', d);
+  }
+  function menu() {
+    if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
+    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.4')); UI.modal('תפריט', d);
+  }
+  function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
+  function title() {
+    $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'), old = Save.load(); c.replaceChildren();
+    const create = () => { const d = h('div', 'body'); d.append(h('p', '', 'מי יוצא להרפתקה?')); const r = h('div', 'heroes'); for (const [k, n] of [['girl', 'נועם, תלמידת כיתה ג׳'], ['boy', 'נועם, תלמיד כיתה ג׳']]) { const b = btn('', () => { UI.closeModal(); enter(Save.fresh(k)); save(); busy = true; UI.lines(SCRIPT.intro).then(() => { S.flags.intro = 1; save(); busy = false; }); }, 'hero'); b.append(spriteEl(Art.char(k, 'down', 0), 5), h('b', '', n)); r.append(b); } d.append(r); UI.modal('משחק חדש', d); };
+    if (old) c.append(btn(`<b>ממשיכים</b><small>רמה ${old.lvl}, ${Object.keys(old.stickers).length} מדבקות</small>`, () => enter(old), 'red')); c.append(btn('<b>משחק חדש</b>', () => old ? UI.confirmBox('להתחיל מחדש?', 'המשחק השמור בדפדפן הזה יימחק. אפשר לייצא אותו קודם מהתפריט.', 'משחק חדש', () => setTimeout(create), null) : create(), old ? 'alt' : 'red'), picker('<b>ייבוא שמירה</b>', load, 'alt')); c.firstChild.focus({ preventScroll: true });
+  }
+
+  addEventListener('keydown', e => { Sound.unlock(); if (!$('#battle').hidden || !$('#mini').hidden || !$('#title').hidden) return; if (e.code === 'Escape') { if (!$('#modal').hidden) UI.closeModal(); else menu(); return; } if (!$('#modal').hidden) return; const a = e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE'; if (/^Arrow/.test(e.code)) e.preventDefault(); if (a) { if (e.target.closest?.('button') && !$('#dialog').hidden && $('#dchoices').children.length) return; e.preventDefault(); if (!e.repeat && !UI.act()) act(); return; } keys.add(e.code); });
+  addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); pad.x = pad.y = 0; });
+  addEventListener('pointerdown', e => { Sound.unlock(); if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true); if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+  const dp = $('#dpad'), nub = $('#nub'); const mv = e => { const b = dp.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / (b.width / 2), y = (e.clientY - b.top - b.height / 2) / (b.height / 2), l = Math.hypot(x, y); if (l < .2) pad.x = pad.y = 0; else { pad.x = x / Math.max(1, l); pad.y = y / Math.max(1, l); const n = Math.hypot(pad.x, pad.y); pad.x /= n; pad.y /= n; } nub.style.transform = `translate(${pad.x * 26}px,${pad.y * 26}px)`; };
+  dp.addEventListener('pointerdown', e => { e.preventDefault(); dp.setPointerCapture(e.pointerId); mv(e); }); dp.addEventListener('pointermove', e => { if (dp.hasPointerCapture(e.pointerId)) mv(e); }); for (const n of ['pointerup', 'pointercancel']) dp.addEventListener(n, () => { pad.x = pad.y = 0; nub.style.transform = ''; });
+  $('#abtn').addEventListener('click', () => { if (!UI.act()) act(); }); $('#menuBtn').addEventListener('click', menu); $('#hud').addEventListener('click', e => { if (e.target.closest('#hStars')) { if (!busy && !UI.open()) report(); } });
+  addEventListener('resize', resize); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); document.addEventListener('contextmenu', e => { if (e.target.closest('#dpad,#abtn,canvas')) e.preventDefault(); });
+  resize(); title(); requestAnimationFrame(loop);
+  return { get S() { return S; }, get P() { return P; }, get map() { return map; }, get busy() { return busy; }, loadMap, fight, mini, hits, hud, title, enter };
+})();
