@@ -81,7 +81,7 @@ const Ask = (() => {
     };
     tools(L);
     if (q.type === 'num' || q.type === 'table') {
-      if (q.type === 'table') tb = table(L, q, off, give); else { disp = h('output', 'disp'); disp.dir = 'ltr'; A.append(disp); if (q.time) A.append(h('p', 'tip', 'מקלידים שעה ודקות ברצף, למשל 735')); show(); }
+      if (q.type === 'table') tb = table(L, q, off, give); else { disp = h('output', 'disp'); disp.dir = 'ltr'; A.append(disp); if (q.time) A.append(h('p', 'tip', q.tip || 'מקלידים שעה ודקות ברצף, למשל 735')); show(); }
       const pad = h('div', 'pad'); pad.dir = 'ltr';
       for (const k of PAD) { const b = h('button', 'btn ' + (k === 'ok' ? 'red' : k === 'del' ? 'alt' : 'num'), k === 'ok' ? '✓' : k === 'del' ? '⌫' : k); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', k === 'ok' ? 'אישור' : k === 'del' ? 'מחיקה' : k); b.onclick = () => press(k); pad.append(b); } A.append(pad);
     } else if (q.type === 'choice') {

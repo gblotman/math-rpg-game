@@ -120,3 +120,8 @@
   .mq .bignum{font-size:28px;padding:0 6px}.mq .visual{margin-top:4px}.mq .digit-tiles b{width:44px;height:48px;font-size:28px}.mq .dots{gap:4px;padding:4px}.mq .dots i{width:14px;height:14px}
   .mq .clock svg{width:104px}.mq .setclock svg{width:170px}.mq .angbox svg{max-height:104px}.mq .angs .angbox svg{max-height:140px}.mq .angs.three .angbox svg{max-height:96px}.mq .shape svg{width:124px}.mq .drawbox svg{width:230px}.mq .wallet{padding:6px;gap:4px}.mq .wallet>*{zoom:.8}.mq .wordnum{font-size:21px;padding:2px}.mq .toolbtn{min-height:38px;padding:2px 12px}
 }
+
+/* שני שעונים דיגיטליים: התחלה וסיום */
+.mq .digi2{display:flex;flex-wrap:nowrap;gap:clamp(10px,4vw,28px);justify-content:center}.mq .digi2>div{display:grid;gap:4px;justify-items:center}.mq .digi2>div>b{font-size:18px}.mq .digi2 .digi{font-size:clamp(26px,8vw,42px);padding:10px 16px;letter-spacing:2px;border:5px solid #d9502e}@media(max-height:480px),(max-width:600px){.mq .digi2>div>b{font-size:15px}.mq .digi2 .digi{padding:6px 12px;font-size:clamp(24px,7.5vw,32px)}}
+@media(max-height:480px){.mq .digi2{gap:12px}.mq .digi2 .digi{font-size:22px;padding:5px 9px;letter-spacing:1px;border-width:3px}}
+@media(max-width:360px){.mq .digi2>div{gap:2px}.mq .digi2 .digi{padding:4px 10px;border-width:3px}}

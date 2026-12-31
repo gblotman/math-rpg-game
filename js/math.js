@@ -657,7 +657,35 @@ const minHint=t=>`המחוג הארוך מצביע ליד המספר ${t%60===0?
 const ACT=[['שיעור','השיעור',0],['סרט','הסרט',0],['חוג שחייה','החוג',0],['משחק כדורסל','המשחק',0],['הצגה','ההצגה',1],['מסיבה','המסיבה',1],['טיול','הטיול',0]];
 const jump=(s,e)=>{const next=Math.ceil((s+1)/60)*60;if(e<=next)return `מ-${T(s)} עד ${T(e)}: <b>${e-s}</b> דקות.`;const a=next-s,b=e-next;return `מ-${T(s)} עד ${T(next)}: ${a} דקות.${b?` מ-${T(next)} עד ${T(e)}: ${b} דקות. ביחד ${eq(`${a} + ${b} = <b>${a+b}</b>`)}`:''}`};
 const durTxt=d=>{const h=Math.floor(d/60),m=d%60,H=h===1?'שעה':h===2?'שעתיים':h+' שעות';return !h?`${m} דקות`:!m?H:`${H} ו-${m} דקות`};
+/* ---- נוסף במשחק הזה, לא מ-gimel-math-t2: שני שעונים דיגיטליים, הקדים או איחר, ושעת התחלה אפשרית ---- */
+const EVT=[['הלימודים בבית הספר מתחילים',480],['חוג הכדורגל מתחיל',1020],['שיעור המוזיקה מתחיל',600],['ההצגה מתחילה',1050],['האוטובוס לטיול יוצא',510]];
+/* הדרך מהספר: דקות עד השעה הקרובה, שעות שלמות, ועוד הדקות שנשארו */
+const hops=(s,e)=>{const n=Math.ceil((s+1)/60)*60,l=Math.floor(e/60)*60;if(n>e)return `השעה לא התחלפה, אז מסתכלים רק על הדקות: ${eq(`${e%60} − ${s%60} = <b>${e-s}</b>`)}.`;
+  const a=n-s,h=l-n,b=e-l,L=[`מ-${T(s)} עד ${T(n)}: ${a} דקות.`];if(h)L.push(`מ-${T(n)} עד ${T(l)}: ${durTxt(h)}.`);if(b)L.push(`מ-${T(l)} עד ${T(e)}: ${b} דקות.`,`הדקות ביחד: ${eq(`${a} + ${b} = ${a+b}`)}${a+b>60?`, שהן ${durTxt(a+b)}`:a+b===60?', שהן שעה':''}.`);return L.join(' ')+` בסך הכול <b>${durTxt(e-s)}</b>.`};
+const digi2=(s,e)=>`<div class="digi2"><div><b>התחלה</b>${digi(T(s))}</div><div><b>סיום</b>${digi(T(e))}</div></div>`;
+function genTimeX(sub){
+  if(sub==='digi'||sub==='digiH'){const hard=sub==='digiH';let s,e,d;do{s=hard?R(420,1140):R(84,228)*5+(R(0,1)?R(1,4):0);d=hard?R(61,185):R(2,11)*5+(R(0,1)?R(1,4):0);e=s+d}while(d%60===0||hard&&(s%60===0||s%60+d%60<61));
+    const n=Math.ceil((s+1)/60)*60,o={key:'tdg'+s+'_'+e,visual:digi2(s,e),ansTxt:`התשובה הנכונה: <b>${durTxt(d)}</b>`,explain:hops(s,e),
+      hints:[n>e?'השעה לא התחלפה, אז מסתכלים רק על הדקות.':`קופצים קודם לשעה השלמה הקרובה: כמה דקות מ-${T(s)} עד ${T(n)}?`,n>e?`כמה דקות עוברות מ-${s%60} עד ${e%60}?`:n===e?'הסיום הוא בדיוק בשעה שלמה, אז קפיצה אחת מספיקה.':hard?`עכשיו סופרים שעות שלמות, מ-${T(n)} עד ${T(Math.floor(e/60)*60)}.`:`כמה דקות עוברות מ-${T(n)} עד ${T(e)}?`,hard?'מחברים את הדקות מההתחלה ומהסוף. אם יצאו 60 או יותר, יש כאן עוד שעה.':n>=e?'בודקים: שעת ההתחלה ועוד התשובה נותנות את שעת הסיום?':'מחברים את שתי הקפיצות. בודקים שהתשובה הגיונית.']};
+    return hard?numQ({...o,time:true,at:d,answer:Math.floor(d/60)*100+d%60,ok:v=>v===Math.floor(d/60)*100+d%60||d<100&&v===d,prompt:'מה <span class="hl">משך הזמן</span> מההתחלה עד הסיום?',tip:'שעות ואז דקות: 215 זה שעתיים ו-15 דקות'}):numQ({...o,answer:d,prompt:'כמה <span class="hl">דקות</span> עברו מההתחלה עד הסיום?'});}
+  if(sub==='early'||sub==='arrive'){const p=per(),[txt,t]=P(EVT),late=R(0,2)===0,d=P([5,10,15,20,25,30,35,40,R(3,19)]),at=late?t+d:t-d,w=x=>x?G(p,'איחר','איחרה'):G(p,'הקדים','הקדימה');
+    if(sub==='arrive')return timeQ({key:'tar'+t+'_'+at,at,prompt:`${txt} בשעה <span class="hl">${T(t)}</span>. ${p.n} ${w(late)} ב-<span class="hl">${d}</span> דקות. באיזו שעה ${G(p,'הגיע','הגיעה')} ${p.n}?`,
+      hints:[late?'מי שמאחר מגיע אחרי שעת ההתחלה.':'מי שמקדים מגיע לפני שעת ההתחלה.',late?`מתחילים מ-${T(t)} ומוסיפים ${d} דקות.`:`מתחילים מ-${T(t)} וחוזרים ${d} דקות אחורה.`,late?'הדקות גדלות.':'לפני שעה שלמה יש 60 דקות של השעה הקודמת.'],
+      explain:late?`${T(t)} ועוד ${d} דקות = <b>${T(at)}</b>.`:`${T(t)} פחות ${d} דקות = <b>${T(at)}</b>. בדיקה: מ-${T(at)} עד ${T(t)} יש ${d} דקות.`});
+    const x=d===30?20:Math.abs(60-d),c=[[late,d],[!late,d],[late,x],[!late,x]];
+    return choiceQ({key:'tel'+t+'_'+at,prompt:`${txt} בשעה <span class="hl">${T(t)}</span>. ${p.n} ${G(p,'הגיע','הגיעה')} בשעה שבשעון. ${G(p,'הוא הקדים או איחר','היא הקדימה או איחרה')}, ובכמה?`,visual:digi(T(at)),
+      choices:shuffle(c).map(([l,m])=>({label:`${w(l)} ב-${m} דקות`,value:(l?1:-1)*m})),answer:(late?1:-1)*d,
+      hints:[`${T(at)} זה לפני ${T(t)}, או אחרי?`,'לפני שעת ההתחלה = הקדמה. אחרי שעת ההתחלה = איחור.',late?`כמה דקות עברו מ-${T(t)} עד ${T(at)}?`:`כמה דקות נשארו מ-${T(at)} עד ${T(t)}?`],
+      explain:`${T(at)} ${late?'אחרי':'לפני'} ${T(t)}, וההפרש הוא ${d} דקות. ${p.n} <b>${w(late)} ב-${d} דקות</b>.`});}
+  /* window: משחק באורך ידוע, שהתחיל אחרי A והסתיים לפני B */
+  const[p,q]=two(),d=P([40,50,70,80,90]),A=R(28,34)*30,gap=P([15,20,25]),B=A+d+gap,ok=A+R(1,gap/5-1)*5,wrong=new Set(shuffle([A-10,A-20]).slice(0,1).concat(shuffle([A+gap+5,A+gap+15,A+gap+30]).slice(0,2)));
+  return choiceQ({key:'twn'+[A,B,d,ok],isWord:true,prompt:`<span style="font-weight:500">${p.n} ו${q.n} שיחקו בפארק במשך <span class="hl">${durTxt(d)}</span>. הם התחילו אחרי <span class="hl">${T(A)}</span> וסיימו לפני <span class="hl">${T(B)}</span>. באיזו שעה ייתכן שהם התחילו?</span>`,
+    choices:shuffle([ok,...wrong]).map(x=>({label:`<span dir="ltr">${T(x)}</span>`,value:x})),answer:ok,
+    hints:[`התחילו אחרי ${T(A)}. איזו תשובה מוקדמת מדי?`,`מוסיפים ${durTxt(d)} לכל שעה, ומקבלים את שעת הסיום.`,`שעת הסיום צריכה להיות לפני ${T(B)}.`],
+    explain:`אם התחילו ב-${T(ok)}, סיימו ב-${T(ok+d)}. ${T(ok)} זה אחרי ${T(A)}, ו-${T(ok+d)} זה לפני ${T(B)}, אז <b>${T(ok)}</b> אפשרי.`});
+}
 function genTime(sub){
+  if(['digi','digiH','early','arrive','window'].includes(sub))return genTimeX(sub);
   if(sub==='seq'){const st=P([15,30,60,75,90]),a=R(4,27)*15,at=a+3*st;
     return timeQ({key:'tsq'+a+'_'+st,at,prompt:'השעונים מתקדמים כל פעם <span class="hl">באותו זמן</span>. מה תהיה השעה בשעון הרביעי?',visual:`<div class="clocks3">${[0,1,2].map(i=>`<div class="angbox"><span class="alabel">${i+1}</span>${clockSVG(a+i*st)}</div>`).join('')}</div>`,
       hints:['כותבים את השעה שבכל שעון.',`כמה זמן עבר מהשעון הראשון (${show12(a)}) לשני (${show12(a+st)})?`,`בכל פעם עוברים ${durTxt(st)}. מוסיפים אותם לשעון השלישי.`],explain:`בכל פעם עוברים ${durTxt(st)}: ${[0,1,2].map(i=>show12(a+i*st)).join(', ')}, ואז <b>${show12(at)}</b>.`});}
@@ -923,7 +951,7 @@ const TOPICS=[
  {id:'mul',name:'כפל וחילוק',sub:'עד 100 – לוח הכפל',gen:genMul,subs:['prod','prod','div','div','missing','array','tf','which','family','missingDiv','multipleOf','notMultiple','board','board'],hard:['chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut']},
  {id:'ops',name:'סדר פעולות חשבון',sub:'סוגריים, כפל וחילוק, חיבור וחיסור',gen:genOps,subs:['mul','mul','mulB','par','par','left','two','first','check','cmp','pick','bigPar','bigPar'],hard:['bigParH','long','long','where','miss','story']},
  {id:'ang',name:'זוויות',sub:'שיום, השוואה וסרטוט',gen:genAng,subs:['name','name','compare','pick','draw','draw','clock','shape','isAngle','name4','relation','extreme'],hard:['compareH','poly','extremeH']},
- {id:'time',name:'מדידת זמן',sub:'שעון מחוגים, שעון דיגיטלי וחישובי זמן',gen:genTime,subs:['read','read','which','words','toWords','set','set','h24','units','dur','dur','end','end'],hard:['readH','durH','start','two','seq']},
+ {id:'time',name:'מדידת זמן',sub:'שעון מחוגים, שעון דיגיטלי וחישובי זמן',gen:genTime,subs:['read','read','which','words','toWords','set','set','h24','units','dur','digi','digi','early','arrive','arrive','end','end'],hard:['readH','durH','digiH','digiH','window','start','two','seq']},
  {id:'word',name:'שאלות מילוליות',sub:'סיפורים עם מספרים',gen:genWord,subs:[...WP.map((_,i)=>i),'op','op','op'],hard:[...WPH.map((_,i)=>'h'+i)]},
 ];
 /* ================== המשחק ================== */
