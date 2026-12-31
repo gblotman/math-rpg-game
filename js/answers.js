@@ -17,23 +17,29 @@ const Ask = (() => {
     const box = root.querySelector('#tbl'), res = root.querySelector('#tres'), want = MathQ.tblWant(q), v = {}, cry = {}; let fresh = false, todo = []; // todo = משבצות שגויות שעוד לא תוקנו
     /* קודם מעתיקים משמאל לימין, ואז פותרים מהיחידות. מדלגים על משבצות שנשארות ריקות */
     const order = (q.ord || ['0,0', '0,1', '0,2', '1,0', '1,1', '1,2', '2,2', '2,1', '2,0']).filter(k => want[k]); let cur = order[0];
+    /* המרה: אחרי ספרת התוצאה של טור שסכומו 10 או יותר עוברים למשבצת ההמרה של הטור הבא (cur = 'c0' או 'c1'), ומשם לתוצאה שלו */
+    const dig = n => [...String(n).padStart(3, '0')].map(Number), over = [];
+    if (box.querySelector('.cry')) { const A = dig(q.a), B = dig(q.b); let c = 0; for (const i of [2, 1, 0]) { c = A[i] + B[i] + c > 9 ? 1 : 0; over[i] = c; } }
+    const carry = k => { const c = +k[2]; return k[0] === '2' && over[c] && c && !cry[c - 1] ? 'c' + (c - 1) : null; };
+    const leave = () => { const r = '2,' + cur[1]; cur = !v[r] && want[r] ? r : empty(order.indexOf(r)) || r; };
     const at = b => b.dataset.r + ',' + b.dataset.c;
     const draw = (bad = todo, end) => {
       box.querySelectorAll('.cel').forEach(b => { const k = at(b); b.textContent = v[k] || ''; b.classList.toggle('cur', !end && k === cur); b.classList.toggle('bad', bad.includes(k)); });
-      box.querySelectorAll('.cry').forEach(b => { const on = !!cry[b.dataset.cry]; b.textContent = on ? '1' : ''; b.classList.toggle('on', on); });
+      box.querySelectorAll('.cry').forEach(b => { const on = !!cry[b.dataset.cry]; b.textContent = on ? '1' : ''; b.classList.toggle('on', on); b.classList.toggle('cur', !end && cur === 'c' + b.dataset.cry); });
       if (res) res.textContent = [0, 1, 2].map(c => v['2,' + c] || ' ').join('');
     };
     box.querySelectorAll('.cel').forEach(b => b.onclick = () => { if (off()) return; Sound.play('tap'); cur = at(b); fresh = true; draw(); });
-    box.querySelectorAll('.cry').forEach(b => b.onclick = () => { if (off()) return; Sound.play('tap'); cry[b.dataset.cry] = !cry[b.dataset.cry]; draw(); });
+    box.querySelectorAll('.cry').forEach(b => b.onclick = () => { if (off()) return; Sound.play('tap'); const c = b.dataset.cry; cry[c] = !cry[c]; if (cry[c] && cur === 'c' + c) leave(); draw(); });
     const empty = i => order.slice(i + 1).find(x => !v[x]) || order.find(x => !v[x]) || todo[0];
     draw();
     return {
       key(k) {
+        if (cur[0] === 'c' && k !== 'ok') { const c = cur[1]; if (k === '1') { cry[c] = true; leave(); } else if (k === '0') leave(); else if (k === 'del') cur = '2,' + (+c + 1); else again(box.querySelector('.cur'), 'shake'); return draw(); }
         const i = order.indexOf(cur); if (k !== 'del') todo = todo.filter(x => x !== cur);
         if (k === 'ok') { const miss = empty(i); if (!miss) return submit(v); const stay = q.board && v[cur]; cur = miss; fresh = todo.includes(miss); draw(); if (!stay && !fresh) again(box.querySelector('.cur'), 'shake'); return; }
         if (q.board) { const o = v[cur] || ''; v[cur] = k === 'del' ? o.slice(0, -1) : fresh || o === '0' ? k : o.length < 3 ? o + k : o; fresh = false; }
         else if (k === 'del') { if (!v[cur] && i > 0) cur = order[i - 1]; delete v[cur]; }
-        else { v[cur] = k; cur = empty(i) || cur; }
+        else { v[cur] = k; cur = carry(cur) || empty(i) || cur; }
         draw();
       },
       wrong() { const bad = MathQ.tblBad(q, v); todo = order.filter(k => bad.includes(k)); cur = todo[0] || bad[0]; fresh = true; draw(bad); },

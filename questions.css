@@ -76,6 +76,7 @@
 .mq .tbl .cel.bad{background:var(--redl);color:var(--pen)}
 .mq .tbl.good .res .cel{background:var(--greenl);color:var(--green)}
 .mq .tbl .cry{justify-self:center;width:40px;height:34px;margin-bottom:5px;padding:0;border:2px dashed var(--ink2);border-radius:6px;background:var(--paper);color:var(--pen);font:700 22px/1 Rubik,sans-serif}
+.mq .tbl .cry.cur{background:var(--note);border-style:solid;outline:3px solid var(--ink)}
 .mq .tbl .cry.on{border-style:solid;border-color:var(--pen)}
 .mq .tres{border-bottom:3px solid var(--ink);min-width:2.2em;min-height:1.2em;text-align:center;white-space:pre}
 .mq .vnote{font-size:15px;color:var(--ink2);text-align:center}

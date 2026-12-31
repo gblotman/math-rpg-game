@@ -308,7 +308,7 @@ function tableHTML(a,b,copy){
   const cry=c=>`<button class="cry" data-cry="${c}" aria-label="המרה לטור ה${COLN[c]}"></button>`;
   return `<div class="vcol tblwrap"><div class="bignum long">${a} + ${b} = <span class="tres" id="tres"></span></div>
     <div class="colx tbl" id="tbl"><span></span>${cry(0)}${cry(1)}<span></span><span></span>${COLN.map(n=>`<small>${n}</small>`).join('')}<span></span>${row(a,0)}<span class="op">+</span>${row(b,1)}<span></span><div class="res">${[0,1,2].map(c=>cel(2,c)).join('')}</div></div>
-    <div class="vnote">יצא 10 או יותר? לחצו על הריבוע הקטן ורשמו 1</div></div>`}
+    <div class="vnote">יצא 10 או יותר? רושמים 1 בריבוע הקטן</div></div>`}
 /* jumps on a number line; the places we land on are question marks */
 function lineSVG(a,j,op){const up=op==='+',X=up?[40,200,330]:[360,230,70],arc=(p,q,l)=>`<path d="M${p} 74 Q${(p+q)/2} 14 ${q} 74" fill="none" stroke="#2b62c9" stroke-width="3"/><text x="${(p+q)/2}" y="34" text-anchor="middle" font-size="19" font-weight="800" fill="#2b62c9">${op}${l}</text>`;
   return `<svg class="nline" viewBox="0 0 400 112" direction="ltr" aria-hidden="true"><path d="M8 74 H388 M378 67 L390 74 L378 81" fill="none" stroke="#1b2856" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${arc(X[0],X[1],j[0])}${arc(X[1],X[2],j[1])}${X.map((x,i)=>`<path d="M${x} 67 V81" stroke="#1b2856" stroke-width="3"/><text x="${x}" y="103" text-anchor="middle" font-size="20" font-weight="800" fill="${i?'#d2302c':'#1b2856'}">${i?'?':a}</text>`).join('')}</svg>`}
