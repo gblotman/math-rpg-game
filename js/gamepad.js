@@ -14,6 +14,7 @@ const Pad = (() => {
     for (const e of l) { if (e === a) continue; const q = e.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy, along = x * dx + y * dy; if (along < 4) continue;
       /* כמה הכפתור יוצא מהשורה או מהטור. חפיפה = אפס */
       const off = dx ? Math.max(0, q.top - c.bottom + 2, c.top - q.bottom + 2) : Math.max(0, q.left - c.right + 2, c.left - q.right + 2), s = along + off * 3 + Math.abs(dx ? y : x) * .3 + (dx && off ? 1e4 : 0); if (s < score && !(dx && off > 60)) { score = s; best = e; } }
+    const strip = dx && r.querySelector('.strip'); if (strip) return strip.dispatchEvent(new CustomEvent('step', { detail: -dx })); /* דף הקומיקס זז עם המקל */
     if (best) { Sound.play('blip'); focus(best); } else if (dy) (r.querySelector('.win') || r).scrollBy({ top: dy * 90 });
   }
   function press(k) {

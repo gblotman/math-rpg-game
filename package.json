@@ -1,7 +1,7 @@
 {
   "name": "raanana-math-rpg",
   "productName": "Roboti Math Test",
-  "version": "0.29.1",
+  "version": "0.30.0",
   "description": "Hebrew retro math RPG for grade 3",
   "author": "gblotman",
   "private": true,
