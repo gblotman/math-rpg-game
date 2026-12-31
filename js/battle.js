@@ -20,7 +20,7 @@ const Battle = (() => {
   function draw(t) {
     if (!st || !bg) return; const s = st, f = s.fx, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); if (f.shake > 0 && !calm) { f.shake -= .5; g.translate(Math.round(Math.sin(t / 18) * f.shake), 0); g.drawImage(bg, 0, 0); }
-    const m = Art.mon(s.foe.m), k = 2, bob = calm ? 0 : Math.round(Math.sin(t / 320) * 1.5), blink = n => n > 0 && !calm && Math.floor(t / 70) % 2;
+    const m = s.sprite ? s.sprite(f.mood || 0) : Art.mon(s.foe.m), k = s.sprite ? 3 : 2, bob = calm ? 0 : Math.round(Math.sin(t / 320) * 1.5), blink = n => n > 0 && !calm && Math.floor(t / 70) % 2;
     const drawFoe = () => { if (s.foeAlpha <= 0 || blink(f.foeHit)) return; g.globalAlpha = s.foeAlpha; g.save(); g.translate(Math.round(FX() + f.foeX), Math.round(FY() + bob + f.foeY + (1 - s.foeAlpha) * 40)); g.rotate(f.foeTilt); g.drawImage(m, -m.width * k / 2, -m.height * k, m.width * k, m.height * k); g.restore(); g.globalAlpha = 1; };
     const drawMe = () => { if (blink(f.meHit)) return; const p = Art.robot(f.pose, s.S.hat); g.save(); g.translate(Math.round(HX() + f.heroX), Math.round(H - 3 - bob * .6 + f.heroY)); g.rotate(f.heroTilt); g.drawImage(p, -p.width, -p.height * 2, p.width * 2, p.height * 2); g.restore(); };
     /* מי שמתקיף מצויר מלפנים */
@@ -34,10 +34,10 @@ const Battle = (() => {
   /* קצב ההתקפות: קטן יותר = מהיר יותר. 1 = הקצב של גרסאות 0.5 עד 0.8 */
   const PACE = .65, beat = ms => wait(ms * PACE), move = (to, ms) => tween(to, ms * PACE);
   /* מיקום באחוזים מעל הראש של אחת הדמויות. up = כמה פיקסלים מעליו */
-  function above(e, who, up) { const f = st.fx, foe = who === 'foe'; $('#scene').append(e); const half = e.offsetWidth * (+getComputedStyle(e).zoom || 1) / 2 / $('#scene').clientWidth * 100 + 1, x = (foe ? FX() + f.foeX : HX() + f.heroX) / W * 100, y = (foe ? FY() + f.foeY - 74 : H + f.heroY - 94) - up; e.style.left = Math.max(half, Math.min(100 - half, x)) + '%'; e.style.top = Math.max(up > 12 ? 8 : 20, y / H * 100) + '%'; }
+  function above(e, who, up) { const f = st.fx, foe = who === 'foe'; $('#scene').append(e); const half = e.offsetWidth * (+getComputedStyle(e).zoom || 1) / 2 / $('#scene').clientWidth * 100 + 1, x = (foe ? FX() + f.foeX : HX() + f.heroX) / W * 100, y = (foe ? FY() + f.foeY - (st.npc ? 98 : 74) : H + f.heroY - 94) - up; e.style.left = Math.max(half, Math.min(100 - half, x)) + '%'; e.style.top = Math.max(up > 12 ? 8 : 20, y / H * 100) + '%'; }
   function floatNum(who, txt, cls = '') { const e = h('div', `fnum ${cls}`, txt); e.dir = 'ltr'; above(e, who, 30); setTimeout(() => e.remove(), 1100); }
   function bars() {
-    const s = st, set = (el, name, lvl, hp, max) => { el.innerHTML = `<b>${name}</b><span>${lvl}</span><div class="bar"><i style="width:${Math.max(0, hp / max * 100)}%" class="${hp / max < .25 ? 'low' : hp / max < .5 ? 'mid' : ''}"></i></div><small dir="ltr">${Math.max(0, hp)} / ${max}</small>`; };
+    if (st.npc) return tally(); const s = st, set = (el, name, lvl, hp, max) => { el.innerHTML = `<b>${name}</b><span>${lvl}</span><div class="bar"><i style="width:${Math.max(0, hp / max * 100)}%" class="${hp / max < .25 ? 'low' : hp / max < .5 ? 'mid' : ''}"></i></div><small dir="ltr">${Math.max(0, hp)} / ${max}</small>`; };
     set($('#hpFoe'), s.foe.name, s.foe.boss ? 'בוס' : '', s.fhp, s.fmax); set($('#hpMe'), SCRIPT.hero, 'רמה ' + s.S.lvl, s.S.hp, Save.maxHp(s.S));
   }
   const panel = (...els) => { const p = $('#bpanel'); p.replaceChildren(...els); p.scrollTop = 0; };
@@ -114,6 +114,47 @@ const Battle = (() => {
     }
     await explain(q);
   }
+  /* ---------- תרגול עם אנשי העיירה ----------
+     אותו מסך כמו בקרב, בלי קרב: מצליחים והם שמחים, טועים והם מעודדים. הטקסטים ב-SCRIPT.practice */
+  const GIFT = 5;
+  function tally() {
+    const S = st.S; $('#hpFoe').innerHTML = `<b>${st.npc.name}</b><span></span><div class="bar"><i style="width:${S.prac / GIFT * 100}%"></i></div><small>${S.prac} מתוך ${GIFT} עד המתנה</small>`;
+    $('#hpMe').innerHTML = `<b>${SCRIPT.hero}</b><span>רמה ${S.lvl}</span><div class="bar"><i style="width:${Math.min(100, S.xp / (S.lvl * 20) * 100)}%"></i></div><small class="cash"></small>`; $('#hpMe .cash').append(icon('coin', 18), `${S.coins} מטבעות`);
+  }
+  const speak = (t, cls) => { const d = h('div', 'log talk ' + cls); d.setAttribute('aria-live', 'polite'); d.append(h('small', '', st.npc.name), h('p', '', t)); panel(d); };
+  /* שורה אחרת בכל פעם, עד שכולן נאמרו */
+  const line = k => { const b = st.bag[k]; if (!b?.length) st.bag[k] = MathQ.shuffle([...(st.npc[k] || []), ...SCRIPT.practice[k]]); return st.bag[k].pop(); };
+  async function cheer(coins, xp) {
+    const s = st, f = s.fx; act(true); speak(line('yes'), 'ok'); f.mood = 3; f.pose = 'jump'; Sound.play('coin'); const up = earn(coins, xp); s.S.prac++; bars(); floatNum('me', '+' + coins, 'gold'); pop('foe', 'יש!', 'miss'); burst(FX(), FY() - 50, ['#f2c230', '#e0578a', '#fff', '#5fb8e0'], 34);
+    for (let i = 0; i < 2; i++) { await Promise.all([move({ foeY: -20 }, 200), move({ heroY: -16 }, 200)]); await Promise.all([move({ foeY: 0 }, 200), move({ heroY: 0 }, 200)]); }
+    f.pose = 'idle'; await beat(900); f.mood = 0; act(false); if (up) { Sound.play('win'); await msg(`עליתם לרמה ${s.S.lvl}!`, 1500); }
+  }
+  async function comfort(again) {
+    const s = st, f = s.fx; act(true); speak(line('no') + (again ? ' ' + SCRIPT.practice.again : ''), 'kind'); f.mood = 4; burst(FX(), FY() - 60, ['#e0578a', '#ffb0c8'], 10);
+    await move({ foeX: -10 }, 300); await beat(again ? 2300 : 1900); await move({ foeX: 0 }, 300); f.mood = 0; act(false);
+  }
+  async function drill(strong) {
+    const s = st; if (!s.tq?.length) s.tq = MathQ.shuffle(s.npc.topics); const topic = s.tq.pop(), q = MathQ.make(topic, strong), stat = s.S.stats[topic] ||= { n: 0, ok: 0 }, v = Ask.view(q); s.q = q; stat.n++;
+    const ask = async () => { panel(v.el); fit(); v.shown(); s.key = v.key; s.view = v; const a = await v.next(); s.key = s.view = null; if (a.ok) { v.right(a.v); Sound.play('ok'); await beat(550); } else { v.wrong(a.v); await beat(700); } return a.ok; };
+    if (await ask()) { stat.ok++; return cheer(strong ? 6 : 3, strong ? 4 : 2); }
+    if (q.choices?.length === 2) { await comfort(false); return explain(q); }
+    await comfort(true); v.clear(); v.hint(); if (await ask()) return cheer(2, 1); await comfort(false); await explain(q);
+  }
+  async function gift() {
+    const s = st; s.S.prac = 0; s.S.play = 1; earn(10, 0); bars(); s.fx.mood = 3; Sound.play('win'); burst(FX(), FY() - 40, ['#f2c230', '#fff', '#5fb8e0', '#e0578a'], 50);
+    await new Promise(r => { const d = h('div', 'explain win1'), c = h('p', 'gain'), b = btn('ממשיכים', () => r()); c.append(icon('coin'), h('span', '', 'קיבלתם עוד 10 מטבעות')); d.append(h('h3', '', 'חמישה תרגילים!'), h('p', '', s.npc.gift), c, b); panel(d); b.focus({ preventScroll: true }); }); s.fx.mood = 0;
+  }
+  async function practice(S, id, look, out) {
+    const n = SCRIPT.npc[id], K = SCRIPT.practice; st = { S, npc: n, foe: n, sprite: f => Art.char(look, 'down', f), bag: {}, out, streak: 0, parts: [], foeAlpha: 1, fx: { shake: 0, foeX: 70, foeY: 0, foeTilt: 0, heroX: -60, heroY: 0, heroTilt: 0, foeHit: 0, meHit: 0, foeFront: 0, pose: 'idle', mood: 0 } };
+    $('#battle').hidden = false; fit(); bars(); panel(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); await tween({ foeX: 0, heroX: 0 }, 500);
+    for (;;) {
+      const c = await new Promise(r => { const d = h('div', 'bmenu'), gr = h('div', 'grid2'); gr.append(btn('<b>תרגיל</b><small>3 מטבעות</small>', () => r('hit'), 'red'), btn('<b>תרגיל אתגר</b><small>6 מטבעות</small>', () => r('strong'), 'gold'), btn('<b>מספיק להיום</b><small>חוזרים לטייל</small>', () => r(''), 'alt wide')); d.append(h('p', 'bask', K.ask), gr); panel(d); gr.firstChild.focus({ preventScroll: true }); });
+      if (!c) break; await drill(c === 'strong'); if (S.prac >= GIFT) await gift();
+    }
+    st.fx.mood = 4; speak(K.bye, 'ok'); await wait(1300); $('#battle').hidden = true; cancelAnimationFrame(raf); st = null;
+  }
+  /* מטבעות וניסיון. מחזיר אם עלינו רמה */
+  function earn(coins, xp) { const S = st.S; let up = false; S.coins += coins; S.xp += xp; while (S.xp >= S.lvl * 20) { S.xp -= S.lvl * 20; S.lvl++; up = true; } if (up) S.hp = Save.maxHp(S); return up; }
   /* מחזיר 'win' | 'lose' | 'run' */
   async function start(S, id, out) {
     const foe = SCRIPT.foes[id]; st = { S, foe, out, fhp: 0, fmax: 0, streak: 0, parts: [], foeAlpha: 1, fx: { shake: 0, foeX: 70, foeY: 0, foeTilt: 0, heroX: -60, heroY: 0, heroTilt: 0, foeHit: 0, meHit: 0, foeFront: 0, pose: 'idle' } };
@@ -131,10 +172,10 @@ const Battle = (() => {
   }
   async function reward(id) {
     const s = st, S = s.S, f = s.foe; burst(FX(), FY() - 34, ['#f2c230', '#fff', '#5fb8e0', '#e0578a'], 50); for (let i = 10; i >= 0; i--) { s.foeAlpha = i / 10; await wait(40); }
-    Sound.play('win'); const coins = f.boss ? 50 : f.sticker ? 12 : R(5, 8), xp = f.boss ? 40 : f.sticker ? 14 : 8, first = f.sticker && !S.stickers[f.sticker]; S.coins += coins; S.xp += xp; let up = 0; while (S.xp >= S.lvl * 20) { S.xp -= S.lvl * 20; S.lvl++; up = 1; } if (up) S.hp = Save.maxHp(S); if (first) S.stickers[f.sticker] = 1; bars();
+    Sound.play('win'); const coins = f.boss ? 50 : f.sticker ? 12 : R(5, 8), xp = f.boss ? 40 : f.sticker ? 14 : 8, first = f.sticker && !S.stickers[f.sticker]; up = earn(coins, xp); if (first) S.stickers[f.sticker] = 1; bars();
     await new Promise(r => { const d = h('div', 'explain win1'); d.append(h('h3', '', 'ניצחתם!')); const c = h('p', 'gain'); c.append(icon('coin'), h('span', '', `${coins} מטבעות, ${xp} נקודות ניסיון`)); d.append(c); if (up) d.append(h('p', 'big', `עליתם לרמה ${S.lvl}! הכוח גדל והתמלא.`)); if (first) { const p = h('p', 'gain big'); p.append(spriteEl(Art.mon(f.m), 1.6), h('span', '', `מדבקה חדשה: ${MathQ.TOPICS[f.sticker].name}`)); d.append(p); } const b = btn('ממשיכים', () => r()); d.append(b); panel(d); b.focus({ preventScroll: true }); });
   }
   addEventListener('keydown', e => { if (st?.key && $('#modal').hidden && !(e.key === 'Enter' && document.activeElement?.classList.contains('help'))) st.key(e); });
   new ResizeObserver(() => { if (st && $('#scene').clientHeight) fit(); }).observe($('#scene'));
-  return { start, get state() { return st; } };
+  return { start, practice, get state() { return st; } };
 })();

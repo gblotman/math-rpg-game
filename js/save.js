@@ -3,7 +3,7 @@
 const Save = (() => {
   const KEY = 'raanana-math-rpg-save-v1', GAME = 'raanana-math-rpg';
   const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
-  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: true, song: 0 } });
+  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, home: [], prac: 0, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: true, song: 0 } });
   const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
   function clean(s) {
@@ -15,6 +15,7 @@ const Save = (() => {
     if (Maps.ids.includes(at)) { f.map = at; f.x = int(s.x, 0, 2000, f.x); f.y = int(s.y, 0, 2000, f.y); }
     for (const k in f.items) f.items[k] = int(o(s.items)[k], 0, 99, 0);
     f.hats = (Array.isArray(s.hats) ? s.hats : []).filter(h => SCRIPT.items[h]?.hat); f.hat = f.hats.includes(s.hat) ? s.hat : null;
+    f.home = [...new Set(Array.isArray(s.home) ? s.home : [])].filter(k => SCRIPT.items[k]?.home); f.prac = int(s.prac, 0, 4, 0); // prac = תרגילים שנפתרו עם אנשי העיירה מאז המתנה האחרונה
     for (const t of TOP) { if (o(s.stickers)[t]) f.stickers[t] = 1; const q = o(s.stats)[t]; if (q) { const n = int(q.n, 0, 1e6, 0); f.stats[t] = { n, ok: int(q.ok, 0, n, 0) }; } }
     for (const k of ['intro', 'won', 'party']) if (o(s.flags)[k]) f.flags[k] = 1;
     for (const k of ['hoops', 'pits', 'dodge']) if (o(s.best)[k]) f.best[k] = int(s.best[k], 0, 9999, 0);

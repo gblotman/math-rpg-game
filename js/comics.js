@@ -24,5 +24,13 @@ const Comics = (() => {
       grid.onclick = () => { if (!last()) { Sound.play('tap'); go(1); } }; d.onkeydown = e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (s) { e.preventDefault(); go(s); } };
     });
   }
-  return { open };
+  /* הספרייה בבית: אחרי הסיום כל הקומיקסים על מדף אחד, ובוחרים לפי הכריכה */
+  function shelf() {
+    return new Promise(done => {
+      const d = h('div', 'body covers'); let pick = -1;
+      SCRIPT.comics.forEach((c, i) => { const b = btn(`<img src="comics/${c.id}-1.webp" alt="" draggable="false"><b>${c.name}</b>`, () => { pick = i; UI.closeModal(); }, 'alt cover'); d.append(b); });
+      UI.modal('הספרייה של רובוטי', d, async () => { if (pick >= 0) { await open(pick); await shelf(); } done(); }); d.firstChild.focus({ preventScroll: true });
+    });
+  }
+  return { open, shelf };
 })();
