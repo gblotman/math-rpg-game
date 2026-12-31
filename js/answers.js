@@ -49,7 +49,7 @@ const Ask = (() => {
     svg.onpointerdown = e => { if (off()) return; const p = at(e), dm = gap(p.a, t % 60 * 6), dh = gap(p.a, t / 2); which = p.r > 36 && dm < 20 || dm < dh ? 'm' : dh < dm || p.r <= 36 ? 'h' : 'm'; svg.setPointerCapture(e.pointerId); move(p.a); };
     svg.onpointermove = e => { if (which && !off()) move(at(e).a); }; svg.onpointerup = svg.onpointercancel = () => which = null;
     root.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { if (!off()) { Sound.play('tap'); go(t + +b.dataset.add); } });
-    go(q.start); return () => t;
+    go(q.start); return { get: () => t, turn(dx, dy) { go(t + dx * 5 - dy * 60); } };
   }
   /* סרטוט: מסובבים את הקרן הכחולה */
   function angle(root, q, off) {
@@ -58,7 +58,7 @@ const Ask = (() => {
     const from = e => { const s = pointer(svg, e); go(s.y > 0 ? (s.x > 0 ? 5 : 175) : Math.atan2(-s.y, s.x) * 180 / Math.PI); };
     svg.onpointerdown = e => { if (off()) return; drag = true; svg.setPointerCapture(e.pointerId); from(e); $$('dRing').style.display = 'none'; };
     svg.onpointermove = e => { if (drag && !off()) from(e); }; svg.onpointerup = svg.onpointercancel = () => drag = false;
-    rng.oninput = () => off() ? go(d) : go(+rng.value); go(q.start); return () => d;
+    rng.oninput = () => off() ? go(d) : go(+rng.value); go(q.start); return { get: () => d, turn(dx, dy) { const n = Math.round(d / 5) * 5 - (dx || dy) * 5; go(n); } };
   }
 
   /* מחזיר { el, next() → {ok, v}, hint, wrong, right, key } */
@@ -80,7 +80,7 @@ const Ask = (() => {
       for (const k of PAD) { const b = h('button', 'btn ' + (k === 'ok' ? 'red' : k === 'del' ? 'alt' : 'num'), k === 'ok' ? '✓' : k === 'del' ? '⌫' : k); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', k === 'ok' ? 'אישור' : k === 'del' ? 'מחיקה' : k); b.onclick = () => press(k); pad.append(b); } A.append(pad);
     } else if (q.type === 'choice') {
       const c = h('div', 'choices' + (q.c1 ? ' c1' : q.c3 || q.choices.length === 3 ? ' c3' : '')); q.choices.forEach(o => { const b = btn(o.label, () => give(o.value), 'num' + (o.big ? ' bigc' : '')); b.dataset.v = o.value; buttons.push(b); c.append(b); }); A.append(c);
-    } else { read = (q.type === 'clock' ? clock : angle)(L, q, off); check = btn('בדיקה', () => give(read()), 'red check'); A.append(check); }
+    } else { read = (q.type === 'clock' ? clock : angle)(L, q, off); check = btn('בדיקה', () => give(read.get()), 'red check'); A.append(check, h('p', 'tip padtip', q.type === 'clock' ? 'גיים פד: למעלה ולמטה = שעות, ימינה ושמאלה = דקות, A = בדיקה' : 'גיים פד: ימינה ושמאלה = סיבוב, Y = פינת דף, A = בדיקה')); }
     const of = v => buttons[q.choices.findIndex(c => c.value === v)];
     return {
       el, hint, next: () => new Promise(r => { locked = false; resolve = r; }), shown() { fit(L); },
@@ -88,6 +88,13 @@ const Ask = (() => {
         if (q.type === 'num' || q.type === 'table') { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter') { if (e.target.closest?.('.pad .btn,.toolbtn')) return; press('ok'); e.preventDefault(); } }
         else if (q.type === 'choice') { const b = buttons[+e.key - 1]; if (b && !b.disabled) b.click(); }
       },
+      /* גיים פד: כפתור שיש לו תפקיד מיוחד בשאלה הזו. מחזיר true אם טופל */
+      pad(k) {
+        if (k === 'X') { if (!hb.disabled) hb.click(); return true; }
+        if (read) { if (k === 'A') { check.click(); return true; } if (k === 'Y') L.querySelector('[data-corner]')?.click(); return k !== 'START'; }
+        if (q.type === 'choice') return k !== 'A'; if (k === 'B') { press('del'); return true; } if (k === 'Y') { press('ok'); return true; } return false;
+      },
+      turn(dx, dy) { if (!read) return false; if (!locked) read.turn(dx, dy); return true; },
       /* מסמנים את הטעות. clear() מכין את המסך לניסיון השני */
       wrong(v) { if (disp) again(disp, 'bad'); else if (tb) tb.wrong(); else if (check) again(check, 'shake'); else { of(v).disabled = true; of(v).classList.add('wrong'); } },
       clear() { if (disp) { val = ''; disp.classList.remove('bad'); show(); } },

@@ -97,12 +97,12 @@ const Battle = (() => {
   const explain = q => new Promise(r => { const x = Ask.solution(q, r); panel(x.el); x.shown(); x.btn.focus({ preventScroll: true }); });
   async function turn(strong) {
     const s = st; if (!s.tq?.length) s.tq = MathQ.shuffle(s.foe.topics); const topic = s.tq.pop(), q = MathQ.make(topic, strong), stat = s.S.stats[topic] ||= { n: 0, ok: 0 }, v = Ask.view(q), two = q.choices?.length === 2; s.q = q;
-    const ask = () => { panel(v.el); fit(); v.shown(); s.key = v.key; return v.next(); }; stat.n++;
-    let a = await ask(); s.key = null;
+    const ask = () => { panel(v.el); fit(); v.shown(); s.key = v.key; s.view = v; return v.next(); }; stat.n++;
+    let a = await ask(); s.key = s.view = null;
     if (a.ok) { stat.ok++; s.streak++; v.right(a.v); Sound.play('ok'); await wait(550); return exchange(true, strong, false, pick(SCRIPT.praise)); }
     s.streak = 0; v.wrong(a.v); Sound.play('no'); await wait(700); await exchange(false, false, false, 'לא מדויק הפעם.'); if (s.S.hp <= 0) return explain(q);
     if (!two) {
-      v.clear(); v.hint(); a = await ask(); s.key = null;
+      v.clear(); v.hint(); a = await ask(); s.key = s.view = null;
       if (a.ok) { v.right(a.v); Sound.play('ok'); await wait(550); return exchange(true, false, false, 'תיקנתם את הטעות. כל הכבוד!'); }
       v.wrong(a.v); Sound.play('no'); await wait(700); await exchange(false, false, true, 'עוד לא. נלמד את זה יחד.');
     }

@@ -44,23 +44,23 @@ const Mini = (() => {
         if (mt > 0) { mt -= dt; text(msg, W / 2, H * .6, '#1d2b4a', 20); } if (T <= 0) return { score };
       } }; } }
   };
-  const inp = { x: 0, px: null }, keys = new Set();
-  function play(S, id) {
+  const inp = { x: 0, px: null }, keys = new Set(); let stick = 0;
+  function play(S, id, started) {
     const def = G[id]; return new Promise(done => {
       root.hidden = false; $('#mname').textContent = def.name; const ov = $('#mover'); let last, live = false; cur = { S, txt: [] }; size(); keys.clear(); inp.x = 0; inp.px = null;
       const finish = () => { cancelAnimationFrame(raf); root.hidden = true; const c = cur; cur = null; done(c); };
       $('#mexit').onclick = finish;
-      const begin = () => { cur.game = def.make(); cur.resize = () => cur.game.lay?.(); live = true; ov.hidden = true; last = 0; cv.focus(); };
-      const card = (title, body, label) => { ov.hidden = false; ov.replaceChildren(h('h3', '', title), h('p', '', body), btn(label, begin, 'red'), btn('יציאה', finish, 'alt')); ov.querySelector('button').focus({ preventScroll: true }); };
-      const loop = t => { if (!cur) return; raf = requestAnimationFrame(loop); if (!live) return; const dt = Math.min(.04, (t - (last || t)) / 1000); last = t; cur.txt = []; g.imageSmoothingEnabled = false; const e = cur.game.frame(dt, inp); $('#mhud').textContent = cur.game.hud; $('#mtext').innerHTML = cur.txt.map(([s, x, y, c, z]) => `<span style="left:${x * cur.k}px;top:${y * cur.k}px;color:${c};font-size:${z * cur.k}px">${s}</span>`).join(''); if (e) { live = false; const coins = def.coins(e.score), best = e.score > (S.best[id] || 0); S.coins += coins; if (best) S.best[id] = e.score; Sound.play('win'); $('#mtext').innerHTML = ''; card(best && e.score ? 'שיא חדש!' : 'סיימתם!', `תוצאה: ${e.score}. שיא: ${S.best[id] || 0}. הרווחתם ${coins} מטבעות.`, 'עוד פעם'); } };
+      const begin = () => { started?.(); cur.game = def.make(); cur.resize = () => cur.game.lay?.(); live = true; ov.hidden = true; last = 0; cv.focus(); };
+      const card = (title, body, label) => { ov.hidden = false; ov.replaceChildren(h('h3', '', title), h('p', '', body), ...(label ? [btn(label, begin, 'red'), btn('יציאה', finish, 'alt')] : [btn('חוזרים', finish, 'red')])); ov.querySelector('button').focus({ preventScroll: true }); };
+      const loop = t => { if (!cur) return; raf = requestAnimationFrame(loop); if (!live) return; const dt = Math.min(.04, (t - (last || t)) / 1000); last = t; cur.txt = []; g.imageSmoothingEnabled = false; const e = cur.game.frame(dt, inp); $('#mhud').textContent = cur.game.hud; $('#mtext').innerHTML = cur.txt.map(([s, x, y, c, z]) => `<span style="left:${x * cur.k}px;top:${y * cur.k}px;color:${c};font-size:${z * cur.k}px">${s}</span>`).join(''); if (e) { live = false; const coins = def.coins(e.score), best = e.score > (S.best[id] || 0); S.coins += coins; if (best) S.best[id] = e.score; Sound.play('win'); $('#mtext').innerHTML = ''; card(best && e.score ? 'שיא חדש!' : 'סיימתם!', `תוצאה: ${e.score}. שיא: ${S.best[id] || 0}. הרווחתם ${coins} מטבעות.`); } };
       $('#mhud').textContent = ''; $('#mtext').innerHTML = ''; r(0, 0, W, H, '#6fb0a4'); card(def.name, def.help, 'מתחילים'); raf = requestAnimationFrame(loop);
     });
   }
-  const sx = () => { inp.x = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0); };
+  const sx = () => { inp.x = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) || stick; };
   addEventListener('keydown', e => { if (!cur) return; if (/Arrow|Space|KeyA|KeyD/.test(e.code) && $('#mover').hidden) e.preventDefault(); keys.add(e.code); sx(); if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && $('#mover').hidden) cur.game?.press(); });
   addEventListener('keyup', e => { keys.delete(e.code); sx(); });
   const mv = e => { inp.px = (e.clientX - cv.getBoundingClientRect().left) / cur.k; };
   cv.addEventListener('pointerdown', e => { if (!cur?.game) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); mv(e); cur.game.press(); }); cv.addEventListener('pointermove', e => { if (cur && inp.px != null) mv(e); }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => inp.px = null);
   addEventListener('resize', () => cur && size());
-  return { play, get cur() { return cur; }, ids: Object.keys(G) };
+  return { play, press() { if ($('#mover').hidden) cur?.game?.press(); }, stick(x) { if (x !== stick) { stick = x; sx(); } }, get cur() { return cur; }, ids: Object.keys(G) };
 })();

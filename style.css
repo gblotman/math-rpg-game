@@ -137,6 +137,9 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 #flash{position:fixed;z-index:14;inset:0;pointer-events:none;display:none}#flash.on{display:block;background:repeating-linear-gradient(0deg,var(--ink) 0 24px,transparent 24px 48px);animation:wipe .5s forwards}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
+/* גיים פד: סימון ברור של הכפתור הנבחר */
+.gpad .btn:focus,.gpad button:focus{outline:4px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 10px var(--sun);z-index:2}
+.padtip{display:none}.gpad .padtip{display:block}
 @media(min-width:900px),(orientation:landscape) and (min-width:640px){
   .q{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:24px}#bpanel>.q{width:min(920px,100%)}
 }
