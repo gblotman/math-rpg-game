@@ -5,7 +5,7 @@ const Pad = (() => {
   /* החלון הפעיל, מהעליון לתחתון. null = הולכים בעולם */
   const root = () => $('#film') || (on('#modal') ? $('#modal') : on('#dialog') ? $('#dialog') : on('#mini') ? $('#mini') : on('#battle') ? $('#bpanel') : on('#title') ? $('#title') : null);
   const items = r => [...r.querySelectorAll(r.id === 'mini' ? '#mover:not([hidden]) button' : 'button:not(:disabled)')].filter(vis);
-  const first = (r, l) => l.find(b => b.dataset.k === '5') || l.find(b => b.matches('.choices .btn')) || l.find(b => !b.matches('.x,.help,.cel,.cry,.toolbtn')) || l[0];
+  const first = (r, l) => l.find(b => b.dataset.k === '5') || l.find(b => b.matches('.comic .red,.board .red')) /* הלאה, ולא אחורה */ || l.find(b => b.matches('.choices .btn')) || l.find(b => !b.matches('.x,.help,.cel,.cry,.toolbtn')) || l[0];
   const focus = e => { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest' }); };
   /* הכפתור הקרוב ביותר בכיוון שנלחץ. עובד לפי המיקום על המסך, ולכן מתאים גם לימין ולשמאל */
   function move(r, l, dx, dy) {
