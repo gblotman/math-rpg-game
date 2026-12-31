@@ -147,18 +147,21 @@ const Game = (() => {
   function slots(note) {
     save(); const d = h('div', 'body slots'); if (note) d.append(h('p', 'note', note)); const cur = S && Save.slot;
     const put = (n, s) => { Save.store(s, n); UI.toast(`השמירה נטענה למקום ${n}`); if (cur === n) play(n); else slots(); };
-    Save.all().forEach((s, i) => {
-      const n = i + 1, c = h('section', 'slot'), row = h('div', 'srow'), file = h('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true; if (n === Save.slot) c.classList.add('now');
+    /* המשחק האחרון למעלה ומסומן, אחריו השאר מהחדש לישן, ובסוף המקומות הפנויים */
+    const list = Save.all().map((s, i) => ({ s, n: i + 1, v: s ? (i + 1 === Save.slot ? 9e15 : s.at + 1) : 0 })).sort((a, b) => b.v - a.v || a.n - b.n);
+    list.forEach(({ s, n }, i) => {
+      const c = h('section', 'slot'), row = h('div', 'srow'), file = h('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true; if (!i && s) c.classList.add('now');
       file.onchange = async () => { const f = file.files[0], x = f && f.size < 2e5 ? Save.parse(await f.text()) : null; file.value = ''; if (!f) return; if (!x) return UI.toast('זה לא קובץ שמירה של המשחק'); if (s) sure('להחליף את המשחק?', `המשחק במקום ${n} (${brief(s)}) יימחק, ובמקומו ייכנס המשחק מהקובץ (${brief(x)}). בטוחים?`, 'להחליף', () => put(n, x)); else put(n, x); };
       const go = btn('', () => s ? cur === n ? UI.closeModal() : play(n) : create(n), 'sgo ' + (s ? '' : 'empty'));
-      if (s) { const k = Object.keys(s.stickers).length; go.append(spriteEl(Art.char('robot', 'down', 0, s.hat), 2.4), h('span', 'sinfo', `<b>משחק ${n}${s.flags.won ? ' · הסתיים!' : ''}</b><small>${when(s.at)}</small><span>רמה ${s.lvl} · ${s.coins} מטבעות · ${Maps.name(s.map)}</span><span class="stars"></span>`), h('span', 'splay', cur === n ? 'חזרה' : 'המשך')); for (let q = 0; q < 7; q++) { const e = icon('star', 20); if (q >= k) e.classList.add('off'); go.querySelector('.stars').append(e); } go.setAttribute('aria-label', `משחק ${n}, ${brief(s)}, ${when(s.at)}`); }
+      if (s) { const k = Object.keys(s.stickers).length; go.append(spriteEl(Art.char('robot', 'down', 0, s.hat), 2.4), h('span', 'sinfo', `<b>משחק ${n}${i ? '' : ' · האחרון'}${s.flags.won ? ' · הסתיים!' : ''}</b><small>${when(s.at)}</small><span>רמה ${s.lvl} · ${s.coins} מטבעות · ${Maps.name(s.map)}</span><span class="stars"></span>`), h('span', 'splay', cur === n ? 'חזרה' : i ? 'המשך' : 'ממשיכים')); for (let q = 0; q < 7; q++) { const e = icon('star', 20); if (q >= k) e.classList.add('off'); go.querySelector('.stars').append(e); } go.setAttribute('aria-label', `משחק ${n}, ${brief(s)}, ${when(s.at)}`); }
       else go.innerHTML = `<span class="sinfo"><b>מקום ${n} פנוי</b><small>להתחיל כאן משחק חדש</small></span><span class="splay">חדש</span>`;
       const small = (t, f, cls = 'alt') => { const b = btn(t, f, cls); b.setAttribute('aria-label', `${t}, מקום ${n}`); row.append(b); };
+      if (s) small('משחק חדש', () => sure('להתחיל משחק חדש?', `משחק ${n} (${brief(s)}) יימחק, ובמקומו יתחיל משחק חדש. בטוחים?`, 'משחק חדש', () => create(n)));
       if (s) small('ייצוא', () => exp(s, n)); small('ייבוא', () => file.click());
       if (s) small('מחיקה', () => sure('למחוק את המשחק?', `משחק ${n} (${brief(s)}) יימחק ואי אפשר יהיה להחזיר אותו. בטוחים?`, 'למחוק', () => { if (cur === n) { S = null; Save.remove(n); leave(); } else Save.remove(n); if (!S) title(); slots(); }), 'del');
       c.append(go, row, file); d.append(c);
     });
-    d.append(h('p', 'fine', 'המשחק נשמר לבד בדפדפן הזה. כדי לעבור למכשיר אחר מייצאים קובץ, ומייבאים אותו שם.')); UI.modal('משחקים שמורים', d); $('#modal .win').classList.add('slotwin');
+    d.append(h('p', 'fine', 'המשחק נשמר לבד בדפדפן הזה. כדי לעבור למכשיר אחר מייצאים קובץ, ומייבאים אותו שם.')); UI.modal(S ? 'משחקים שמורים' : 'בוחרים משחק', d); $('#modal .win').classList.add('slotwin'); d.querySelector('.sgo').focus({ preventScroll: true });
   }
   async function exp(s, n) {
     try { if (await Save.exportFile(s, n)) return UI.toast('הקובץ נשמר'); } catch { return UI.toast('הקובץ לא נשמר'); }
@@ -170,7 +173,7 @@ const Game = (() => {
     const mus = h('div', 'songs'), on = v => { S.opts.music = Sound.opt.music = v; }, mute = btn('', () => { on(!S.opts.music); Sound.hold(false); Sound.refresh(); show(); save(); }, 'alt'), go = n => () => { if (!S.opts.music) { on(true); Sound.refresh(); } Sound.skip(n); };
     const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.inFight ? 'שיר קרב' : 'שיר'} ${Sound.song} מתוך ${Sound.songs}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; mus.append(btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue'));
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.19.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.20.0')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');
@@ -178,9 +181,9 @@ const Game = (() => {
     if (S.map === 'home') loadMap('home', S.x, S.y, 'down'); else loadMap('home', 104, 112, 'down'); if (!S.flags.party) { busy = true; party().then(() => { hud(); save(); busy = false; }); }
   }
   function title() {
-    $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'), old = Save.load(); c.replaceChildren();
-    const l = Save.all(), any = l.some(Boolean);
-    if (old) c.append(btn(`<b>ממשיכים</b><small>משחק ${Save.slot}: ${brief(old)}</small>`, () => enter(Save.load()), 'red')); c.append(btn('<b>משחק חדש</b>', newGame, old ? 'alt' : 'red'), btn('<b>משחקים שמורים</b>', () => slots(), any && !old ? 'red' : 'alt'), btn('<b>סרטון הפתיחה</b>', () => Film.play('intro'), 'alt')); if (l.some(s => s?.flags.won)) c.append(btn('<b>סרטון הסיום</b>', () => Film.play('ending'), 'alt'));
+    $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'); c.replaceChildren();
+    const l = Save.all();
+    c.append(btn('<b>התחל משחק</b>', () => slots(), 'red'), btn('<b>סרטון הפתיחה</b>', () => Film.play('intro'), 'alt')); if (l.some(s => s?.flags.won)) c.append(btn('<b>סרטון הסיום</b>', () => Film.play('ending'), 'alt'));
     /* הדפדפן מודיע שאפשר להתקין רק אחרי שהדף נטען, ולכן הכפתור מתווסף או נעלם גם באמצע */
     const ins = btn('<b>התקנת המשחק</b>', App.install, 'blue'), show = () => { ins.hidden = !App.canInstall; }; c.append(ins); App.onChange = show; show(); if (App.own) c.append(btn('<b>יציאה מהמשחק</b>', App.quit, 'alt')); c.firstChild.focus({ preventScroll: true });
   }
