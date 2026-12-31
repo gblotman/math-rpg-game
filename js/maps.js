@@ -108,6 +108,6 @@ const Maps = (() => {
     for (const [k, x, y] of [['home_rug', 2, 6], ['home_poster', 6, 2], ['home_lamp', 0, 8], ['home_fish', 9, 8]]) if (S?.home.includes(k)) { o(k, x, y, k === 'home_rug' || k === 'home_poster' ? null : k); if (k === 'home_poster') look(x, 2, k); }
   });
   room('shop', 'המכולת', 12, 10, 'terrazzo', 'town', 20.4, ({ o, npc }) => { o('goods', 0, 4, 'goods'); o('goods', 9, 4, 'goods'); o('tdesk', 4, 5, 'grocer'); npc('grocer', 'grocer', 5.5, 4); o('goods', 0, 7, 'goods'); o('trash', 11, 6); });
-  room('shul', 'בית הכנסת', 14, 11, 'wood', 'town', 45.5, ({ m, o, npc, look }) => { o('ark', 5, 4); o('stained', 2, 2); o('stained', 11, 2); for (const x of [2, 11]) look(x, Art.get('stained').w, 'stained'); o('shelf', 0, 5); o('shelf', 11, 5); npc('rabbi', 'rabbi', 6.5, 6); for (const y of [7, 9]) for (const x of [1, 10]) o('pew', x, y); m.paint = r => { r(98, 80, 28, 80, '#b8384a'); r(98, 80, 2, 80, '#f2c230'); r(124, 80, 2, 80, '#f2c230'); }; }, 'school', 14);
+  room('shul', 'בית הכנסת', 14, 11, 'wood', 'town', 45.5, ({ m, o, npc, look }) => { o('ark', 5, 4); o('stained', 2, 2); o('stained', 11, 2); for (const x of [2, 11]) look(x, Art.get('stained').w, 'stained'); o('shelf', 0, 5); o('shelf', 11, 5); npc('rabbi', 'rabbi', 6.5, 6); for (const y of [7, 9]) for (const x of [1, 10]) o('pew', x, y); m.paint = r => { r(98, 80, 28, 80, '#b8384a'); r(98, 80, 2, 80, '#f2c230'); r(124, 80, 2, 80, '#f2c230'); }; }, 'rap', 14);
   return { get: (id, S) => list[id](S), name: id => list[id]().name, ids: Object.keys(list) };
 })();
