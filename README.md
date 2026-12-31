@@ -1,4 +1,4 @@
-# מבחן המתמטיקה של רובוטי (גרסה 0.17.0)
+# מבחן המתמטיקה של רובוטי (גרסה 0.18.0)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 
@@ -52,6 +52,9 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 
 ## Test
 `node test/math.test.js` makes 1,000 questions of each type and checks the answers, choices and wording.
+
+## Comics
+The four library comics: words in `js/script.js` (`SCRIPT.comics`), pictures in `comics/`, drawn by `tools/comics` (`node render.mjs`).
 
 ## Films
 `video/` holds the films, each in a wide and a tall version. They are drawn by code in `tools/intro`: the opening is `film.js` with its songs and effects in `sound.json`, the ending is `ending.js` with `ending.json`, and `render.mjs` makes the files (its first lines say what it needs). After replacing a film or a battle song under the same name, raise the number of `MCACHE` in `sw.js`.
