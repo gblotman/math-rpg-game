@@ -1,4 +1,4 @@
-/* גיים פד: מקל או חצים לתנועה ולמעבר בין כפתורים. A = בחירה, B = חזרה או מחיקה, X = עזרה, Y = אישור או פינת דף, Start = תפריט, Select = תיק */
+/* גיים פד: מקל או חצים לתנועה ולמעבר בין כפתורים. A = בחירה, B = חזרה או מחיקה, X = עזרה, Y = אישור או פינת דף, Start = תפריט, Select = תיק. במשחקון B או Select = יציאה */
 const Pad = (() => {
   const B = { A: 0, B: 1, X: 2, Y: 3, SEL: 8, START: 9, U: 12, D: 13, L: 14, R: 15 }; let run = false, old = { SEL: true } /* מי שחזר מהמחשב עם Select עדיין לוחץ עליו */, dir = '', next = 0, last;
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, on = s => !$(s).hidden;
@@ -23,7 +23,7 @@ const Pad = (() => {
     if (r.id === 'film') { if (k === 'A') Film.press(); else if (k === 'B' || k === 'START') Film.end(); return; }
     if (r.id === 'dialog') { if (l.length) { if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); } else if (k === 'A' || k === 'B') UI.act(); return; }
     if (r.id === 'modal') { if (k === 'B' || k === 'START' || k === 'SEL') UI.closeModal(); else if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click(); return; }
-    if (r.id === 'mini') { if (!l.length) { if (k === 'A') Mini.press(); else if (k === 'START') $('#mexit').click(); } else if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); return; }
+    if (r.id === 'mini') { if (!l.length) { if (k === 'A') Mini.press(); else if (k !== 'X' && k !== 'Y') $('#mexit').click(); } else if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B' || k === 'SEL') l[l.length - 1].click(); return; }
     if (r.id === 'bpanel' && k === 'START') { Game.menu(); return; }
     if (r.id === 'bpanel' && v && k !== 'START' && k !== 'SEL' && v.pad(k)) return;
     if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click();

@@ -143,6 +143,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 
 /* גיים פד: סימון ברור של הכפתור הנבחר */
 .gpad .btn:focus,.gpad button:focus{outline:4px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 10px var(--sun);z-index:2}
+.gpad #mexit::after{content:' (B)'}
 .nomouse,.nomouse *{cursor:none!important}
 .padtip{display:none}.gpad .padtip{display:block}
 @media(min-width:900px),(orientation:landscape) and (min-width:640px){

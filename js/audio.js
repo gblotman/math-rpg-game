@@ -1,6 +1,6 @@
-/* צלילי 8-ביט וקצב ההיפ הופ נוצרים בזמן ריצה. ארבע מנגינות הרטרו נכתבו בקוד, ב-tools/music/retro.py, ונמצאות בתיקייה music */
+/* צלילי 8-ביט נוצרים בזמן ריצה. ארבע מנגינות הרטרו (retro.py) והביט של הרבי (rap.py) נכתבו בקוד, ב-tools/music, ונמצאים בתיקייה music */
 const Sound = (() => {
-  let ac, timer, cur, step = 0;
+  let ac, cur;
   const opt = { sfx: true, music: true };
   const ctx = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { } return ac; };
   const tone = (f, t, d, type = 'square', v = .06, to) => { const a = ctx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g).connect(a.destination); o.start(s); o.stop(s + d); };
@@ -10,13 +10,6 @@ const Sound = (() => {
     win: () => [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .16)), door: () => tone(180, 0, .12, 'triangle', .14, 320), battle: () => [220, 330, 440, 330, 440, 660].forEach((f, i) => tone(f, i * .06, .08)),
     coin: () => { tone(988, 0, .06); tone(1319, .06, .18); }, throw: () => tone(260, 0, .2, 'triangle', .1, 700), lose: () => [440, 392, 330, 262].forEach((f, i) => tone(f, i * .16, .2, 'triangle', .1))
   };
-  const N = s => s.split(' ').map(x => x === '.' ? 0 : 440 * 2 ** ((+x - 69) / 12));
-  const TUNES = {};
-  /* היפ הופ לרבי: c = אקורד קצר, d = תופים (k בס, s סנר, h מצילה, o מצילה פתוחה), v = עוצמות */
-  TUNES.rap = { ms: 165, swing: .16, v: [.045, .075], a: N('. . 76 . 79 76 . 74 . 72 . 74 . . 69 . . . 76 . 79 76 . 81 . 79 . 76 . 74 72 .'), b: N('45 . . 45 . . 57 . . 45 . . 43 . 45 . 41 . . 41 . . 53 . 40 . . 40 . 43 44 .'),
-    c: { 4: [57, 60, 64], 12: [57, 60, 64], 20: [57, 60, 65], 28: [56, 59, 64] }, d: ['kh', '', 'h', '', 'sh', '', 'h', 'k', 'h', '', 'kh', '', 'sh', '', 'h', 'o', 'kh', '', 'h', 'k', 'sh', '', 'h', '', 'h', '', 'kh', 'k', 'sh', '', 'sh', 'h'] };
-  let hiss; const noise = (t, d, v, hz) => { const a = ctx(); if (!a) return; if (!hiss) { hiss = a.createBuffer(1, a.sampleRate / 2, a.sampleRate); const x = hiss.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t; n.buffer = hiss; f.type = 'highpass'; f.frequency.value = hz; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); n.connect(f).connect(g).connect(a.destination); n.start(s); n.stop(s + d); };
-  const DRUM = { k: t => tone(160, t, .2, 'sine', .3, 45), s: t => { noise(t, .16, .13, 1400); tone(210, t, .09, 'triangle', .1, 120); }, h: t => noise(t, .04, .045, 7000), o: t => noise(t, .2, .045, 6500) };
   /* נגן פשוט, רק למקרה שהדפדפן לא מצליח לפענח את הקובץ בשביל looper */
   const VOL = .3, player = file => {
     let el, ramp = 0, dir = 0; // dir: ‎1 = מתגבר, ‎-1 = נחלש, 0 = יציב
@@ -50,22 +43,17 @@ const Sound = (() => {
     return me;
   };
   /* לכל מצב מנגינה: סיבוב בעיר ובבית הספר, קרב, קרב שמח אחרי הסיום, והחגיגה. האורך = תיבות × 4 פעמות × 60 / הקצב */
-  const town = looper('music/town.mp3', 40 * 4 * 60 / 84), fight = looper('music/battle.mp3', 48 * 4 * 60 / 150), joy = looper('music/battle-happy.mp3', 32 * 4 * 60 / 138), festa = looper('music/party.mp3', 40 * 4 * 60 / 128);
-  let want = null, held = false; // want = הנגן שצריך לנגן עכשיו. held = המשחק עצור בתפריט
+  const town = looper('music/town.mp3', 40 * 4 * 60 / 102), fight = looper('music/battle.mp3', 48 * 4 * 60 / 150), joy = looper('music/battle-happy.mp3', 32 * 4 * 60 / 138), festa = looper('music/party.mp3', 40 * 4 * 60 / 128), beat = looper('music/rap.mp3', 16 * 4 * 60 / 92);
+  let want = null, held = false, loud = false; // want = הנגן שצריך לנגן עכשיו. held = המשחק עצור בתפריט. loud = הביט של הרבי נשמע גם כשהמוזיקה כבויה, אם הצלילים פועלים
   /* swap = עוברים בין הרקע לקרב: האחד נחלש בהדרגה, והשני מתגבר אחריו. השתקה, תפריט וכניסה למחשב עוצרים מיד */
-  function songs(swap) { const on = opt.music && !held && !document.hidden && want; for (const p of [town, fight, joy, festa]) if (p !== on && !(on && !swap && p.fading < 0)) p.pause(on && swap ? 1000 : 0); if (on) swap ? on.go(900, 600) : on.go(); }
+  function songs(swap) { const on = (opt.music || loud && opt.sfx) && !held && !document.hidden && want; for (const p of [town, fight, joy, festa, beat]) if (p !== on && !(on && !swap && p.fading < 0)) p.pause(on && swap ? on === beat ? 250 : 1000 : 0); if (on) swap && on !== beat ? on.go(900, 600) : on.go(); }
   const hold = v => { held = v; songs(); };
   document.addEventListener('visibilitychange', () => songs());
-  /* 'rap' = הקצב של הרבי, במקום המנגינה. 'battle' ו-'boss' = קרב, 'happy' = קרב שמח, 'party' = החגיגה. null = שקט. כל שם אחר = המנגינה הרגועה. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
-     הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
+  /* 'battle' ו-'boss' = קרב, 'happy' = קרב שמח, 'party' = החגיגה, 'rap' = הביט של הרבי. null = שקט. כל שם אחר = המנגינה הרגועה. force = לנגן גם כשהמוזיקה כבויה */
   function music(n, force) {
-    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; const w = !n || t ? null : n === 'battle' || n === 'boss' ? fight : n === 'happy' ? joy : n === 'party' ? festa : town; const swap = w && want && w !== want; if (w && w !== town && want !== w) { w.pause(); w.restart(); } want = w; songs(swap); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
-    const play = () => {
-      const a = ctx(); if (!a || document.hidden || a.state !== 'running') { at = 0; return; } if (at < a.currentTime) at = a.currentTime + .03;
-      while (at < a.currentTime + .14) { const i = step++ % 32, w = at - a.currentTime + (i % 2 ? (t.swing || 0) * t.ms / 1000 : 0); if (t.a[i]) tone(t.a[i], w, t.ms / 700, 'square', va); if (t.b[i]) tone(t.b[i], w, t.ms / 600, t.v ? 'square' : 'triangle', vb); for (const m of t.c?.[i] || []) tone(440 * 2 ** ((m - 69) / 12), w, .22, 'triangle', .05); for (const k of t.d?.[i] || '') DRUM[k](w); at += t.ms / 1000; }
-    };
-    play(); timer = setInterval(play, 50);
+    cur = n; const w = n ? { battle: fight, boss: fight, happy: joy, party: festa, rap: beat }[n] || town : null, swap = w && want && w !== want;
+    if (w && w !== town && want !== w) { w.pause(); w.restart(); } want = w; loud = !!force; songs(swap);
   }
-  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, hold, refresh: () => music(cur), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get playing() { return !!want?.playing; }, get inFight() { return want === fight || want === joy; } };
+  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, hold, /* מורידים את הביט מראש, כדי שיתחיל בלי לחכות */ warm: () => beat.read(), refresh: () => music(cur), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get playing() { return !!want?.playing; }, get inFight() { return want === fight || want === joy; } };
   return api;
 })();

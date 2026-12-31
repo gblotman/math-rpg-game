@@ -26,9 +26,9 @@ def tune(s):  # bars split by |, each note is NAME and beats, R is a rest
     return out
 
 # ---- the songs. A chord bar may hold two chords, half a bar each ----
-TOWN_A = tune('A4:1.5 C5:.5 F5:2|E5:1 C5:1 A4:2|D5:1.5 F5:.5 D5:1 Bb4:1|C5:3 R:1|A4:1.5 D5:.5 F5:2|G5:.5 F5:.5 D5:1 Bb4:2|C5:1 D5:.5 E5:.5 G5:1 E5:1|F5:3 R:1')
+TOWN_A = tune('A4:.5 C5:.5 F5:1 A5:.5 G5:.5 F5:1|E5:1 C5:.5 D5:.5 E5:1 A4:1|D5:.5 F5:.5 Bb5:1 A5:.5 G5:.5 F5:1|G5:1 E5:.5 D5:.5 C5:1 R:1|A4:.5 D5:.5 F5:1 E5:.5 F5:.5 A5:1|G5:.5 F5:.5 D5:1 Bb4:1 D5:1|C5:.5 D5:.5 E5:.5 G5:.5 A5:.5 G5:.5 E5:1|F5:1 A5:.5 G5:.5 F5:1 R:1')
 TOWN_B = tune('D5:.5 F5:.5 Bb5:1.5 A5:.5 F5:1|G5:1 E5:1 C5:2|C5:.5 E5:.5 A5:1.5 G5:.5 E5:1|F5:1 D5:1 A4:2|Bb4:.5 D5:.5 G5:1.5 F5:.5 D5:1|E5:1 F5:1 G5:2|A5:1.5 G5:.5 F5:1 C5:1|E5:2 R:2')
-TOWN_C = tune('D5:3 E5:1|C5:3 A4:1|Bb4:2 D5:2|C5:4|Bb4:2 D5:1 G5:1|F5:3 E5:1|D5:2 F5:2|E5:2 G5:2')
+TOWN_C = tune('D5:1.5 Bb4:.5 D5:1 F5:1|C5:1.5 A4:.5 C5:2|Bb4:1 D5:1 G5:1.5 F5:.5|A5:1 F5:1 C5:2|D5:1.5 Bb4:.5 D5:1 F5:1|E5:1 G5:1 C6:1.5 Bb5:.5|A5:1 G5:.5 F5:.5 C5:2|E5:1 D5:1 C5:1 E5:1')
 FIGHT_A = tune('A4:.75 C5:.75 E5:.5 D5:.5 C5:.5 B4:.5 C5:.5|A4:1.5 E4:.5 A4:2|C5:.75 F5:.75 A5:.5 G5:.5 F5:.5 E5:.5 F5:.5|D5:1.5 B4:.5 D5:2|A4:.75 C5:.75 E5:.5 D5:.5 C5:.5 B4:.5 C5:.5|E5:1.5 A5:.5 E5:2|F5:.75 E5:.75 D5:.5 C5:1 A4:1|B4:1 G#4:1 B4:1 E5:1')
 FIGHT_B = tune('A5:1.5 G5:.5 F5:1 C5:1|B5:1.5 A5:.5 G5:1 D5:1|G5:1.5 F5:.5 E5:1 B4:1|C5:.5 D5:.5 E5:3|A5:1.5 G5:.5 F5:1 A5:1|B5:1.5 A5:.5 G5:1 B5:1|C6:2 B5:1 A5:1|G#5:2 B5:1 E5:1')
 FIGHT_C = tune('R:1 D5:.5 F5:.5 A5:2|R:4|R:1 D5:.5 F5:.5 A5:1 F5:1|E5:3 R:1|R:1 C5:.5 F5:.5 A5:2|R:1 D5:.5 G5:.5 B5:2|A5:1 G5:1 F5:1 D5:1|E5:2 G#5:2')
@@ -40,9 +40,9 @@ PARTY_C = tune('R:2 G5:.5 G5:.5 B5:1|R:4|R:2 G5:.5 G5:.5 D6:1|R:4|R:2 E5:.5 G5:.
 A = 'F Am Bb C Dm Bb C F'; B = 'Bb C Am Dm Gm C F C'; F_A = 'Am Am F G Am Am F E'; F_B = 'F G Em Am F G Am E'; H_A = 'C C F G C Am Dm/G C'; H_B = 'F F C C D7 D7 G G7'; P_A = 'G D Em C G D Em C/D'; P_B = 'C D G Em C D G D'
 # chords, drums, bass, arpeggio (pattern, volume), tune, volume of the tune, second voice (thirds below, following the chord)
 SONGS = {
-    'town': dict(bpm=84, lufs=-19.5, top=3600, lead=.5, arp=.25, echo=.3, room=.5, swing=0, parts=[
-        (A, 'none', 'soft', ('roll', .8), TOWN_A, .9, 0), (A, 'brush', 'soft', ('roll', 1), TOWN_A, 1, .3), (B, 'brush', 'walk', ('roll', .8), TOWN_B, .95, 0),
-        ('Dm Am Bb F Gm Dm Bb C', 'none', 'soft', ('high', .9), TOWN_C, .75, .35), (A, 'brush', 'walk', ('roll', 1), TOWN_A, 1, .3)]),
+    'town': dict(bpm=102, lufs=-19, top=4300, lead=.5, arp=.25, echo=.25, room=.35, swing=.07, short=.8, parts=[
+        (A, 'skip', 'polka', ('roll', .8), TOWN_A, .9, 0), (A, 'skip', 'polka', ('roll', .9), TOWN_A, 1, .3), (B, 'skip', 'walk', ('roll', .8), TOWN_B, .95, .25),
+        ('Bb F Gm F Bb C F C', 'brush', 'polka', ('high', .9), TOWN_C, .85, .35), (A, 'skip', 'walk', ('roll', 1), TOWN_A, 1, .35)]),
     'battle': dict(bpm=150, lufs=-17.5, top=5200, lead=.25, arp=.125, echo=.22, room=.15, swing=0, parts=[
         (F_A, 'rock', 'gallop', ('run', .8), None, 0, 0), (F_A, 'rock', 'gallop', ('run', .7), FIGHT_A, .85, 0), (F_B, 'full', 'octave', ('run', .7), FIGHT_B, .9, .25),
         ('Dm Am Dm Am F G F E', 'half', 'long', ('run', 1), FIGHT_C, .7, 0), (F_A, 'full', 'gallop', ('run', .7), FIGHT_A, .85, .25), (F_B, 'full', 'octave', ('run', .7), FIGHT_B, .9, .3)]),
@@ -52,7 +52,7 @@ SONGS = {
         (P_A, 'disco', 'octave', ('run', .8), PARTY_A, .95, 0), (P_B, 'disco', 'octave', ('run', .7), PARTY_B, .95, .3), ('G G Em Em C C D D', 'claps', 'gallop', ('run', 1), PARTY_C, .8, .4),
         (P_A, 'disco', 'octave', ('run', .8), PARTY_A, .95, .35), (P_B, 'disco', 'octave', ('run', .8), PARTY_B, 1, .4)])}
 # sixteen steps to a bar
-BEATS = {'none': {}, 'brush': dict(h='..x...x...x...x.', k='x.......x.......'), 'rock': dict(k='x.....x.x.......', s='....x.......x...', h='x.x.x.x.x.x.x.x.'), 'full': dict(k='x..x..x.x..x....', s='....x.......x..x', h='x.xxx.xxx.xxx.xx'),
+BEATS = {'none': {}, 'brush': dict(h='..x...x...x...x.', k='x.......x.......'), 'skip': dict(k='x.....x.x.......', s='....x.......x...', h='x.x.x.x.x.x.x.xx'), 'rock': dict(k='x.....x.x.......', s='....x.......x...', h='x.x.x.x.x.x.x.x.'), 'full': dict(k='x..x..x.x..x....', s='....x.......x..x', h='x.xxx.xxx.xxx.xx'),
          'half': dict(k='x.........x.....', s='........x.......', h='x...x...x...x...'), 'hop': dict(k='x.......x.......', s='....x.......x...', h='..x...x...x...x.'), 'hop2': dict(k='x.......x.x.....', s='....x.......x.x.', h='x.x.x.x.x.x.x.x.', w='x...............'),
          'disco': dict(k='x...x...x...x...', s='....x.......x...', h='x.x.x.x.x.x.x.x.', o='..x...x...x...x.'), 'claps': dict(k='x...x...x...x...', s='....x..x....x.xx', h='xxxxxxxxxxxxxxxx')}
 
@@ -96,7 +96,7 @@ def make(name):
             for k, row in BEATS[beats].items():
                 if k == 'w' and j % 4: continue
                 for i, x in enumerate(row):
-                    if x == 'x' and not (last and not gentle and i >= 12 and k in 'sh'): put(kit[k], bar, i / 4, {'k': .4, 's': .5, 'h': .3 if i % 4 else .42, 'o': .36, 'w': .5}[k] * (.32 if gentle else 1), {'h': .2, 'o': -.2}.get(k, 0), .1)
+                    if x == 'x' and not (last and not gentle and i >= 12 and k in 'sh'): put(kit[k], bar, i / 4, {'k': .4, 's': .5, 'h': .3 if i % 4 else .42, 'o': .36, 'w': .5}[k] * (.5 if gentle else 1), {'h': .2, 'o': -.2}.get(k, 0), .1)
             if last and not gentle:
                 for i, v in zip((12, 13, 14, 15), (.4, .28, .4, .5)): put(kit['s'], bar, i / 4, v, (i - 13.5) / 6, .1)
             low = lambda b: 36 + (at(b)[0] - 4) % 12 + 4 - (12 if (at(b)[0] - 4) % 12 + 4 > 11 else 0)   # E1..D#2 -> kept between 36 and 47
@@ -122,9 +122,10 @@ def make(name):
             bar += 1
     n = int(1.1 * SR); r = np.stack([band(rng.standard_normal(n), 300, 4000) * np.exp(-np.arange(n) / SR * 5.5) for _ in 'lr'], 1); r /= np.sqrt((r ** 2).sum(0)); tail = np.zeros((N, 2)); tail[:n] = r
     mix += s['room'] * np.fft.irfft(np.fft.rfft(wet, axis=0) * np.fft.rfft(tail, axis=0), N, axis=0); mix = np.tanh(mix * .85)
+    save(mix, name, s['lufs'])
+    print(name, 'bars', bars, 'bpm', s['bpm'], 'loop', round(N / SR, 3), 's, peak', round(abs(mix).max(), 2), 'long notes outside the chord', clash)
+def save(mix, name, lufs):
     p = round(PAD * SR); full = np.concatenate([mix[-p:], mix, mix[:p]]); raw = (full * .8).astype('<f4').tobytes(); src = ['ffmpeg', '-v', 'info', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-']
-    log = subprocess.run([*src, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], input=raw, capture_output=True).stderr.decode(); have = json.loads(log[log.rindex('{'):]); gain = s['lufs'] - float(have['input_i'])
+    log = subprocess.run([*src, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], input=raw, capture_output=True).stderr.decode(); have = json.loads(log[log.rindex('{'):]); gain = lufs - float(have['input_i'])
     subprocess.run([*src, '-af', f'volume={gain}dB,alimiter=limit=.9:level=0', '-b:a', '128k', os.path.join(ROOT, 'music', name + '.mp3')], input=raw, check=True, capture_output=True)
-    print(name, 'bars', bars, 'bpm', s['bpm'], 'loop', round(N / SR, 3), 's, gain', round(gain, 1), 'peak', round(abs(mix).max(), 2), 'long notes outside the chord', clash)
-    return mix
 if __name__ == '__main__': [make(n) for n in sys.argv[1:] or SONGS]
