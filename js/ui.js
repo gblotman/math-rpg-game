@@ -28,6 +28,7 @@ const UI = (() => {
   function closeModal() { $('#modal').hidden = true; Sound.hold(false); const b = $('#battle'); b.inert = false; if (!b.hidden) (b.contains(prev) ? prev : $('#bpanel :is(.bmenu, .explain) .btn'))?.focus({ preventScroll: true }); const f = onClose; onClose = null; f?.(); }
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2600); }
-  const confirmBox = (title, text, yes, fn, back) => { const d = h('div', 'body'); d.append(h('p', '', text)); const r = h('div', 'row'); let done = 0; r.append(btn(yes, () => { done = 1; closeModal(); fn(); }), btn('ביטול', () => closeModal(), 'alt')); d.append(r); modal(title, d, () => { if (!done) back?.(); }); };
+  /* careful = הסימון מתחיל על ביטול, כדי שלחיצה כפולה לא תמחק */
+  const confirmBox = (title, text, yes, fn, back, careful) => { const d = h('div', 'body'); d.append(h('p', '', text)); const r = h('div', 'row'); let done = 0; r.append(btn(yes, () => { done = 1; closeModal(); fn(); }), btn('ביטול', () => closeModal(), 'alt')); d.append(r); modal(title, d, () => { if (!done) back?.(); }); if (careful) r.lastChild.focus({ preventScroll: true }); };
   return { say, lines, act, open, modal, closeModal, toast, confirmBox };
 })();

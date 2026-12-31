@@ -30,6 +30,8 @@ const Game = (() => {
   const fade = async fn => { busy = true; $('#fade').classList.add('on'); await new Promise(r => setTimeout(r, 220)); fn(); $('#fade').classList.remove('on'); await new Promise(r => setTimeout(r, 160)); busy = false; };
 
   async function doExit(e) {
+    /* אחרי הסיום נשארים בבית, עד שמתחילים משחק חדש */
+    if (S.flags.won) { P.y -= 6; busy = true; keys.clear(); const n = await UI.say('', SCRIPT.party.locked, ['משחק חדש', 'נשארים בבית']); busy = false; if (n === 0) { save(); leave(); newGame(); } return; }
     if (e.lock === 'boss' && need() > 0) { busy = true; P.y += 5; await UI.say('', fill(SCRIPT.acts.locked[0])); busy = false; return; }
     Sound.play('door'); await fade(() => loadMap(e.to, e.tx, e.ty, e.dir)); save();
   }
@@ -40,11 +42,11 @@ const Game = (() => {
     if (r === 'lose') { S.hp = Save.maxHp(S); await fade(() => loadMap('nurse', 96, 108, 'down')); }
     hud(); save(); busy = false;
   }
-  const party = () => Party.run({ S, fade, loadMap, shot: s => { shot = s; }, busy: v => { busy = v; } });
+  const party = () => Party.run({ S, fade, loadMap, home: () => loadMap('home', 104, 112, 'down'), shot: s => { shot = s; }, busy: v => { busy = v; } });
   const heal = () => { S.hp = Save.maxHp(S); Sound.play('heal'); hud(); };
   /* ניצחון על יצור = מיני-משחק אחד. התור נגמר כשהמשחק מתחיל, לא כשרק מציצים בהוראות */
   async function mini(id) { await Mini.play(S, id, () => { S.play = 0; save(); }); Sound.music(map.music); hud(); save(); }
-  async function run(what) { if (what === 'heal') { heal(); UI.toast('הכוח מלא!'); } else if (what === 'shop') shop(); else if (what === 'party') { await party(); hud(); save(); } else await mini(what); }
+  async function run(what) { if (what === 'heal') { heal(); UI.toast('הכוח מלא!'); } else if (what === 'shop') shop(); else await mini(what); }
   /* הרבי שר: בכל שיחה השיר הבא, עם מנגינת היפ הופ מתחילת השיחה ועד סופה */
   async function rap(n) {
     const K = SCRIPT.rap, song = K.songs[S.rap % K.songs.length], who = SCRIPT.npc[n.id].name; S.rap++; save();
@@ -62,7 +64,7 @@ const Game = (() => {
     busy = true; keys.clear(); if (n.look) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
     if (SCRIPT.npc[n.id].do === 'rap') { await rap(n); n.dir = n.home; busy = false; return; }
     const d = SCRIPT.npc[n.id]; if (d.wait && !S.play) { await UI.say(d.name, d.wait); n.dir = n.home; busy = false; return; }
-    if (S.flags.won && d.won) { for (const t of d.won.slice(0, -1)) await UI.say(d.name, t); if (await UI.say(d.name, d.won[d.won.length - 1], ['כן', 'לא']) === 0) await run('party'); n.dir = n.home; busy = false; return; }
+    if (S.flags.won && d.won) { for (const t of d.won) await UI.say(d.name, t); n.dir = n.home; busy = false; return; }
     const L = (!need() && d.done) || d.lines;
     for (let i = 0; i < L.length; i++) { const lastLine = i === L.length - 1; if (lastLine && d.do && d.do !== 'shop') { if (await UI.say(d.name, fill(L[i]), ['כן', 'לא']) === 0) await run(d.do); } else await UI.say(d.name, fill(L[i])); }
     if (d.do === 'shop') shop(); n.dir = n.home; busy = false;
@@ -70,7 +72,7 @@ const Game = (() => {
   async function act() {
     if (busy || UI.open()) return; const o = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[P.dir], x = P.x + o[0] * 14, y = P.y - 4 + o[1] * 14;
     const n = map.npcs.map(n => [n, Math.hypot(n.x - x, n.y - 4 - y)]).filter(a => a[1] < 17).sort((a, b) => a[1] - b[1])[0]; if (n) return talk(n[0]);
-    const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else if (a.do.startsWith('comic')) await Comics.open(+a.do.slice(5)); else if (a.do === 'pc') { if (await UI.say('', SCRIPT.computer.ask, ['כן', 'לא']) === 0) { save(); Sound.music(null); await Computer.open(); Sound.music(map.music); } } else { if (a.do === 'taps') heal(); for (const t of SCRIPT.acts[a.do]) await UI.say('', fill(t)); } busy = false;
+    const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else if (a.do.startsWith('comic')) await Comics.open(+a.do.slice(5)); else if (a.do === 'tv') { if (S.flags.won) await TV.open(); else for (const t of SCRIPT.tv.wait) await UI.say(SCRIPT.npc.grandma.name, t); } else if (a.do === 'pc') { if (await UI.say('', SCRIPT.computer.ask, ['כן', 'לא']) === 0) { save(); Sound.music(null); await Computer.open(); Sound.music(map.music); } } else { if (a.do === 'taps') heal(); for (const t of SCRIPT.acts[a.do]) await UI.say('', fill(t)); } busy = false;
   }
   const near = (x, y) => map.acts.find(a => x > a.x - 3 && x < a.x + a.w + 3 && y > a.y - 4 && y < a.y + a.h + 4);
 
@@ -133,12 +135,34 @@ const Game = (() => {
     const d = h('div', 'body'), draw = () => { d.replaceChildren(); const l = h('div', 'list'); for (const [k, i] of Object.entries(SCRIPT.items)) { if (i.hat ? !S.hats.includes(k) : !S.items[k]) continue; const r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}${i.hat ? '' : ' × ' + S.items[k]}</b><small>${i.desc}</small>`)); const b = btn(i.hat ? (S.hat === k ? 'להוריד' : 'ללבוש') : 'לאכול', () => { if (i.hat) S.hat = S.hat === k ? null : k; else { S.items[k]--; S.hp = Math.min(Save.maxHp(S), S.hp + i.heal); Sound.play('heal'); } hud(); save(); draw(); }); if (!i.hat) b.disabled = S.hp >= Save.maxHp(S); r.append(b); l.append(r); } if (!l.children.length) l.append(h('p', '', 'התיק ריק. אפשר לקנות חטיפים במכולת.')); d.append(l); }; draw(); UI.modal('התיק', d);
   }
   const bag = () => { if (S && !busy && !UI.open()) bagWin(); };
-  const readFile = async (f, ok) => { const s = f && f.size < 2e5 ? Save.parse(await f.text()) : null; if (s) ok(s); else UI.toast('זה לא קובץ שמירה של המשחק'); };
-  const picker = (label, ok, cls) => { const l = h('label', 'btn ' + (cls || ''), label), i = h('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => { readFile(i.files[0], ok); i.value = ''; }; l.append(i); return l; };
-  const load = s => { UI.closeModal(); enter(s); save(); UI.toast('השמירה נטענה'); };
-  function saves() {
-    save(); const d = h('div', 'body'); d.append(h('p', '', 'המשחק נשמר לבד בדפדפן הזה. כדי לעבור למכשיר אחר, או לשמור עותק, מייצאים קובץ.')); const r = h('div', 'row');
-    r.append(btn('ייצוא לקובץ', async () => { try { if (await Save.exportFile(S)) UI.toast('הקובץ נשמר'); else UI.toast('כאן אי אפשר להוריד קבצים. השתמשו בהעתקה'); } catch { UI.toast('הקובץ לא נשמר'); } }), picker('ייבוא מקובץ', s => UI.confirmBox('לטעון את השמירה?', 'המשחק הנוכחי בדפדפן הזה יוחלף בשמירה מהקובץ.', 'לטעון', () => load(s), saves), 'alt'), btn('העתקה כטקסט', async () => { try { await navigator.clipboard.writeText(Save.text(S)); UI.toast('הועתק'); } catch { UI.toast('ההעתקה נחסמה'); } }, 'alt')); d.append(r); UI.modal('שמירה', d);
+  /* ---------- מקומות שמירה ---------- */
+  const leave = () => { UI.closeModal(); S = null; demo = null; title(); };
+  const play = n => { Save.use(n); UI.closeModal(); enter(Save.load(n)); };
+  function create(n) { Save.use(n); UI.closeModal(); enter(Save.fresh()); save(); busy = true; UI.lines(SCRIPT.intro).then(() => { S.flags.intro = 1; save(); busy = false; }); }
+  /* משחק חדש נכנס למקום הפנוי הראשון. אם אין, בוחרים איזה משחק למחוק */
+  function newGame() { const n = Save.all().indexOf(null) + 1; if (n) create(n); else slots('שלושת המקומות מלאים. כדי להתחיל משחק חדש, מוחקים אחד מהם. אפשר לייצא אותו קודם לקובץ.'); }
+  const when = t => t ? new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(t) : 'נשמר בגרסה קודמת';
+  const sure = (t, p, yes, fn) => UI.confirmBox(t, p, yes, () => setTimeout(fn), () => setTimeout(slots), true);
+  const brief = s => `רמה ${s.lvl}, ${Object.keys(s.stickers).length} מדבקות`;
+  function slots(note) {
+    save(); const d = h('div', 'body slots'); if (note) d.append(h('p', 'note', note)); const cur = S && Save.slot;
+    const put = (n, s) => { Save.store(s, n); UI.toast(`השמירה נטענה למקום ${n}`); if (cur === n) play(n); else slots(); };
+    Save.all().forEach((s, i) => {
+      const n = i + 1, c = h('section', 'slot'), row = h('div', 'srow'), file = h('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true; if (n === Save.slot) c.classList.add('now');
+      file.onchange = async () => { const f = file.files[0], x = f && f.size < 2e5 ? Save.parse(await f.text()) : null; file.value = ''; if (!f) return; if (!x) return UI.toast('זה לא קובץ שמירה של המשחק'); if (s) sure('להחליף את המשחק?', `המשחק במקום ${n} (${brief(s)}) יימחק, ובמקומו ייכנס המשחק מהקובץ (${brief(x)}). בטוחים?`, 'להחליף', () => put(n, x)); else put(n, x); };
+      const go = btn('', () => s ? cur === n ? UI.closeModal() : play(n) : create(n), 'sgo ' + (s ? '' : 'empty'));
+      if (s) { const k = Object.keys(s.stickers).length; go.append(spriteEl(Art.char('robot', 'down', 0, s.hat), 2.4), h('span', 'sinfo', `<b>משחק ${n}${s.flags.won ? ' · הסתיים!' : ''}</b><small>${when(s.at)}</small><span>רמה ${s.lvl} · ${s.coins} מטבעות · ${Maps.name(s.map)}</span><span class="stars"></span>`), h('span', 'splay', cur === n ? 'חזרה' : 'המשך')); for (let q = 0; q < 7; q++) { const e = icon('star', 20); if (q >= k) e.classList.add('off'); go.querySelector('.stars').append(e); } go.setAttribute('aria-label', `משחק ${n}, ${brief(s)}, ${when(s.at)}`); }
+      else go.innerHTML = `<span class="sinfo"><b>מקום ${n} פנוי</b><small>להתחיל כאן משחק חדש</small></span><span class="splay">חדש</span>`;
+      const small = (t, f, cls = 'alt') => { const b = btn(t, f, cls); b.setAttribute('aria-label', `${t}, מקום ${n}`); row.append(b); };
+      if (s) small('ייצוא', () => exp(s, n)); small('ייבוא', () => file.click());
+      if (s) small('מחיקה', () => sure('למחוק את המשחק?', `משחק ${n} (${brief(s)}) יימחק ואי אפשר יהיה להחזיר אותו. בטוחים?`, 'למחוק', () => { if (cur === n) { S = null; Save.remove(n); leave(); } else Save.remove(n); if (!S) title(); slots(); }), 'del');
+      c.append(go, row, file); d.append(c);
+    });
+    d.append(h('p', 'fine', 'המשחק נשמר לבד בדפדפן הזה. כדי לעבור למכשיר אחר מייצאים קובץ, ומייבאים אותו שם.')); UI.modal('משחקים שמורים', d); $('#modal .win').classList.add('slotwin');
+  }
+  async function exp(s, n) {
+    try { if (await Save.exportFile(s, n)) return UI.toast('הקובץ נשמר'); } catch { return UI.toast('הקובץ לא נשמר'); }
+    try { await navigator.clipboard.writeText(Save.text(s)); UI.toast('כאן אי אפשר להוריד קבצים, אז השמירה הועתקה כטקסט'); } catch { UI.toast('כאן אי אפשר להוריד קבצים'); }
   }
   function menu() {
     const inB = !$('#battle').hidden; if (inB ? !$('#modal').hidden || !$('#mini').hidden : busy || UI.open()) return; Sound.hold(true); const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; save(); }, 'alt');
@@ -146,18 +170,22 @@ const Game = (() => {
     const mus = h('div', 'songs'), on = v => { S.opts.music = Sound.opt.music = v; }, mute = btn('', () => { on(!S.opts.music); Sound.hold(false); Sound.refresh(); show(); save(); }, 'alt'), go = n => () => { if (!S.opts.music) { on(true); Sound.refresh(); } Sound.skip(n); };
     const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.inFight ? 'שיר קרב' : 'שיר'} ${Sound.song} מתוך ${Sound.songs}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; mus.append(btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue'));
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.18.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.19.0')); UI.modal('תפריט', d);
   }
-  function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
+  function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
+    if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');
+    /* סיימו את המשחק: נמצאים בבית. מי שניצח ועוד לא ראה את החגיגה עד הסוף, רואה אותה עכשיו */
+    if (S.map === 'home') loadMap('home', S.x, S.y, 'down'); else loadMap('home', 104, 112, 'down'); if (!S.flags.party) { busy = true; party().then(() => { hud(); save(); busy = false; }); }
+  }
   function title() {
     $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'), old = Save.load(); c.replaceChildren();
-    const create = () => { enter(Save.fresh()); save(); busy = true; UI.lines(SCRIPT.intro).then(() => { S.flags.intro = 1; save(); busy = false; }); };
-    if (old) c.append(btn(`<b>ממשיכים</b><small>רמה ${old.lvl}, ${Object.keys(old.stickers).length} מדבקות</small>`, () => enter(old), 'red')); c.append(btn('<b>משחק חדש</b>', () => old ? UI.confirmBox('להתחיל מחדש?', 'המשחק השמור בדפדפן הזה יימחק. אפשר לייצא אותו קודם מהתפריט.', 'משחק חדש', () => setTimeout(create), null) : create(), old ? 'alt' : 'red'), picker('<b>ייבוא שמירה</b>', load, 'alt'), btn('<b>סרטון הפתיחה</b>', () => Film.play('intro'), 'alt')); if (old?.flags.won) c.append(btn('<b>סרטון הסיום</b>', () => Film.play('ending'), 'alt'));
+    const l = Save.all(), any = l.some(Boolean);
+    if (old) c.append(btn(`<b>ממשיכים</b><small>משחק ${Save.slot}: ${brief(old)}</small>`, () => enter(Save.load()), 'red')); c.append(btn('<b>משחק חדש</b>', newGame, old ? 'alt' : 'red'), btn('<b>משחקים שמורים</b>', () => slots(), any && !old ? 'red' : 'alt'), btn('<b>סרטון הפתיחה</b>', () => Film.play('intro'), 'alt')); if (l.some(s => s?.flags.won)) c.append(btn('<b>סרטון הסיום</b>', () => Film.play('ending'), 'alt'));
     /* הדפדפן מודיע שאפשר להתקין רק אחרי שהדף נטען, ולכן הכפתור מתווסף או נעלם גם באמצע */
     const ins = btn('<b>התקנת המשחק</b>', App.install, 'blue'), show = () => { ins.hidden = !App.canInstall; }; c.append(ins); App.onChange = show; show(); if (App.own) c.append(btn('<b>יציאה מהמשחק</b>', App.quit, 'alt')); c.firstChild.focus({ preventScroll: true });
   }
 
-  addEventListener('keydown', e => { Sound.unlock(); if (e.code === 'Escape' && !$('#battle').hidden) { if (!$('#modal').hidden) UI.closeModal(); else menu(); return; } if (!$('#battle').hidden || !$('#mini').hidden || !$('#title').hidden) return; if (e.code === 'Escape') { if (!$('#modal').hidden) UI.closeModal(); else menu(); return; } if (!$('#modal').hidden) return; const a = e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE'; if (/^Arrow/.test(e.code)) e.preventDefault(); if (a) { if (e.target.closest?.('button') && !$('#dialog').hidden && $('#dchoices').children.length) return; e.preventDefault(); if (!e.repeat && !UI.act()) act(); return; } keys.add(e.code); });
+  addEventListener('keydown', e => { Sound.unlock(); if (e.code === 'Escape' && !$('#battle').hidden) { if (!$('#modal').hidden) UI.closeModal(); else menu(); return; } if (e.code === 'Escape' && !$('#title').hidden && !$('#modal').hidden) return UI.closeModal(); if (!$('#battle').hidden || !$('#mini').hidden || !$('#title').hidden) return; if (e.code === 'Escape') { if (!$('#modal').hidden) UI.closeModal(); else menu(); return; } if (!$('#modal').hidden) return; const a = e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE'; if (/^Arrow/.test(e.code)) e.preventDefault(); if (a) { if (e.target.closest?.('button') && !$('#dialog').hidden && $('#dchoices').children.length) return; e.preventDefault(); if (!e.repeat && !UI.act()) act(); return; } keys.add(e.code); });
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); pad.x = pad.y = 0; });
   addEventListener('pointerdown', e => { Sound.unlock(); if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true); if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
   const dp = $('#dpad'), nub = $('#nub'); const mv = e => { const b = dp.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / (b.width / 2), y = (e.clientY - b.top - b.height / 2) / (b.height / 2), l = Math.hypot(x, y); if (l < .2) pad.x = pad.y = 0; else { pad.x = x / Math.max(1, l); pad.y = y / Math.max(1, l); const n = Math.hypot(pad.x, pad.y); pad.x /= n; pad.y /= n; } nub.style.transform = `translate(${pad.x * 26}px,${pad.y * 26}px)`; };

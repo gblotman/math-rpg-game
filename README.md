@@ -1,4 +1,4 @@
-# מבחן המתמטיקה של רובוטי (גרסה 0.18.0)
+# מבחן המתמטיקה של רובוטי (גרסה 0.19.0)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 
@@ -47,7 +47,7 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | `electron/main.js`, `electron/update.js` | The desktop window and its automatic updates |
 | `tools/release-info.mjs`, `update.json` | Version and file list for the updates |
 | `js/app.js` | The install button (browsers that support it) and the quit button (installed app and desktop game only) |
-| `js/save.js` | localStorage save, JSON export and import |
+| `js/save.js` | three localStorage save slots, JSON export and import |
 | `sw.js` | Offline cache. The build copies the version into `CACHE`; to release only the browser version, run `npm run release-info`. |
 
 ## Test

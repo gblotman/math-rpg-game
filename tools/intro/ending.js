@@ -2,7 +2,7 @@
 SCENES = [
   { id: 'saved', at: 0, text: [[.8, 5, 'בית הספר ניצל!']] },
   { id: 'shelf', at: 5.5, text: [[.5, 3, 'הציוד חזר לארון...'], [3.3, 6.2, '...והפעם, עם חיוך.']] },
-  { id: 'hundred', at: 12, text: [[.5, 2.7, 'והמבחן הגדול?'], [3, 6.2, 'קיבל מאה, וחיבוק!']] },
+  { id: 'passed', at: 12, text: [[.5, 2.7, 'והמבחן הגדול?'], [3, 6.2, 'רובוטי הצליח בו!']] },
   { id: 'park', at: 18.5, text: [[.5, 3.4, 'רובוטי חגג עם פלאפל...'], [4, 7.1, '...והיונה לקחה ביס.']] },
   { id: 'night', at: 26, text: [[.5, 4, 'בלילה הוא ספר כבשים.'], [4.4, 6.7, 'בקבוצות של שבע, כמובן.']] },
   { id: 'end', at: 33, text: [[2.2, 6.4, 'תודה ששיחקתם!']] }
@@ -25,12 +25,12 @@ Object.assign(S, {
     box(c - w / 2 - 16, top - 26, w + 32, rows * rh + 40, 6, '#a9693a', 4); L.forEach((row, r) => { const y = top + r * rh; box(c - w / 2, y - 8, w, rh - 14, 2, '#7a4a28', 3); row.forEach((n, i) => { const a = t - .3 - (r * row.length + i) * .22, k = out(seg(a, 0, .45)); if (a <= 0) return; const x = c + (i - (row.length - 1) / 2) * w / row.length, y1 = y + rh - 26; mon(n, mix(x + 700, x, k), y1 - sin(k * PI) * 70 - (t > 3.3 ? abs(sin(t * 6 + i)) * 7 : 0), 1.18, { t: t + i, happy: 1, look: [sin(t * 2 + i) * .6, 0] }, t > 3.3 ? sin(t * 6 + i) * .05 : 0); }); });
     if (!P) for (const m of [-1, 1]) at(c + m * (w / 2 + 16), top - 26, () => { box(m > 0 ? 0 : -86, 0, 86, rows * rh + 40, 4, '#bd7c48', 4); circ(m > 0 ? 70 : -70, 215, 6, SUN, 2); });
   },
-  hundred(t) {
+  passed(t) {
     const c = mid(), fy = P ? 900 : 560; g.fillStyle = '#f7a5b5'; g.fillRect(-60, -60, sw + 120, sh + 120); for (let i = 0; i < 20; i += 2) { const a = i * PI / 10 + t * .15; poly([[c, fy - 200], [c + cos(a) * 1200, fy - 200 + sin(a) * 1200], [c + cos(a + PI / 10) * 1200, fy - 200 + sin(a + PI / 10) * 1200]], '#fabccb'); } oval(c, fy, P ? 300 : 400, 40, '#fff8');
     const hug = ease(seg(t, 3, 3.6)), sad = t < 1.5, tx = c + mix(P ? 150 : 190, 92, hug), rx = c - mix(P ? 170 : 210, 86, hug), hop = hug === 1 ? abs(sin(t * 6)) * 18 : 0, st = seg(t, 1.5, 1.68);
     shade(rx, fy + 2, 80); shade(tx, fy + 2, 80); mon('test', tx, fy - hop, P ? 2.1 : 2.15, { t, happy: 1, ko: 0, look: sad ? [-.4, .8] : [-.6, 0] }, hug ? -.07 * hug : sin(t * 3) * .02);
     robot(rx, fy - hop, P ? 2.25 : 2.3, { mouth: hug ? 'open' : 'grin', look: [1, 0], armR: t > 1.1 && t < 1.8 ? 1.5 : hug * 1.1, armL: hug * .8, tilt: hug * .08, blink: hug === 1 && t % 1.5 < .2 ? 1 : 0 });
-    if (st) at(tx + 30, fy - hop - 120, () => { circ(0, 0, 54, '#fff', 0); g.globalAlpha = .95; circ(0, 0, 54, 0, 8, RED); text('100', 0, 5, 50, RED, 0, '', 'ltr'); g.globalAlpha = 1; }, mix(3, P ? .95 : 1, out(st)), -.2); if (t > 1.65) burst(tx + 30, fy - 120, t - 1.65, 14, 220);
+    if (st) at(tx + 30, fy - hop - 120, () => { circ(0, 0, 54, '#fff', 0); g.globalAlpha = .95; circ(0, 0, 54, 0, 8, RED); line([[-24, 2], [-6, 22], [28, -20]], 15, RED); g.globalAlpha = 1; }, mix(3, P ? .95 : 1, out(st)), -.2); if (t > 1.65) burst(tx + 30, fy - 120, t - 1.65, 14, 220);
     if (hug > .5) for (let i = 0; i < 9; i++) { const k = (t * .5 + i / 9) % 1; g.globalAlpha = sin(k * PI); at(c + (hash(i) - .5) * 420, fy - 220 - k * 260, () => path('M0 10 C-26 -10 -14 -28 0 -14 C14 -28 26 -10 0 10 Z', RED, 3), .9 + hash(i, 3) * .7, sin(t * 3 + i) * .2); g.globalAlpha = 1; }
   },
   park(t) {

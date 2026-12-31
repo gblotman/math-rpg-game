@@ -9,7 +9,7 @@ const Party = (() => {
   const top = (id, m) => tops[id] ??= (() => { const x = Math.floor(m.width / 2) + (HAT[id] || 0), d = m.getContext('2d').getImageData(x, 0, 1, m.height).data; let y = 0; while (y < m.height && !d[y * 4 + 3]) y++; return y; })();
   const hat = {}, cone = c => hat[c] ||= Art.make(13, 13, ({ r }) => { for (let i = 0; i < 9; i++) r(6 - i / 2, 2 + i, 1 + i, 1, i % 4 > 1 ? '#fff' : c); r(5, 1, 3, 2, '#ffe07a'); });
   async function run(api) {
-    const { S, fade, loadMap } = api, K = SCRIPT.party, shot = { x: X, y: 226, z: 1 }; let party = true, tv = null, on = 0, boss;
+    const { S, fade, loadMap, home } = api, K = SCRIPT.party, shot = { x: X, y: 226, z: 1 }; let party = true, tv = null, on = 0, boss;
     const zoom = (x, y, z, ms) => new Promise(done => { const a = { ...shot }, t0 = performance.now(), step = () => { const q = calm() ? 1 : Math.min(1, (performance.now() - t0) / ms), k = q * q * (3 - 2 * q); shot.x = a.x + (x - a.x) * k; shot.y = a.y + (y - a.y) * k; shot.z = a.z + (z - a.z) * k; if (q < 1) requestAnimationFrame(step); else done(); }; step(); });
     const all = f => Game.map.npcs.forEach(f), face = d => all(n => { if (n !== boss) { n.dance = false; n.dir = d || (n.x < X ? 'right' : 'left'); } });
     const dance = () => { party = true; all(n => { if (n !== boss) { n.dance = true; n.dir = 'down'; } }); };
@@ -34,7 +34,7 @@ const Party = (() => {
 
     try {
       await UI.lines(K.invite);
-      await fade(() => { loadMap('yard', X, 252, 'down'); const m = Game.map; m.foes = []; m.objs = m.objs.filter(o => !['ficus', 'hoop', 'taps'].includes(o.n)); /* מסתירים את החוגגים */ m.npcs = GUESTS.map(([id, x, y]) => ({ id, look: id, x, y, dir: 'down', home: 'down', ph: x })); api.shot(shot); $('#hud').hidden = true; dance(); }); api.busy(true);
+      await fade(() => { loadMap('yard', X, 252, 'down'); const m = Game.map; m.foes = []; m.objs = m.objs.filter(o => !['ficus', 'hoop', 'taps'].includes(o.n)); /* מסתירים את החוגגים */ m.npcs = GUESTS.map(([id, x, y]) => ({ id, look: id, x, y, dir: 'down', home: 'down', ph: x })); api.shot(shot); $('#hud').hidden = true; dance(); Sound.music('party'); }); api.busy(true);
       Sound.play('win'); await wait(900); for (const l of K.yard) { Sound.play('coin'); await UI.lines([l]); }
       /* הדלת נפתחת, והמנהלת יוצאת עם הטלוויזיה */
       party = false; Sound.play('door'); face('up'); Game.P.dir = 'up'; boss = { id: 'principal', look: 'principal', x: X - 12, y: 156, dir: 'down', home: 'down' }; tv = {}; put(); Game.map.npcs.push(boss);
@@ -42,13 +42,14 @@ const Party = (() => {
       await zoom(X, 172, 5, 1100); await Film.play('ending'); shot.z = 5; await zoom(X, 226, 1, 900);
       boss.dir = 'down'; dance(); Game.P.dir = 'down'; Sound.play('win'); await UI.lines(K.after);
       while (await end(S, K) === 'film') await Film.play('ending');
-    } finally { api.shot(null); await fade(() => loadMap('yard', X, 252, 'down')); }
+    } finally { S.flags.party = 1; await fade(() => { api.shot(null); home(); }); }
+    api.busy(true); await UI.lines(K.home);
   }
   /* "סוף" וסיכום המשחק */
   const end = (S, K) => new Promise(done => {
     let r = 'go'; const d = h('div', 'body theend'), n = Object.values(S.stats).reduce((a, s) => [a[0] + s.ok, a[1] + s.n], [0, 0]), l = h('div', 'sum'), row = (i, a, b) => { const e = h('div', 'item'); e.append(icon(i, 40), h('div', '', `<b>${a}</b><small>${b}</small>`)); l.append(e); };
     row('star', `${Object.keys(S.stickers).length} מתוך ${Save.TOP.length}`, 'מדבקות'); row('hat_crown', `רמה ${S.lvl}`, 'כתר האלופים'); row('heart', `${n[0]} מתוך ${n[1]}`, 'תרגילים נכונים'); row('coin', `${S.coins}`, 'מטבעות');
-    const b = h('div', 'row'); b.append(btn('ממשיכים לשחק', () => UI.closeModal(), 'red'), btn('עוד פעם את הסרטון', () => { r = 'film'; UI.closeModal(); }, 'alt')); d.append(spriteEl(Art.char('robot', 'down', 0, 'hat_crown'), 5), h('strong', 'fin', 'סוף'), h('p', '', K.thanks), l, b); UI.modal('החגיגה הגדולה', d, () => done(r));
+    const b = h('div', 'row'); b.append(btn('הולכים הביתה', () => UI.closeModal(), 'red'), btn('עוד פעם את הסרטון', () => { r = 'film'; UI.closeModal(); }, 'alt')); d.append(spriteEl(Art.char('robot', 'down', 0, 'hat_crown'), 5), h('strong', 'fin', 'סוף'), h('p', '', K.thanks), l, b); UI.modal('החגיגה הגדולה', d, () => done(r));
   });
   return { run };
 })();
