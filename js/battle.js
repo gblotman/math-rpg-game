@@ -31,6 +31,8 @@ const Battle = (() => {
   const burst = (x, y, cols, n = 22) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 2; st.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .1, life: 24 + R(0, 14), c: pick(cols), s: R(2, 4) }); } };
   /* מזיז כמה ערכים יחד, למשל tween({ heroX: 40, heroY: -20 }, 200) */
   async function tween(to, ms) { const f = st.fx, from = { ...f }, t0 = performance.now(); return new Promise(r => { const go = () => { if (!st) return r(); const k = Math.min(1, (performance.now() - t0) / ms), e = k * (2 - k); for (const n in to) f[n] = from[n] + (to[n] - from[n]) * e; k < 1 ? requestAnimationFrame(go) : r(); }; go(); }); }
+  /* קצב ההתקפות: קטן יותר = מהיר יותר. 1 = הקצב של גרסאות 0.5 עד 0.8 */
+  const PACE = .65, beat = ms => wait(ms * PACE), move = (to, ms) => tween(to, ms * PACE);
   /* מיקום באחוזים מעל הראש של אחת הדמויות. up = כמה פיקסלים מעליו */
   function above(e, who, up) { const f = st.fx, foe = who === 'foe'; $('#scene').append(e); const half = e.offsetWidth / 2 / $('#scene').clientWidth * 100 + 1, x = (foe ? FX() + f.foeX : HX() + f.heroX) / W * 100, y = (foe ? FY() + f.foeY - 74 : H + f.heroY - 94) - up; e.style.left = Math.max(half, Math.min(100 - half, x)) + '%'; e.style.top = Math.max(up > 12 ? 8 : 20, y / H * 100) + '%'; }
   function floatNum(who, txt, cls = '') { const e = h('div', `fnum ${cls}`, txt); e.dir = 'ltr'; above(e, who, 30); setTimeout(() => e.remove(), 1100); }
@@ -60,51 +62,51 @@ const Battle = (() => {
      טעות: רובוטי מתקיף, היצור מתחמק, ואז היצור פוגע ברובוטי. */
   const log = (t, cls) => { const p = $('#bpanel'); let d = p.querySelector('.log'); if (!d) { d = h('div', 'log'); d.setAttribute('aria-live', 'polite'); panel(d); } d.append(h('p', cls || '', t)); };
   /* תווית מעל דמות: "התחמק!", "פגיעה!" */
-  function pop(who, txt, cls) { const e = h('div', 'pop ' + cls, txt); above(e, who, 6); setTimeout(() => e.remove(), 1250); }
+  function pop(who, txt, cls) { const e = h('div', 'pop ' + cls, txt); above(e, who, 6); setTimeout(() => e.remove(), 900); }
   const puff = (x, y) => burst(x, y, ['#fff', '#d8e0ec'], 8), foeMid = () => FY() - 34, vb = (m, f) => st.foe.f ? f : m;
   const reach = () => ({ heroX: FX() - HX() - 46, heroY: FY() - H + 6 }), pounce = () => ({ foeX: HX() - FX() + 44, foeY: H - FY() - 4 });
   async function heroAttack(hit, strong) {
-    const s = st, f = s.fx; f.foeFront = 0; log(`${SCRIPT.hero} מתקיף...`); f.pose = 'ready'; await tween({ heroX: -10, heroTilt: -.08 }, 260); f.pose = 'hit'; Sound.play('swing');
+    const s = st, f = s.fx; f.foeFront = 0; log(`${SCRIPT.hero} מתקיף...`); f.pose = 'ready'; await move({ heroX: -10, heroTilt: -.08 }, 260); f.pose = 'hit'; Sound.play('swing');
     if (hit) {
       let dmg = R(9, 11) + s.S.lvl - 1; if (strong) dmg *= 2; const crit = s.streak >= 3; if (crit) dmg += 5;
-      await tween({ ...reach(), heroTilt: .1 }, 210); Sound.play('hit'); s.fhp -= dmg; f.foeHit = 34; f.shake = strong ? 9 : 6; burst(FX() - 6, foeMid(), strong ? ['#f2c230', '#fff', '#d9502e'] : ['#fff', '#ffe07a'], 30); floatNum('foe', '−' + dmg, crit || strong ? 'crit' : ''); pop('foe', 'פגיעה!', 'hit'); bars();
-      await tween({ foeX: 22, foeTilt: .22 }, 130); await wait(300); f.pose = 'idle'; await Promise.all([tween({ heroX: 0, heroY: 0, heroTilt: 0 }, 260), wait(160).then(() => tween({ foeX: 0, foeTilt: 0 }, 300))]);
+      await move({ ...reach(), heroTilt: .1 }, 210); Sound.play('hit'); s.fhp -= dmg; f.foeHit = 34; f.shake = strong ? 9 : 6; burst(FX() - 6, foeMid(), strong ? ['#f2c230', '#fff', '#d9502e'] : ['#fff', '#ffe07a'], 30); floatNum('foe', '−' + dmg, crit || strong ? 'crit' : ''); pop('foe', 'פגיעה!', 'hit'); bars();
+      await move({ foeX: 22, foeTilt: .22 }, 130); await beat(300); f.pose = 'idle'; await Promise.all([move({ heroX: 0, heroY: 0, heroTilt: 0 }, 260), beat(160).then(() => move({ foeX: 0, foeTilt: 0 }, 300))]);
     } else {
       /* היצור קופץ הצידה רגע לפני המכה */
-      const side = Math.min(34, W - FX() - 38); const go = tween({ heroX: reach().heroX + 8, heroY: reach().heroY, heroTilt: .1 }, 240); await wait(90); Sound.play('dodge'); await Promise.all([go, tween({ foeX: side, foeY: -42, foeTilt: .3 }, 190)]); puff(FX() - 10, FY() - 6); pop('foe', vb('התחמק!', 'התחמקה!'), 'miss'); log(`${s.foe.name} ${vb('התחמק', 'התחמקה')} מהמכה.`); await wait(620);
-      f.pose = 'idle'; await Promise.all([tween({ heroX: 0, heroY: 0, heroTilt: 0 }, 260), tween({ foeX: 0, foeY: 0, foeTilt: 0 }, 260)]);
+      const side = Math.min(34, W - FX() - 38); const go = move({ heroX: reach().heroX + 8, heroY: reach().heroY, heroTilt: .1 }, 240); await beat(90); Sound.play('dodge'); await Promise.all([go, move({ foeX: side, foeY: -42, foeTilt: .3 }, 190)]); puff(FX() - 10, FY() - 6); pop('foe', vb('התחמק!', 'התחמקה!'), 'miss'); log(`${s.foe.name} ${vb('התחמק', 'התחמקה')} מהמכה.`); await beat(620);
+      f.pose = 'idle'; await Promise.all([move({ heroX: 0, heroY: 0, heroTilt: 0 }, 260), move({ foeX: 0, foeY: 0, foeTilt: 0 }, 260)]);
     }
   }
   async function foeAttack(hit, half) {
-    const s = st, f = s.fx; await wait(240); f.foeFront = 1; log(`עכשיו ${s.foe.name} ${vb('מתקיף', 'מתקיפה')}...`); await tween({ foeX: 14, foeTilt: .14 }, 280); Sound.play('swing');
+    const s = st, f = s.fx; await beat(240); f.foeFront = 1; log(`עכשיו ${s.foe.name} ${vb('מתקיף', 'מתקיפה')}...`); await move({ foeX: 14, foeTilt: .14 }, 280); Sound.play('swing');
     if (hit) {
       let dmg = R(s.foe.atk - 1, s.foe.atk + 1); if (half) dmg = Math.ceil(dmg / 2);
-      await tween({ ...pounce(), foeTilt: -.14 }, 230); Sound.play('bad'); s.S.hp = Math.max(0, s.S.hp - dmg); f.pose = 'hurt'; f.meHit = 34; f.shake = 7; burst(HX() + 14, H - 40, ['#d9302e', '#fff', '#ffcb2e'], 24); floatNum('me', '−' + dmg); pop('me', 'אאוץ׳!', 'hit'); log(`${s.foe.name} ${vb('פגע', 'פגעה')} ב${SCRIPT.hero}.`, 'no'); bars();
-      await tween({ heroX: -16, heroTilt: -.2 }, 130); await wait(420); await Promise.all([tween({ foeX: 0, foeY: 0, foeTilt: 0 }, 280), tween({ heroX: 0, heroTilt: 0 }, 320)]); await wait(250);
+      await move({ ...pounce(), foeTilt: -.14 }, 230); Sound.play('bad'); s.S.hp = Math.max(0, s.S.hp - dmg); f.pose = 'hurt'; f.meHit = 34; f.shake = 7; burst(HX() + 14, H - 40, ['#d9302e', '#fff', '#ffcb2e'], 24); floatNum('me', '−' + dmg); pop('me', 'אאוץ׳!', 'hit'); log(`${s.foe.name} ${vb('פגע', 'פגעה')} ב${SCRIPT.hero}.`, 'no'); bars();
+      await move({ heroX: -16, heroTilt: -.2 }, 130); await beat(420); await Promise.all([move({ foeX: 0, foeY: 0, foeTilt: 0 }, 280), move({ heroX: 0, heroTilt: 0 }, 320)]); await beat(250);
     } else {
       /* רובוטי קופץ אחורה, והיצור מפספס */
-      const go = tween({ ...pounce(), foeX: HX() - FX() + 26, foeTilt: -.2 }, 260); await wait(90); Sound.play('dodge'); f.pose = 'jump'; await Promise.all([go, tween({ heroX: -4, heroY: -Math.min(58, Math.max(30, H - 100)), heroTilt: -.1 }, 200)]); puff(HX() + 6, H - 6); pop('me', vb('החטיא!', 'החטיאה!'), 'miss'); log(`${s.foe.name} ${vb('החטיא', 'החטיאה')}!`); await wait(620);
-      f.pose = 'idle'; await Promise.all([tween({ foeX: 0, foeY: 0, foeTilt: 0 }, 280), tween({ heroX: 0, heroY: 0, heroTilt: 0 }, 240)]);
+      const go = move({ ...pounce(), foeX: HX() - FX() + 26, foeTilt: -.2 }, 260); await beat(90); Sound.play('dodge'); f.pose = 'jump'; await Promise.all([go, move({ heroX: -4, heroY: -Math.min(58, Math.max(30, H - 100)), heroTilt: -.1 }, 200)]); puff(HX() + 6, H - 6); pop('me', vb('החטיא!', 'החטיאה!'), 'miss'); log(`${s.foe.name} ${vb('החטיא', 'החטיאה')}!`); await beat(620);
+      f.pose = 'idle'; await Promise.all([move({ foeX: 0, foeY: 0, foeTilt: 0 }, 280), move({ heroX: 0, heroY: 0, heroTilt: 0 }, 240)]);
     }
     f.foeFront = 0;
   }
   const act = on => { $('#battle').classList.toggle('act', on); fit(); };
   /* מהלך שלם אחרי תשובה */
   async function exchange(ok, strong, half, title) {
-    const s = st; act(true); panel(); log(title, ok ? 'v ok' : 'v no'); await wait(250); await heroAttack(ok, strong);
-    if (s.fhp > 0) await foeAttack(!ok, half); await wait(450); act(false);
+    const s = st; act(true); panel(); log(title, ok ? 'v ok' : 'v no'); await beat(250); await heroAttack(ok, strong);
+    if (s.fhp > 0) await foeAttack(!ok, half); await beat(450); act(false);
   }
   const explain = q => new Promise(r => { const x = Ask.solution(q, r); panel(x.el); x.shown(); x.btn.focus({ preventScroll: true }); });
   async function turn(strong) {
     const s = st; if (!s.tq?.length) s.tq = MathQ.shuffle(s.foe.topics); const topic = s.tq.pop(), q = MathQ.make(topic, strong), stat = s.S.stats[topic] ||= { n: 0, ok: 0 }, v = Ask.view(q), two = q.choices?.length === 2; s.q = q;
     const ask = () => { panel(v.el); fit(); v.shown(); s.key = v.key; s.view = v; return v.next(); }; stat.n++;
     let a = await ask(); s.key = s.view = null;
-    if (a.ok) { stat.ok++; s.streak++; v.right(a.v); Sound.play('ok'); await wait(550); return exchange(true, strong, false, pick(SCRIPT.praise)); }
-    s.streak = 0; v.wrong(a.v); Sound.play('no'); await wait(700); await exchange(false, false, false, 'לא מדויק הפעם.'); if (s.S.hp <= 0) return explain(q);
+    if (a.ok) { stat.ok++; s.streak++; v.right(a.v); Sound.play('ok'); await beat(550); return exchange(true, strong, false, pick(SCRIPT.praise)); }
+    s.streak = 0; v.wrong(a.v); Sound.play('no'); await beat(700); await exchange(false, false, false, 'לא מדויק הפעם.'); if (s.S.hp <= 0) return explain(q);
     if (!two) {
       v.clear(); v.hint(); a = await ask(); s.key = s.view = null;
-      if (a.ok) { v.right(a.v); Sound.play('ok'); await wait(550); return exchange(true, false, false, 'תיקנתם את הטעות. כל הכבוד!'); }
-      v.wrong(a.v); Sound.play('no'); await wait(700); await exchange(false, false, true, 'עוד לא. נלמד את זה יחד.');
+      if (a.ok) { v.right(a.v); Sound.play('ok'); await beat(550); return exchange(true, false, false, 'תיקנתם את הטעות. כל הכבוד!'); }
+      v.wrong(a.v); Sound.play('no'); await beat(700); await exchange(false, false, true, 'עוד לא. נלמד את זה יחד.');
     }
     await explain(q);
   }

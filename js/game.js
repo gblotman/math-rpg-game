@@ -40,11 +40,11 @@ const Game = (() => {
   /* ניצחון על יצור = מיני-משחק אחד. התור נגמר כשהמשחק מתחיל, לא כשרק מציצים בהוראות */
   async function mini(id) { await Mini.play(S, id, () => { S.play = 0; save(); }); Sound.music(map.music); hud(); save(); }
   async function run(what) { if (what === 'heal') { heal(); UI.toast('הכוח מלא!'); } else if (what === 'shop') shop(); else await mini(what); }
-  /* הרבי שר: בכל שיחה השיר הבא, עם קצב וקפיצות */
+  /* הרבי שר: בכל שיחה השיר הבא, עם מנגינת היפ הופ מתחילת השיחה ועד סופה */
   async function rap(n) {
     const K = SCRIPT.rap, song = K.songs[S.rap % K.songs.length], who = SCRIPT.npc[n.id].name; S.rap++; save();
-    await UI.say(who, K.hello.replace('{name}', song.name)); n.dance = true; Sound.music('rap', true);
-    for (const t of song.lines) await UI.say(who, t); n.dance = false; Sound.music(map.music); await UI.say(who, K.bye);
+    n.dance = true; Sound.music('rap', true); await UI.say(who, K.hello.replace('{name}', song.name));
+    for (const t of song.lines) await UI.say(who, t); await UI.say(who, K.bye); n.dance = false; Sound.music(map.music);
   }
   /* הכביש בעיר: מי שיורד אליו לא במעבר החציה מקבל תזכורת, פעם אחת בכל חצייה */
   let warned = false;
@@ -122,7 +122,7 @@ const Game = (() => {
   }
   function menu() {
     if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
-    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.8')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); if (/Electron/.test(navigator.userAgent)) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); window.close(); }, 'alt')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.9')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
   function title() {
@@ -138,6 +138,6 @@ const Game = (() => {
   dp.addEventListener('pointerdown', e => { e.preventDefault(); dp.setPointerCapture(e.pointerId); mv(e); }); dp.addEventListener('pointermove', e => { if (dp.hasPointerCapture(e.pointerId)) mv(e); }); for (const n of ['pointerup', 'pointercancel']) dp.addEventListener(n, () => { pad.x = pad.y = 0; nub.style.transform = ''; });
   $('#abtn').addEventListener('click', () => { if (!UI.act()) act(); }); $('#menuBtn').addEventListener('click', menu); $('#hud').addEventListener('click', e => { if (e.target.closest('#hStars')) { if (!busy && !UI.open()) report(); } });
   addEventListener('resize', resize); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); document.addEventListener('contextmenu', e => { if (e.target.closest('#dpad,#abtn,canvas')) e.preventDefault(); });
-  resize(); title(); requestAnimationFrame(loop);
+  resize(); { const s = Computer.back() && Save.load(); if (s) { enter(s); P.dir = 'up'; } else title(); } requestAnimationFrame(loop);
   return { get S() { return S; }, get P() { return P; }, get map() { return map; }, get busy() { return busy; }, loadMap, fight, mini, hits, hud, title, enter, act, menu, stick(x, y) { pad.x = x; pad.y = y; } };
 })();

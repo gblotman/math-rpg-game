@@ -1,0 +1,20 @@
+{
+  "name": "פרופסור רובוטי 2",
+  "short_name": "רובוטי 2",
+  "description": "הכנה למבחן במתמטיקה לכיתה ג׳",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/gimel-math-t2/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffcb2e",
+  "icons": [
+    { "src": "icons/robot2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/robot2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "favicon-robot2.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

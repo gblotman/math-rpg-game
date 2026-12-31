@@ -31,8 +31,6 @@ const Pad = (() => {
   function poll(t) {
     const all = pads(); if (!all.length) { run = false; old = {}; dir = ''; Game.stick(0, 0); Mini.stick(0); return; } requestAnimationFrame(poll); if (document.hidden) return;
     const down = i => all.some(p => p.buttons[i]?.pressed), ax = i => all.map(p => p.axes[i] || 0).reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0); let x = ax(0), y = ax(1);
-    if (on('#pc')) { if (down(8) && !old.SEL) Computer.close(); old.SEL = down(8); if (down(B.B) && !old.B && $('#pcbox .pcnote')) Computer.close(); // מוצגת רק הודעה, אז גם B חוזר
-      for (const k of ['A', 'B', 'X', 'Y', 'START']) old[k] = down(B[k]); Game.stick(0, 0); return; } old.SEL = down(8);
     if (Math.hypot(x, y) < .35) x = y = 0; x = down(B.L) ? -1 : down(B.R) ? 1 : x; y = down(B.U) ? -1 : down(B.D) ? 1 : y;
     if (x || y) use();
     /* תנועה רציפה בעולם ובמיני-משחק */

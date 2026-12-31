@@ -17,8 +17,19 @@ const Sound = (() => {
     battle: { ms: 135, a: N('69 69 . 72 . 69 76 . 74 74 . 72 . 71 72 . 69 69 . 72 . 76 81 . 79 . 76 . 74 . 71 .'), b: N('45 45 57 45 45 57 45 57 41 41 53 41 41 53 41 53 45 45 57 45 45 57 45 57 40 40 52 40 40 52 40 52') },
     boss: { ms: 150, a: N('64 . 65 64 . 59 60 . 64 . 65 64 . 68 69 . 72 . 71 69 . 68 65 . 64 . 62 60 . 59 . .'), b: N('40 40 52 40 40 52 40 41 40 40 52 40 40 52 44 45 45 45 57 45 41 41 53 41 40 40 52 40 47 47 40 .') }
   };
-  TUNES.rap = { ms: 165, a: N('. . . . 69 . 69 . . . 72 . 69 . . . . . . . 69 . 69 . . . 76 . 74 72 . .'), b: N('33 . . 33 57 . . 33 . . 33 . 57 . . . 33 . . 33 57 . . 33 . 33 33 . 57 . 57 .') };
-  /* force = לנגן גם כשהמוזיקה כבויה (הקצב של הרבי, אם הצלילים פועלים) */
-  function music(n, force) { cur = n; clearInterval(timer); timer = 0; step = 0; if (!(opt.music || force && opt.sfx) || !TUNES[n]) return; const t = TUNES[n]; timer = setInterval(() => { if (document.hidden) return; const i = step++ % 32; if (t.a[i]) tone(t.a[i], 0, t.ms / 700, 'square', .022); if (t.b[i]) tone(t.b[i], 0, t.ms / 600, 'triangle', .05); }, t.ms); }
+  /* היפ הופ לרבי: c = אקורד קצר, d = תופים (k בס, s סנר, h מצילה, o מצילה פתוחה), v = עוצמות */
+  TUNES.rap = { ms: 165, swing: .16, v: [.045, .075], a: N('. . 76 . 79 76 . 74 . 72 . 74 . . 69 . . . 76 . 79 76 . 81 . 79 . 76 . 74 72 .'), b: N('45 . . 45 . . 57 . . 45 . . 43 . 45 . 41 . . 41 . . 53 . 40 . . 40 . 43 44 .'),
+    c: { 4: [57, 60, 64], 12: [57, 60, 64], 20: [57, 60, 65], 28: [56, 59, 64] }, d: ['kh', '', 'h', '', 'sh', '', 'h', 'k', 'h', '', 'kh', '', 'sh', '', 'h', 'o', 'kh', '', 'h', 'k', 'sh', '', 'h', '', 'h', '', 'kh', 'k', 'sh', '', 'sh', 'h'] };
+  let hiss; const noise = (t, d, v, hz) => { const a = ctx(); if (!a) return; if (!hiss) { hiss = a.createBuffer(1, a.sampleRate / 2, a.sampleRate); const x = hiss.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t; n.buffer = hiss; f.type = 'highpass'; f.frequency.value = hz; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); n.connect(f).connect(g).connect(a.destination); n.start(s); n.stop(s + d); };
+  const DRUM = { k: t => tone(160, t, .2, 'sine', .3, 45), s: t => { noise(t, .16, .13, 1400); tone(210, t, .09, 'triangle', .1, 120); }, h: t => noise(t, .04, .045, 7000), o: t => noise(t, .2, .045, 6500) };
+  /* force = לנגן גם כשהמוזיקה כבויה (הקצב של הרבי, אם הצלילים פועלים). הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
+  function music(n, force) {
+    cur = n; clearInterval(timer); timer = 0; step = 0; if (!(opt.music || force && opt.sfx) || !TUNES[n]) return; const t = TUNES[n], [va, vb] = t.v || [.022, .05]; let at = 0;
+    const play = () => {
+      const a = ctx(); if (!a || document.hidden || a.state !== 'running') { at = 0; return; } if (at < a.currentTime) at = a.currentTime + .03;
+      while (at < a.currentTime + .14) { const i = step++ % 32, w = at - a.currentTime + (i % 2 ? (t.swing || 0) * t.ms / 1000 : 0); if (t.a[i]) tone(t.a[i], w, t.ms / 700, 'square', va); if (t.b[i]) tone(t.b[i], w, t.ms / 600, t.v ? 'square' : 'triangle', vb); for (const m of t.c?.[i] || []) tone(440 * 2 ** ((m - 69) / 12), w, .22, 'triangle', .05); for (const k of t.d?.[i] || '') DRUM[k](w); at += t.ms / 1000; }
+    };
+    play(); timer = setInterval(play, 50);
+  }
   return { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, refresh: () => music(cur), unlock: ctx };
 })();

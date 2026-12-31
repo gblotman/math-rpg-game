@@ -1,19 +1,13 @@
-/* המחשבים בחדר המחשבים: פותחים אתר אחר בתוך המשחק. האתר נטען מהרשת בכל פעם, ולכן הוא תמיד בגרסה האחרונה שלו.
-   הכתובת והטקסטים נמצאים ב-SCRIPT.computer */
+/* המחשבים בחדר המחשבים מפעילים את "פרופסור רובוטי". העותק שלו נמצא בתיקייה gimel-math-t2, והבנייה מעדכנת אותו.
+   עוברים לדף שלו, וכשחוזרים ממשיכים מאותו מקום בחדר. הטקסטים נמצאים ב-SCRIPT.computer */
 const Computer = (() => {
-  const root = $('#pc'), box = $('#pcbox'); let done;
-  const close = () => { if (!done) return; const f = done; done = null; box.replaceChildren(); root.hidden = true; focus(); f(); };
-  /* הודעה עם קישור רגיל, כשאי אפשר להציג את האתר בפנים */
-  function note(t, link) { const d = h('div', 'pcnote'); d.append(h('p', '', t)); if (link) { const a = h('a', 'btn red', C().open); a.href = C().url; a.target = '_blank'; a.rel = 'noopener'; d.append(a); } d.append(btn('חזרה', close, 'alt')); box.replaceChildren(d); }
-  const C = () => SCRIPT.computer;
+  const KEY = 'raanana-math-rpg-at-computer', C = () => SCRIPT.computer;
+  const flag = v => { try { const old = sessionStorage.getItem(KEY); if (v) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); return !!old; } catch { return false; } };
   function open() {
-    return new Promise(r => {
-      done = r; root.hidden = false; $('#pcname').textContent = C().name;
-      if (window.claude) return note(C().blocked, true); // בקישור של Claude אסור להציג אתרים אחרים
-      if (!navigator.onLine) return note(C().offline);
-      const f = h('iframe'); f.title = C().name; /* בלי מסך מלא: הוא היה מסתיר את כפתור היציאה */ f.allow = "gamepad; autoplay; fullscreen 'none'"; f.src = C().url; f.onload = () => { if (done) f.focus(); }; box.replaceChildren(h('p', 'pcload', C().loading), f);
-    });
+    // בקישור של Claude, או כשהדפדפן חוסם שמירה, אי אפשר לעזוב את הדף ולחזור אליו. שם יש קישור לאתר
+    if (window.claude || !Save.load()) { const d = h('div', 'body'), a = h('a', 'btn red', C().open); a.href = C().url; a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none'; d.append(h('p', '', C().blocked), a); UI.modal(C().name, d); return; }
+    flag(true); return new Promise(done => { addEventListener('pageshow', e => { if (e.persisted) { flag(false); done(); } }, { once: true }); location.href = 'gimel-math-t2/index.html'; });
   }
-  $('#pcexit').onclick = close; addEventListener('keydown', e => { if (e.code === 'Escape' && done) { e.stopImmediatePropagation(); close(); } }, true);
-  return { open, close };
+  /* נקרא פעם אחת בטעינה: אמת אם חזרנו עכשיו מהמחשב */
+  return { open, back: () => flag(false) };
 })();

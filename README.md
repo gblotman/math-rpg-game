@@ -1,10 +1,23 @@
-# המבחן הגדול (גרסה 0.8)
+# המבחן הגדול (גרסה 0.9)
 
-Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript: no build step, no libraries, no image files.
+Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 
 ## Run
 Serve this folder over HTTP, for example `python3 -m http.server 8000`, and open `http://localhost:8000`.
 For an installable, offline app, host the folder on any HTTPS static host.
+
+## Build
+Needs [Node.js](https://nodejs.org) 22.12 or newer. The first time, run `npm install`. Then:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Everything: copies the latest gimel-math-t2, runs the question test, and builds the desktop game for the system you are on into `release/` |
+| `npm run update-gimel` | Only copies the latest [gimel-math-t2](https://github.com/gblotman/gimel-math-t2) (its `main` branch) into `gimel-math-t2/` |
+| `npm run pack:win`, `npm run pack:linux` | Only the desktop game: a Windows `.exe` or a Linux `.AppImage` (for SteamOS). Building for Linux is best done on Linux or in WSL |
+| `npm start` | Runs the desktop game without building it |
+
+`release/` is not in git. `gimel-math-t2/` is, so that GitHub Pages can serve it: after an update, commit and push it. Do not edit it by hand, because every update replaces it.
+In the desktop game F11 switches full screen, and the menu has a button to quit. Its saves are separate from the browser's; move them with the export and import buttons.
 
 ## GitHub Pages
 In the repository, open Settings, then Pages. Under "Build and deployment" choose "Deploy from a branch", then `main` and `/ (root)`, and save.
@@ -21,9 +34,12 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | `js/battle.js` | Turn-based battle |
 | `js/minigames.js` | Hoops, dodgeball, apricot pits |
 | `js/gamepad.js` | Gamepad: stick or D-pad moves, A selects, B goes back or deletes, X gives a hint, Y confirms, Start opens the menu |
-| `js/computer.js` | The computers in the computer room open [gimel-math-t2](https://gblotman.github.io/gimel-math-t2/) in a frame, always its live version. Needs a connection |
+| `js/computer.js`, `js/back.js` | The computers in the computer room open the copy in `gimel-math-t2/`; `back.js` is added to that copy and gives it the button back to this game |
+| `gimel-math-t2/` | Copy of the second game, made by the build |
+| `tools/update-gimel.mjs` | Makes that copy |
+| `electron/main.js` | The desktop window |
 | `js/save.js` | localStorage save, JSON export and import |
-| `sw.js` | Offline cache. **Raise the version in `CACHE` on every release.** |
+| `sw.js` | Offline cache. **Raise the version in `CACHE` on every release**, and also in `package.json` and the menu text in `js/game.js`. |
 
 ## Test
 `node test/math.test.js` makes 1,000 questions of each type and checks the answers, choices and wording.
