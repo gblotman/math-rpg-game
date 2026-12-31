@@ -133,6 +133,11 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 #mover{position:absolute;inset:0;margin:auto;width:min(360px,92%);height:max-content;background:var(--paper);border:4px solid var(--ink);padding:18px;display:grid;gap:10px;text-align:center}
 #mover h3{font-size:28px;line-height:1.1}
 
+/* המשחק שבמחשב */
+#pc{position:fixed;z-index:25;inset:0;background:var(--ink);display:flex;flex-direction:column}
+#pchead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-size:18px}#pchead .btn{min-height:44px;padding:4px 16px}#pchead .padtip{font-size:15px}
+#pcbox{position:relative;flex:1;border:6px solid #3a4256;background:#fff;display:grid;place-items:center}#pcbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pcnote{display:grid;gap:12px;justify-items:center;text-align:center;padding:20px;max-width:440px;font-size:19px}.pcnote a{text-decoration:none}
 #fade{position:fixed;z-index:60;inset:0;background:#141c30;opacity:0;pointer-events:none;transition:opacity .2s}#fade.on{opacity:1}
 #flash{position:fixed;z-index:14;inset:0;pointer-events:none;display:none}#flash.on{display:block;background:repeating-linear-gradient(0deg,var(--ink) 0 24px,transparent 24px 48px);animation:wipe .5s forwards}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}

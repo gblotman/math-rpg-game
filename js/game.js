@@ -64,7 +64,7 @@ const Game = (() => {
   async function act() {
     if (busy || UI.open()) return; const o = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[P.dir], x = P.x + o[0] * 14, y = P.y - 4 + o[1] * 14;
     const n = map.npcs.map(n => [n, Math.hypot(n.x - x, n.y - 4 - y)]).filter(a => a[1] < 17).sort((a, b) => a[1] - b[1])[0]; if (n) return talk(n[0]);
-    const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else { if (a.do === 'taps') heal(); for (const t of SCRIPT.acts[a.do]) await UI.say('', fill(t)); } busy = false;
+    const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else if (a.do === 'pc') { if (await UI.say('', SCRIPT.computer.ask, ['כן', 'לא']) === 0) { save(); Sound.music(null); await Computer.open(); Sound.music(map.music); } } else { if (a.do === 'taps') heal(); for (const t of SCRIPT.acts[a.do]) await UI.say('', fill(t)); } busy = false;
   }
   const near = (x, y) => map.acts.find(a => x > a.x - 3 && x < a.x + a.w + 3 && y > a.y - 4 && y < a.y + a.h + 4);
 
@@ -122,7 +122,7 @@ const Game = (() => {
   }
   function menu() {
     if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
-    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.7')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.8')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
   function title() {

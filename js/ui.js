@@ -7,7 +7,7 @@ const spriteEl = (src, s) => { const c = src.cloneNode(); c.getContext('2d').dra
 
 const UI = (() => {
   let typing, advance;
-  const box = $('#dialog'), open = () => !box.hidden || !$('#modal').hidden || !$('#battle').hidden || !$('#mini').hidden || !$('#title').hidden;
+  const box = $('#dialog'), open = () => !box.hidden || !$('#modal').hidden || !$('#battle').hidden || !$('#mini').hidden || !$('#pc').hidden || !$('#title').hidden;
   /* מציג שורה אחת. מחזיר Promise שנפתר בלחיצה, או עם אינדקס הכפתור שנבחר */
   function say(name, text, choices) {
     return new Promise(done => {
