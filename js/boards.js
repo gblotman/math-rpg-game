@@ -107,15 +107,19 @@ const Boards = (() => {
         { v: eq('358 ? 385'), t: 'איזה סימן מתאים באמצע?', c: ['&lt;', '=', '&gt;'], a: 0, no: 'המאות שוות. באיזה מספר יש יותר עשרות?' }] }]
   };
 
+  /* במסדרון תלויים לוחות מודעות: דף נעוץ על שעם, ובמקום גיר צבעים שנקראים על נייר */
+  const CORK = ['hall2', 'hall2b'], INK = { [Y]: '#a86200', [K]: '#c2256e', [BL]: '#1f6fb2', [G]: '#2e7d32', [W]: '#1d2b4a', '#2f6b52': '#fffdf4', '#5d9a80': '#8a94a4' };
+  const paper = s => s.replace(/#[0-9a-f]{6}/g, c => INK[c] || c);
+
   function open(id) {
     return new Promise(done => {
-      const all = L[id], d = h('div', 'body board' + (all.length > 2 ? ' three' : '')), tabs = h('div', 'btabs'), face = h('div', 'bface'), pic = h('div', 'bpic'), say = h('p', 'bsay'), row = h('div', 'row'), foot = h('div', 'bfoot'), who = h('div', 'bwho'), dotsEl = h('div', 'bdots'); let n = 0, i = 0, solved = false;
+      const all = L[id], cork = CORK.includes(id), d = h('div', 'body board' + (all.length > 2 ? ' three' : '')), tabs = h('div', 'btabs'), face = h('div', 'bface'), pic = h('div', 'bpic'), say = h('p', 'bsay'), row = h('div', 'row'), foot = h('div', 'bfoot'), who = h('div', 'bwho'), dotsEl = h('div', 'bdots'); let n = 0, i = 0, solved = false;
       say.setAttribute('aria-live', 'polite'); foot.append(who, say); face.append(pic, dotsEl); d.append(tabs, face, foot, row);
       const go = s => { const to = i + s; if (to < 0 || to >= all[n].steps.length) return; i = to; show(); };
       const pickTab = k => { n = k; i = 0; show(); };
       function show() {
         const l = all[n], s = l.steps[i], quiz = !!s.c; solved = false; tabs.replaceChildren(...all.map((x, k) => { const b = btn(x.name, () => pickTab(k), k === n ? 'gold' : 'alt'); b.setAttribute('aria-pressed', k === n); return b; }));
-        pic.innerHTML = s.v; say.textContent = s.t; who.replaceChildren(spriteEl(quiz ? Art.robot('ready', Game.S?.hat) : Art.mon(l.mon, Game.S?.flags.won ? 1 : 0), quiz ? 1.6 : 2)); dotsEl.replaceChildren(...l.steps.map((_, k) => h('i', k === i ? 'on' : ''))); row.classList.toggle('quiz', quiz);
+        pic.innerHTML = cork ? paper(s.v) : s.v; say.textContent = s.t; who.replaceChildren(spriteEl(quiz ? Art.robot('ready', Game.S?.hat) : Art.mon(l.mon, Game.S?.flags.won ? 1 : 0), quiz ? 1.6 : 2)); dotsEl.replaceChildren(...l.steps.map((_, k) => h('i', k === i ? 'on' : ''))); row.classList.toggle('quiz', quiz);
         const back = btn('אחורה', () => go(-1), 'alt'), ans = quiz ? s.c.map((t, k) => { const b = btn(`<span dir="ltr">${t}</span>`, () => answer(b, k), 'num'); return b; }) : [];
         if (quiz) row.replaceChildren(...ans); else { row.replaceChildren(back, btn('הלאה', () => go(1), 'red')); back.disabled = !i; } (row.querySelector('.red') || row.firstChild).focus({ preventScroll: true });
       }
@@ -124,7 +128,7 @@ const Boards = (() => {
         solved = true; Sound.play('win'); face.classList.add('yay'); setTimeout(() => face.classList.remove('yay'), 700); say.textContent = 'בול! הטריק שלכם עכשיו.'; who.replaceChildren(spriteEl(Art.robot('jump', Game.S?.hat), 1.6));
         const end = btn('סגירה', () => UI.closeModal(), 'red'); row.classList.remove('quiz'); row.replaceChildren(...(n === all.length - 1 ? [end] : [btn('סגירה', () => UI.closeModal(), 'alt'), btn('לטריק הבא', () => pickTab(n + 1), 'red')])); row.querySelector('.red').focus({ preventScroll: true });
       }
-      UI.modal('על הלוח', d, done); $('#modal .win').classList.add('boardwin'); show(); d.onkeydown = e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (s) { e.preventDefault(); go(s); } };
+      UI.modal(cork ? 'על לוח המודעות' : 'על הלוח', d, done); $('#modal .win').classList.add('boardwin'); $('#modal .win').classList.toggle('cork', cork); show(); d.onkeydown = e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (s) { e.preventDefault(); go(s); } };
     });
   }
   return { open, L };
