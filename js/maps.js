@@ -49,7 +49,7 @@ const Maps = (() => {
     o('shikun', 3, 29); m.solids.pop(); block(3, 25, 3.2, 5); block(7.8, 25, 3.2, 5); block(6.2, 25, 1.6, 4); door(29); exit(6.2, 29, 1.6, .7, 'home', 7, 8, 'up');
     o('grocery', 15, 29); m.solids.pop(); block(15, 27, 4.4, 3); block(21.4, 27, .6, 3); block(19.4, 27, 2, 2); door(29); exit(19.4, 29, 2, .7, 'shop', 6, 8, 'up');
     o('falafel', 23, 29); npc('falafel', 'falafel', 27, 30, 'left'); o('watertower', 31, 29, 'water');
-    o('dumpster', 0, 29); o('cat', 2, 28); o('cage', 0, 24); o('bougain', 10, 23); o('orange', 16, 23); o('orange', 20, 23); o('tree', 24, 23); o('bench', 25, 21, 'bench'); o('lamp', 11, 20); o('lamp', 33, 20); o('lamp', 22, 30);
+    o('dumpster', 0, 29); o('cat', 2, 28, 'cat'); o('cage', 0, 24); o('bougain', 10, 23); o('orange', 16, 23); o('orange', 20, 23); o('tree', 24, 23); o('bench', 25, 21, 'bench'); o('lamp', 11, 20); o('lamp', 33, 20); o('lamp', 22, 30);
     // פרדס
     for (let y = 34; y < 41; y += 3) for (let x = 2; x < 26; x += 3) o('orange', x, y); for (let x = 0; x < 58; x++) o('hedge', x, 41);
     // הפארק והאגם
