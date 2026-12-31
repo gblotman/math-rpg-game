@@ -17,28 +17,41 @@ const Sound = (() => {
     c: { 4: [57, 60, 64], 12: [57, 60, 64], 20: [57, 60, 65], 28: [56, 59, 64] }, d: ['kh', '', 'h', '', 'sh', '', 'h', 'k', 'h', '', 'kh', '', 'sh', '', 'h', 'o', 'kh', '', 'h', 'k', 'sh', '', 'h', '', 'h', '', 'kh', 'k', 'sh', '', 'sh', 'h'] };
   let hiss; const noise = (t, d, v, hz) => { const a = ctx(); if (!a) return; if (!hiss) { hiss = a.createBuffer(1, a.sampleRate / 2, a.sampleRate); const x = hiss.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t; n.buffer = hiss; f.type = 'highpass'; f.frequency.value = hz; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); n.connect(f).connect(g).connect(a.destination); n.start(s); n.stop(s + d); };
   const DRUM = { k: t => tone(160, t, .2, 'sine', .3, 45), s: t => { noise(t, .16, .13, 1400); tone(210, t, .09, 'triangle', .1, 120); }, h: t => noise(t, .04, .045, 7000), o: t => noise(t, .2, .045, 6500) };
-  /* השירים מתנגנים אחד אחרי השני, ואחרי האחרון חוזרים לראשון. הרשימה מגיעה מהעותק, ולכן שיר חדש שם מתווסף גם כאן */
-  const SONGS = (self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), at = () => opt.song % SONGS.length || 0; let el, want = false, held = false /* המשחק עצור בתפריט */, fails = 0;
-  function songs() {
-    if (!want || held || !opt.music || document.hidden || !SONGS.length) { el?.pause(); return; }
-    if (!el) { el = new Audio(); el.volume = .3; el.onended = () => skip(1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails < SONGS.length) setTimeout(() => skip(1), 500); }; }
-    if (el.dataset.song !== SONGS[at()]) { el.dataset.song = SONGS[at()]; el.src = SONGS[at()]; }
-    el.play().catch(() => {}); // לפני הלחיצה הראשונה הדפדפן חוסם צליל, ו-unlock מנסה שוב
-  }
+  /* שני נגנים נפרדים, כדי שאחרי קרב מוזיקת הרקע תמשיך מהמקום שבו נעצרה.
+     game: השירים של "פרופסור רובוטי" אחד אחרי השני, בלולאה. הרשימה מגיעה מהעותק, ולכן שיר חדש שם מתווסף גם כאן.
+     fight: שיר קרב אחד, שנבחר במקרה וחוזר על עצמו עד סוף הקרב */
+  const player = (list, loop) => {
+    let el, fails = 0; const me = {
+      i: 0, list, pause: () => el?.pause(), get playing() { return !!el && !el.paused; },
+      go() {
+        if (!list.length) return; me.i %= list.length;
+        if (!el) { el = new Audio(); el.volume = .3; el.loop = loop; el.onended = () => next(1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails < list.length) setTimeout(() => next(1), 500); }; }
+        if (el.dataset.song !== list[me.i]) { el.dataset.song = list[me.i]; el.src = list[me.i]; }
+        el.play().catch(() => {}); // לפני הלחיצה הראשונה הדפדפן חוסם צליל, ו-unlock מנסה שוב
+      },
+      step(d) { me.i = (me.i + d + list.length) % list.length; }, restart() { if (el) el.currentTime = 0; }
+    };
+    const next = d => { me.step(d); if (me === game) opt.song = me.i; songs(); api.onSong?.(opt.song); }; return me;
+  };
+  const game = player((self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), false), fight = player([1, 2, 3].map(n => `music/battle${n}.mp3`), true);
+  let want = null, held = false; // want = הנגן שצריך לנגן עכשיו. held = המשחק עצור בתפריט
+  const now = () => want || game;
+  function songs() { game.i = opt.song; const on = opt.music && !held && !document.hidden && want; for (const p of [game, fight]) if (p !== on) p.pause(); if (on) on.go(); }
   const hold = v => { held = v; songs(); };
-  /* מי שמחליף שיר בתפריט שומע אותו מיד */
-  function skip(d) { if (!SONGS.length) return; held = false; opt.song = (at() + d + SONGS.length) % SONGS.length; songs(); api.onSong?.(opt.song); }
+  /* מי שמחליף שיר בתפריט שומע אותו מיד. בקרב מחליפים בין שירי הקרב */
+  function skip(d) { const p = now(); if (!p.list.length) return; held = false; p.i %= p.list.length; p.step(d); if (p === game) opt.song = p.i; songs(); api.onSong?.(opt.song); }
   document.addEventListener('visibilitychange', songs);
-  /* 'rap' = הקצב של הרבי, במקום השירים. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
+  /* 'rap' = הקצב של הרבי, במקום השירים. 'battle' ו-'boss' = שיר קרב. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
      הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
+  let first = true;
   function music(n, force) {
-    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; want = !!n && !t; songs(); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
+    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; const w = !n || t ? null : n === 'battle' || n === 'boss' ? fight : game; if (w === fight && want !== fight) { fight.step(1 + Math.floor(Math.random() * (first ? 3 : 2))); first = false; fight.restart(); } /* מקרי, אבל לא אותו שיר פעמיים ברצף */ want = w; songs(); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
     const play = () => {
       const a = ctx(); if (!a || document.hidden || a.state !== 'running') { at = 0; return; } if (at < a.currentTime) at = a.currentTime + .03;
       while (at < a.currentTime + .14) { const i = step++ % 32, w = at - a.currentTime + (i % 2 ? (t.swing || 0) * t.ms / 1000 : 0); if (t.a[i]) tone(t.a[i], w, t.ms / 700, 'square', va); if (t.b[i]) tone(t.b[i], w, t.ms / 600, t.v ? 'square' : 'triangle', vb); for (const m of t.c?.[i] || []) tone(440 * 2 ** ((m - 69) / 12), w, .22, 'triangle', .05); for (const k of t.d?.[i] || '') DRUM[k](w); at += t.ms / 1000; }
     };
     play(); timer = setInterval(play, 50);
   }
-  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, hold, refresh: () => music(cur), unlock: () => { ctx(); if (want && (!el || el.paused)) songs(); }, get song() { return at() + 1; }, get songs() { return SONGS.length; }, get playing() { return !!el && !el.paused; } };
+  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, hold, refresh: () => music(cur), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get song() { const p = now(); return p.i % p.list.length + 1; }, get songs() { return now().list.length; }, get playing() { return now().playing; }, get inFight() { return want === fight; } };
   return api;
 })();
