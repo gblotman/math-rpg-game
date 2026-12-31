@@ -1,4 +1,4 @@
-/* הלוחות בכיתות: ניגשים, מסתכלים מקרוב ולומדים טריק. בכל לוח שני טריקים, ובסוף כל אחד שאלה קטנה.
+/* הלוחות בכיתות: ניגשים, מסתכלים מקרוב ולומדים טריק. בכל לוח שניים או שלושה טריקים, ובסוף כל אחד שאלה קטנה.
    שלב: { v: ציור, t: הסבר }. שלב עם c הוא שאלה: c = תשובות, a = המספר של הנכונה (מ-0), no = רמז אחרי טעות.
    <i class="y">, "p", "b", "g" = גיר צהוב, ורוד, כחול, ירוק */
 const Boards = (() => {
@@ -18,6 +18,8 @@ const Boards = (() => {
   const angle = (cx, cy, deg, c, page) => { const a = deg * Math.PI / 180, R = 78, s = 26; return (page ? `<rect x="${cx}" y="${cy - 62}" width="62" height="62" fill="#fffaf0" opacity=".9"/>${line(cx + 12, cy - 48, cx + 50, cy - 48, '#c8d0dc', 3)}${line(cx + 12, cy - 38, cx + 50, cy - 38, '#c8d0dc', 3)}` : '') + line(cx, cy, cx + R, cy, c, 5) + line(cx, cy, cx + R * Math.cos(a), cy - R * Math.sin(a), c, 5) + `<path d="M${cx + s} ${cy}A${s} ${s} 0 0 0 ${cx + s * Math.cos(a)} ${cy - s * Math.sin(a)}" fill="none" stroke="${c}" stroke-width="4"/>`; };
   /* שעון. hop = לסמן את הדקות מסביב, hot = איזה מספר מודגש */
   const clock = (H, M, hop, hot) => { const at = (n, r) => [100 + Math.sin(n * Math.PI / 6) * r, 100 - Math.cos(n * Math.PI / 6) * r], h1 = at(H + M / 60, 38), m1 = at(M / 5, 58); return svg(200, 200, `<circle cx="100" cy="100" r="76" fill="none" stroke="${W}" stroke-width="5"/>` + Array.from({ length: 12 }, (_, i) => { const n = i + 1, [x, y2] = at(n, 63), [a, c] = at(n, 90); return txt(x, y2 + 6, n, n === hot ? K : W, 16) + (hop ? txt(a, c + 5, n * 5 % 60 || 60, Y, 14) : ''); }).join('') + (H == null ? '' : line(100, 100, ...h1, BL, 8)) + line(100, 100, ...m1, Y, 5) + `<circle cx="100" cy="100" r="6" fill="${W}"/>`); };
+  /* משפחה של כפל וחילוק: הגדול למעלה, השניים האחרים למטה */
+  const family = (n, a, c) => svg(240, 130, line(120, 38, 58, 92, '#5d9a80', 4) + line(120, 38, 182, 92, '#5d9a80', 4) + [[120, 34, n, Y], [52, 100, a, K], [188, 100, c, BL]].map(([x, q, t, k]) => `<circle cx="${x}" cy="${q - 4}" r="28" fill="#2f6b52" stroke="${k}" stroke-width="4"/>${txt(x, q + 5, t, W, 26)}`).join('') + txt(120, 108, '×', W, 26));
   const pills = l => `<div class="pills">${l.map(([t, c], i) => `<span style="--c:${c}"><b>${i + 1}</b>${t}</span>`).join('')}</div>`;
 
   const L = {
@@ -53,7 +55,12 @@ const Boards = (() => {
         { v: eq('7 × 6 = ?'), t: 'תרגיל גדול מדי? שוברים אותו לשני תרגילים קלים.' },
         { v: dots(7, 5, 6), t: '7 שורות הן 5 שורות ועוד 2 שורות. בכל שורה 6.' },
         { v: eq(`${y(30)} + ${b(12)} = 42`), t: '5 כפול 6 הם 30, ו-2 כפול 6 הם 12. מחברים: 42. המפלצת נוצחה!' },
-        { v: eq(`8 × 6 = ${y('5 × 6')} + ${b('? × 6')}`), t: 'איזה מספר חסר?', c: ['2', '3', '6'], a: 1, no: '8 הם 5 ועוד כמה?' }] }],
+        { v: eq(`8 × 6 = ${y('5 × 6')} + ${b('? × 6')}`), t: 'איזה מספר חסר?', c: ['2', '3', '6'], a: 1, no: '8 הם 5 ועוד כמה?' }] },
+      { name: 'חילוק הפוך', mon: 'board', steps: [
+        { v: eq('24 : 6 = ?'), t: 'חילוק נראה קשה? שואלים אותו הפוך: 6 כפול כמה הם 24?' },
+        { v: eq(`6 × ${y(4)} = 24`) + eq(`24 : 6 = ${y(4)}`), t: '6 כפול 4 הם 24, אז 24 לחלק ל-6 הם 4. אותו סוד, משני הצדדים.' },
+        { v: family(24, 4, 6), t: '4, 6 ו-24 הם משפחה. מי שזוכר כפל אחד, קיבל במתנה גם שני תרגילי חילוק!' },
+        { v: eq('56 : 7 = ?'), t: '7 כפול כמה הם 56?', c: ['6', '7', '8'], a: 2, no: '7 כפול 7 הם 49. צריך עוד 7.' }] }],
     computers: [
       { name: 'התור לתרגיל', mon: 'calc', steps: [
         { v: pills([['סוגריים', Y], ['כפל וחילוק', K], ['חיבור וחיסור', BL]]), t: 'בתרגיל יש תור, וכולם מחכים בו יפה. הסוגריים תמיד ראשונים.' },
@@ -64,12 +71,45 @@ const Boards = (() => {
         { v: '<p class="tale">בכל קופסה 6 כדורי פלאפל. קנינו 3 קופסאות ואכלנו 4 כדורים. כמה נשארו?</p>', t: 'שאלה מילולית היא תעלומה. בלשים טובים קוראים אותה פעמיים.' },
         { v: '<p class="tale">בכל קופסה <i class="y">6 כדורי פלאפל</i>. קנינו <i class="y">3 קופסאות</i> ואכלנו <i class="y">4 כדורים</i>. <i class="p">כמה נשארו?</i></p>', t: 'מסמנים רמזים: בצהוב מה שיודעים, ובוורוד מה ששואלים.' },
         { v: eq(`3 × 6 = ${y(18)}`) + eq(`${y(18)} − 4 = 14`), t: '"בכל קופסה" הוא רמז לכפל, ו"אכלנו" הוא רמז לחיסור. התעלומה נפתרה: 14!' },
-        { v: '<p class="tale">12 ארטיקים <i class="y">חולקו שווה בשווה</i> בין 4 חברים. כמה קיבל כל אחד?</p>', t: 'איזה תרגיל מתאים?', c: ['12 : 4', '12 × 4', '12 − 4'], a: 0, no: 'לחלק שווה בשווה, זה רמז ל...' }] }]
+        { v: '<p class="tale">12 ארטיקים <i class="y">חולקו שווה בשווה</i> בין 4 חברים. כמה קיבל כל אחד?</p>', t: 'איזה תרגיל מתאים?', c: ['12 : 4', '12 × 4', '12 − 4'], a: 0, no: 'לחלק שווה בשווה, זה רמז ל...' }] },
+      { name: 'עשרה הופכים לאחד', mon: 'eraser', steps: [
+        { v: pills([['10 יחידות = עשרת', BL], ['10 עשרות = מאה', K], ['10 מאות = אלף', Y]]), t: 'התאספו עשרה? הם מתחלפים באחד גדול יותר, ועוברים לבית הבא.' },
+        { v: eq(`${p(24)} × 10 = 240`), t: 'כמה הם 24 עשרות? 20 עשרות הן 200, ועוד 4 עשרות הן 40. ביחד 240.' },
+        { v: eq(`${p(37)}0`), t: 'וכמה עשרות מסתתרות ב-370? מכסים את האפס באצבע ורואים: 37 עשרות.' },
+        { v: eq(`${p(60)} × 10 = ?`), t: 'איזה מספר הוא 60 עשרות?', c: ['6', '60', '600'], a: 2, no: '10 עשרות הן מאה. כמה מאות יש ב-60 עשרות?' }] }],
+    /* שני הלוחות במסדרון של קומה 1 */
+    hall2: [
+      { name: 'כמה זמן עבר?', mon: 'clock', steps: [
+        { v: eq(`${y('8:40')} ← ${b('10:15')}`.replace('←', '→')), t: 'הסרט התחיל ב-8:40 והסתיים ב-10:15. כמה זמן הוא נמשך? יוצאים לקפוץ!' },
+        { v: hops([[50, '8:40'], [120, '9:00']], [[50, 120, '20', Y]]), t: 'קפיצה ראשונה, עד השעה השלמה הקרובה: 20 דקות.' },
+        { v: hops([[40, '8:40'], [110, '9:00'], [220, '10:00'], [300, '10:15']], [[40, 110, '20', Y], [110, 220, 'שעה', K], [220, 300, '15', BL]]), t: 'אחר כך שעה שלמה, ועוד 15 דקות. ביחד: שעה ו-35 דקות.' },
+        { v: hops([[50, '3:50'], [130, '4:00'], [270, '4:20']], [[50, 130, '?', Y], [130, 270, '?', BL]]), t: 'כמה דקות עברו מ-3:50 עד 4:20?', c: ['20', '30', '70'], a: 1, no: 'עד 4:00 עברו 10 דקות. כמה עוד עד 4:20?' }] },
+      { name: 'שעון של 24', mon: 'clock', steps: [
+        { v: clock(5, 0), t: 'חמש בבוקר או חמש אחר הצהריים? בשעון מחוגים הן נראות אותו דבר.' },
+        { v: eq(`5 + ${y(12)} = 17`), t: 'בשעון דיגיטלי ממשיכים לספור אחרי הצהריים: 13, 14, 15... לכן מוסיפים 12. חמש אחר הצהריים היא 17:00.' },
+        { v: eq('20:15') + eq(`20 − ${y(12)} = 8`), t: 'ובחזרה? מחסירים 12. השעה 20:15 היא 8:15 בערב. הדקות לא זזות!' },
+        { v: eq('19:00'), t: 'איזו שעה זאת בערב?', c: ['5', '7', '9'], a: 1, no: 'מחסירים 12 מ-19.' }] }],
+    hall2b: [
+      { name: 'פורטים עשרת', mon: 'pencil', steps: [
+        { v: eq(`5${b(2)} − 1${b(7)} = ?`), t: 'ביחידות יש רק 2, וצריך להוריד 7. אין מספיק? הולכים לשכן, לבית העשרות.' },
+        { v: houses([['עשרות', 4, K], ['יחידות', 12, BL]]), t: 'פורטים עשרת אחת ל-10 יחידות. עכשיו יש 4 עשרות ו-12 יחידות, וזה עדיין 52!' },
+        { v: eq(`${b('12 − 7')} = 5`) + eq(`${p('40 − 10')} = 30`), t: 'עכשיו זה קל: 5 יחידות ועוד 3 עשרות. התשובה היא 35.' },
+        { v: eq('63 − 28 = ?'), t: 'פרטנו עשרת אחת מתוך 63. כמה יחידות יש עכשיו?', c: ['3', '10', '13'], a: 2, no: 'היו 3 יחידות, וקיבלנו עוד 10.' }] },
+      { name: 'חיסור בקפיצות', mon: 'bag', steps: [
+        { v: eq('402 − 398 = ?'), t: 'המספרים קרובים? לא חייבים לפרוט. סופרים מהקטן עד הגדול.' },
+        { v: hops([[60, 398], [170, 400]], [[60, 170, '+2', Y]]), t: 'מ-398 קופצים 2 ונוחתים על 400.' },
+        { v: hops([[60, 398], [170, 400], [280, 402]], [[60, 170, '+2', Y], [170, 280, '+2', BL]]), t: 'עוד קפיצה של 2, והגענו ל-402. 2 ועוד 2 הם 4, וזאת התשובה!' },
+        { v: eq('301 − 295 = ?'), t: 'קופצים מ-295 עד 301. כמה יוצא?', c: ['4', '6', '106'], a: 1, no: 'מ-295 ל-300 קופצים 5. כמה עוד עד 301?' }] },
+      { name: 'היונה הרעבה', mon: 'pigeon', steps: [
+        { v: eq(`472 ${y('&gt;')} 427`), t: 'הסימן הוא מקור פתוח של יונה רעבה. הוא תמיד נפתח אל המספר הגדול!' },
+        { v: eq(`${y(4)}72`) + eq(`${y(4)}27`), t: 'מי גדול יותר? מתחילים מהמאות. 4 מול 4, תיקו! עוברים לעשרות.' },
+        { v: eq(`4${p(7)}2`) + eq(`4${p(2)}7`), t: '7 עשרות מול 2 עשרות: 472 גדול יותר. ביחידות כבר לא צריך להציץ.' },
+        { v: eq('358 ? 385'), t: 'איזה סימן מתאים באמצע?', c: ['&lt;', '=', '&gt;'], a: 0, no: 'המאות שוות. באיזה מספר יש יותר עשרות?' }] }]
   };
 
   function open(id) {
     return new Promise(done => {
-      const all = L[id], d = h('div', 'body board'), tabs = h('div', 'btabs'), face = h('div', 'bface'), pic = h('div', 'bpic'), say = h('p', 'bsay'), row = h('div', 'row'), foot = h('div', 'bfoot'), who = h('div', 'bwho'), dotsEl = h('div', 'bdots'); let n = 0, i = 0, solved = false;
+      const all = L[id], d = h('div', 'body board' + (all.length > 2 ? ' three' : '')), tabs = h('div', 'btabs'), face = h('div', 'bface'), pic = h('div', 'bpic'), say = h('p', 'bsay'), row = h('div', 'row'), foot = h('div', 'bfoot'), who = h('div', 'bwho'), dotsEl = h('div', 'bdots'); let n = 0, i = 0, solved = false;
       say.setAttribute('aria-live', 'polite'); foot.append(who, say); face.append(pic, dotsEl); d.append(tabs, face, foot, row);
       const go = s => { const to = i + s; if (to < 0 || to >= all[n].steps.length) return; i = to; show(); };
       const pickTab = k => { n = k; i = 0; show(); };
@@ -77,12 +117,12 @@ const Boards = (() => {
         const l = all[n], s = l.steps[i], quiz = !!s.c; solved = false; tabs.replaceChildren(...all.map((x, k) => { const b = btn(x.name, () => pickTab(k), k === n ? 'gold' : 'alt'); b.setAttribute('aria-pressed', k === n); return b; }));
         pic.innerHTML = s.v; say.textContent = s.t; who.replaceChildren(spriteEl(quiz ? Art.robot('ready', Game.S?.hat) : Art.mon(l.mon, Game.S?.flags.won ? 1 : 0), quiz ? 1.6 : 2)); dotsEl.replaceChildren(...l.steps.map((_, k) => h('i', k === i ? 'on' : ''))); row.classList.toggle('quiz', quiz);
         const back = btn('אחורה', () => go(-1), 'alt'), ans = quiz ? s.c.map((t, k) => { const b = btn(`<span dir="ltr">${t}</span>`, () => answer(b, k), 'num'); return b; }) : [];
-        if (quiz) row.replaceChildren(...ans); else { row.replaceChildren(btn('הלאה', () => go(1), 'red'), back); back.disabled = !i; } row.firstChild.focus({ preventScroll: true });
+        if (quiz) row.replaceChildren(...ans); else { row.replaceChildren(back, btn('הלאה', () => go(1), 'red')); back.disabled = !i; } (row.querySelector('.red') || row.firstChild).focus({ preventScroll: true });
       }
       function answer(b, k) {
         const s = all[n].steps[i]; if (solved) return; if (k !== s.a) { b.disabled = true; Sound.play('no'); say.textContent = 'כמעט! ' + s.no; row.querySelector('.btn:not(:disabled)').focus({ preventScroll: true }); return; }
         solved = true; Sound.play('win'); face.classList.add('yay'); setTimeout(() => face.classList.remove('yay'), 700); say.textContent = 'בול! הטריק שלכם עכשיו.'; who.replaceChildren(spriteEl(Art.robot('jump', Game.S?.hat), 1.6));
-        const o = 1 - n, end = btn('סגירה', () => UI.closeModal(), 'red'); row.classList.remove('quiz'); row.replaceChildren(...(n ? [end] : [btn('לטריק הבא', () => pickTab(o), 'red'), btn('סגירה', () => UI.closeModal(), 'alt')])); row.firstChild.focus({ preventScroll: true });
+        const end = btn('סגירה', () => UI.closeModal(), 'red'); row.classList.remove('quiz'); row.replaceChildren(...(n === all.length - 1 ? [end] : [btn('סגירה', () => UI.closeModal(), 'alt'), btn('לטריק הבא', () => pickTab(n + 1), 'red')])); row.querySelector('.red').focus({ preventScroll: true });
       }
       UI.modal('על הלוח', d, done); $('#modal .win').classList.add('boardwin'); show(); d.onkeydown = e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (s) { e.preventDefault(); go(s); } };
     });

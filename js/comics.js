@@ -20,7 +20,7 @@ const Comics = (() => {
         const z = document.documentElement.classList.contains('big') ? +getComputedStyle(document.documentElement).getPropertyValue('--z') || 1 : 1, W = innerWidth / z - 60, low = innerHeight / z < 480, H = innerHeight / z - (low ? 98 : 250), a = Math.min((W - 3 * GAP) / 4, H), b = Math.min((W - GAP) / 2, (H - GAP) / 2), was = one;
         one = Math.max(a, b) * z < MIN; const lone = low ? Math.min(H, W * .56) : Math.min(W, H, 620), s = Math.floor(one ? lone : Math.max(a, b)); d.classList.toggle('low', one && low); d.classList.toggle('one', one); grid.style.setProperty('--s', s + 'px'); grid.style.gridTemplateColumns = `repeat(${one ? 1 : a >= b ? 4 : 2},${s}px)`; if (was !== one) { i = 0; show(); }
       };
-      nav.append(next, back); side.append(num, luck, nav); d.append(grid, side); UI.modal(all[n].name, d, () => { removeEventListener('resize', fit); fit = null; done(); }); $('#modal .win').classList.add('comicwin'); fit(); addEventListener('resize', fit); next.focus({ preventScroll: true });
+      nav.append(back, next); side.append(num, luck, nav); d.append(grid, side); UI.modal(all[n].name, d, () => { removeEventListener('resize', fit); fit = null; done(); }); $('#modal .win').classList.add('comicwin'); fit(); addEventListener('resize', fit); next.focus({ preventScroll: true });
       grid.onclick = () => { if (!last()) { Sound.play('tap'); go(1); } }; d.onkeydown = e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (s) { e.preventDefault(); go(s); } };
     });
   }
