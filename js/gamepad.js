@@ -27,7 +27,10 @@ const Pad = (() => {
   }
   function step(dx, dy) { const r = root(); if (!r) return; const v = r.id === 'bpanel' && Battle.state?.view; if (v && v.turn(dx, dy)) return; const l = items(r); if (l.length) move(r, l, dx, dy); }
   const pads = () => { try { return [...navigator.getGamepads()].filter(p => p && p.connected); } catch { return []; } };
-  const use = () => { if (!document.body.classList.contains('gpad')) { document.body.classList.add('gpad'); document.body.classList.remove('touch'); } };
+  /* סמן העכבר מוסתר מרגע שמשתמשים בגיים פד, וחוזר כשמזיזים את העכבר */
+  const mouse = on => document.documentElement.classList.toggle('nomouse', !on);
+  addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) mouse(true); }, true);
+  const use = () => { mouse(false); if (!document.body.classList.contains('gpad')) { document.body.classList.add('gpad'); document.body.classList.remove('touch'); } };
   function poll(t) {
     const all = pads(); if (!all.length) { run = false; old = { SEL: true }; dir = ''; Game.stick(0, 0); Mini.stick(0); return; } requestAnimationFrame(poll); if (document.hidden) return;
     const down = i => all.some(p => p.buttons[i]?.pressed), ax = i => all.map(p => p.axes[i] || 0).reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0); let x = ax(0), y = ax(1);
@@ -43,7 +46,7 @@ const Pad = (() => {
     if (r && document.body.classList.contains('gpad')) { const l = items(r); if (l.length && !l.includes(document.activeElement)) focus(first(r, l)); }
   }
   const go = () => { if (!run && pads().length) { run = true; requestAnimationFrame(poll); } };
-  addEventListener('gamepadconnected', () => { go(); UI.toast('הגיים פד מחובר'); });
+  addEventListener('gamepadconnected', () => { go(); mouse(false); UI.toast('הגיים פד מחובר'); });
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => document.body.classList.remove('gpad'), true);
   go(); return { go };
 })();
