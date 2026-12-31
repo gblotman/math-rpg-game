@@ -1,7 +1,7 @@
 {
   "name": "raanana-math-rpg",
   "productName": "Roboti Math Test",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Hebrew retro math RPG for grade 3",
   "author": "gblotman",
   "private": true,
@@ -11,9 +11,10 @@
     "test": "node test/math.test.js",
     "start": "electron .",
     "pack": "electron-builder --publish never",
-    "build": "npm run update-gimel && npm test && npm run pack",
+    "build": "npm run update-gimel && npm test && npm run release-info && npm run pack",
     "pack:win": "electron-builder --win --publish never",
-    "pack:linux": "electron-builder --linux --publish never"
+    "pack:linux": "electron-builder --linux --publish never",
+    "release-info": "node tools/release-info.mjs"
   },
   "build": {
     "appId": "io.github.gblotman.mathrpg",
@@ -21,6 +22,7 @@
       "output": "release"
     },
     "files": [
+      "update.json",
       "index.html",
       "*.css",
       "js/**",

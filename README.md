@@ -1,4 +1,4 @@
-# מבחן המתמטיקה של רובוטי (גרסה 0.11)
+# מבחן המתמטיקה של רובוטי (גרסה 0.12.0)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 
@@ -11,10 +11,17 @@ Needs [Node.js](https://nodejs.org) 22.12 or newer. The first time, run `npm ins
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Everything: copies the latest gimel-math-t2, runs the question test, and builds the desktop game for the system you are on into `release/` |
+| `npm run build` | Everything: copies the latest gimel-math-t2, runs the question test, updates the version and file list, and builds the desktop game for the system you are on into `release/` |
 | `npm run update-gimel` | Only copies the latest [gimel-math-t2](https://github.com/gblotman/gimel-math-t2) (its `main` branch) into `gimel-math-t2/` |
 | `npm run pack:win`, `npm run pack:linux` | Only the desktop game: a Windows `.exe` or a Linux `.AppImage` (for SteamOS). Building for Linux is best done on Linux or in WSL |
 | `npm start` | Runs the desktop game without building it |
+
+### Automatic updates of the desktop game
+When the desktop game starts, it compares its version with `update.json` on the `main` branch. If GitHub has a newer version, it downloads only the files that changed, checks each one, and opens the new version. Saves are kept in another place and are not touched. Without a connection, or if anything goes wrong, the version already there opens.
+
+To send an update: run `npm run build`, commit, and push to `main`. If the game changed, the build raises the last number of the version by itself; for a bigger step, change `version` in `package.json` first. A push without a new `update.json` reaches the browser version only.
+
+The files in `electron/` and Electron itself are not updated this way. If a new version needs them, raise `SHELL` in `electron/main.js`: older desktop games then show a message to download the game again.
 
 `release/` is not in git. `gimel-math-t2/` is, so that GitHub Pages can serve it: after an update, commit and push it. Do not edit it by hand, because every update replaces it.
 In the desktop game F11 switches full screen, and the menu has a button to quit. Its saves are separate from the browser's; move them with the export and import buttons.
@@ -37,10 +44,11 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | `js/computer.js`, `js/back.js` | The computers in the computer room open the copy in `gimel-math-t2/`; `back.js` is added to that copy and gives it the button back to this game |
 | `gimel-math-t2/` | Copy of the second game, made by the build |
 | `tools/update-gimel.mjs` | Makes that copy |
-| `electron/main.js` | The desktop window |
+| `electron/main.js`, `electron/update.js` | The desktop window and its automatic updates |
+| `tools/release-info.mjs`, `update.json` | Version and file list for the updates |
 | `js/app.js` | The install button (browsers that support it) and the quit button (installed app and desktop game only) |
 | `js/save.js` | localStorage save, JSON export and import |
-| `sw.js` | Offline cache. **Raise the version in `CACHE` on every release**, and also in `package.json` and the menu text in `js/game.js`. |
+| `sw.js` | Offline cache. The build copies the version into `CACHE`; to release only the browser version, run `npm run release-info`. |
 
 ## Test
 `node test/math.test.js` makes 1,000 questions of each type and checks the answers, choices and wording.

@@ -1,0 +1,2 @@
+# the desktop game checks every downloaded file byte by byte, so git must not change line endings
+* -text
