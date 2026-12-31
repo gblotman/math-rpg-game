@@ -18,14 +18,16 @@ const Sound = (() => {
   let hiss; const noise = (t, d, v, hz) => { const a = ctx(); if (!a) return; if (!hiss) { hiss = a.createBuffer(1, a.sampleRate / 2, a.sampleRate); const x = hiss.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t; n.buffer = hiss; f.type = 'highpass'; f.frequency.value = hz; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); n.connect(f).connect(g).connect(a.destination); n.start(s); n.stop(s + d); };
   const DRUM = { k: t => tone(160, t, .2, 'sine', .3, 45), s: t => { noise(t, .16, .13, 1400); tone(210, t, .09, 'triangle', .1, 120); }, h: t => noise(t, .04, .045, 7000), o: t => noise(t, .2, .045, 6500) };
   /* השירים מתנגנים אחד אחרי השני, ואחרי האחרון חוזרים לראשון. הרשימה מגיעה מהעותק, ולכן שיר חדש שם מתווסף גם כאן */
-  const SONGS = (self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), at = () => opt.song % SONGS.length || 0; let el, want = false, fails = 0;
+  const SONGS = (self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), at = () => opt.song % SONGS.length || 0; let el, want = false, held = false /* המשחק עצור בתפריט */, fails = 0;
   function songs() {
-    if (!want || !opt.music || document.hidden || !SONGS.length) { el?.pause(); return; }
+    if (!want || held || !opt.music || document.hidden || !SONGS.length) { el?.pause(); return; }
     if (!el) { el = new Audio(); el.volume = .3; el.onended = () => skip(1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails < SONGS.length) setTimeout(() => skip(1), 500); }; }
     if (el.dataset.song !== SONGS[at()]) { el.dataset.song = SONGS[at()]; el.src = SONGS[at()]; }
     el.play().catch(() => {}); // לפני הלחיצה הראשונה הדפדפן חוסם צליל, ו-unlock מנסה שוב
   }
-  function skip(d) { if (!SONGS.length) return; opt.song = (at() + d + SONGS.length) % SONGS.length; songs(); api.onSong?.(opt.song); }
+  const hold = v => { held = v; songs(); };
+  /* מי שמחליף שיר בתפריט שומע אותו מיד */
+  function skip(d) { if (!SONGS.length) return; held = false; opt.song = (at() + d + SONGS.length) % SONGS.length; songs(); api.onSong?.(opt.song); }
   document.addEventListener('visibilitychange', songs);
   /* 'rap' = הקצב של הרבי, במקום השירים. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
      הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
@@ -37,6 +39,6 @@ const Sound = (() => {
     };
     play(); timer = setInterval(play, 50);
   }
-  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, refresh: () => music(cur), unlock: () => { ctx(); if (want && (!el || el.paused)) songs(); }, get song() { return at() + 1; }, get songs() { return SONGS.length; }, get playing() { return !!el && !el.paused; } };
+  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, hold, refresh: () => music(cur), unlock: () => { ctx(); if (want && (!el || el.paused)) songs(); }, get song() { return at() + 1; }, get songs() { return SONGS.length; }, get playing() { return !!el && !el.paused; } };
   return api;
 })();

@@ -25,7 +25,7 @@ const UI = (() => {
 
   let onClose, prev;
   function modal(title, body, close) { const m = $('#modal'), b = $('#battle'); if (m.hidden) prev = document.activeElement; b.inert = !b.hidden; /* הקרב שמאחור לא לוקח את הסימון */ m.replaceChildren(); const w = h('div', 'win'), hd = h('div', 'whead'); hd.append(h('h2', '', title)); const x = btn('✕', closeModal, 'x'); x.setAttribute('aria-label', 'סגירה'); hd.append(x); w.append(hd, body); m.append(w); m.hidden = false; onClose = close; w.tabIndex = -1; w.focus({ preventScroll: true }); }
-  function closeModal() { $('#modal').hidden = true; const b = $('#battle'); b.inert = false; if (!b.hidden) (b.contains(prev) ? prev : $('#bpanel :is(.bmenu, .explain) .btn'))?.focus({ preventScroll: true }); const f = onClose; onClose = null; f?.(); }
+  function closeModal() { $('#modal').hidden = true; Sound.hold(false); const b = $('#battle'); b.inert = false; if (!b.hidden) (b.contains(prev) ? prev : $('#bpanel :is(.bmenu, .explain) .btn'))?.focus({ preventScroll: true }); const f = onClose; onClose = null; f?.(); }
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2600); }
   const confirmBox = (title, text, yes, fn, back) => { const d = h('div', 'body'); d.append(h('p', '', text)); const r = h('div', 'row'); let done = 0; r.append(btn(yes, () => { done = 1; closeModal(); fn(); }), btn('ביטול', () => closeModal(), 'alt')); d.append(r); modal(title, d, () => { if (!done) back?.(); }); };
