@@ -20,14 +20,19 @@ const Sound = (() => {
   /* שני נגנים נפרדים, כדי שאחרי קרב מוזיקת הרקע תמשיך מהמקום שבו נעצרה.
      game: השירים של "פרופסור רובוטי" אחד אחרי השני, בלולאה. הרשימה מגיעה מהעותק, ולכן שיר חדש שם מתווסף גם כאן.
      fight: שיר קרב אחד, שנבחר במקרה וחוזר על עצמו עד סוף הקרב */
-  const player = (list, loop) => {
-    let el, fails = 0; const me = {
-      i: 0, list, pause: () => el?.pause(), get playing() { return !!el && !el.paused; },
-      go() {
+  const VOL = .3, player = (list, loop) => {
+    let el, fails = 0, ramp = 0, dir = 0; // dir: ‎1 = מתגבר, ‎-1 = נחלש, 0 = יציב
+    const stop = () => { clearInterval(ramp); ramp = dir = 0; };
+    /* משנה את העוצמה בהדרגה עד to, אחרי המתנה של wait */
+    const slide = (to, ms, wait, end) => { stop(); dir = to ? 1 : -1; const t0 = performance.now() + wait; let from = null; ramp = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); if (k < 0) return; if (from === null) { if (to) start(); from = el.volume; } el.volume = from + (to - from) * k; if (k === 1) { stop(); end?.(); } }, 30); };
+    const start = () => el.play().catch(() => {}); // לפני הלחיצה הראשונה הדפדפן חוסם צליל, ו-unlock מנסה שוב
+    const me = {
+      i: 0, list, get fading() { return dir; }, pause(ms) { if (ms && me.playing) slide(0, ms, 0, () => el.pause()); else { stop(); el?.pause(); } }, get playing() { return !!el && !el.paused; },
+      go(ms, wait) {
         if (!list.length) return; me.i %= list.length;
-        if (!el) { el = new Audio(); el.volume = .3; el.loop = loop; el.onended = () => next(1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails < list.length) setTimeout(() => next(1), 500); }; }
+        if (!el) { el = new Audio(); el.volume = VOL; el.loop = loop; el.onended = () => next(1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails < list.length) setTimeout(() => next(1), 500); }; }
         if (el.dataset.song !== list[me.i]) { el.dataset.song = list[me.i]; el.src = list[me.i]; }
-        el.play().catch(() => {}); // לפני הלחיצה הראשונה הדפדפן חוסם צליל, ו-unlock מנסה שוב
+        if (dir > 0) return; if (ms) { if (!me.playing) el.volume = 0; slide(VOL, ms, wait || 0); } else { stop(); el.volume = VOL; start(); }
       },
       step(d) { me.i = (me.i + d + list.length) % list.length; }, restart() { if (el) el.currentTime = 0; }
     };
@@ -36,16 +41,17 @@ const Sound = (() => {
   const game = player((self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), false), fight = player([1, 2, 3].map(n => `music/battle${n}.mp3`), true);
   let want = null, held = false; // want = הנגן שצריך לנגן עכשיו. held = המשחק עצור בתפריט
   const now = () => want || game;
-  function songs() { game.i = opt.song; const on = opt.music && !held && !document.hidden && want; for (const p of [game, fight]) if (p !== on) p.pause(); if (on) on.go(); }
+  /* swap = עוברים בין הרקע לקרב: האחד נחלש בהדרגה, והשני מתגבר אחריו. השתקה, תפריט וכניסה למחשב עוצרים מיד */
+  function songs(swap) { game.i = opt.song; const on = opt.music && !held && !document.hidden && want; for (const p of [game, fight]) if (p !== on && !(on && !swap && p.fading < 0)) p.pause(on && swap ? 1000 : 0); if (on) swap ? on.go(900, 600) : on.go(); }
   const hold = v => { held = v; songs(); };
   /* מי שמחליף שיר בתפריט שומע אותו מיד. בקרב מחליפים בין שירי הקרב */
   function skip(d) { const p = now(); if (!p.list.length) return; held = false; p.i %= p.list.length; p.step(d); if (p === game) opt.song = p.i; songs(); api.onSong?.(opt.song); }
-  document.addEventListener('visibilitychange', songs);
+  document.addEventListener('visibilitychange', () => songs());
   /* 'rap' = הקצב של הרבי, במקום השירים. 'battle' ו-'boss' = שיר קרב. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
      הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
   let first = true;
   function music(n, force) {
-    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; const w = !n || t ? null : n === 'battle' || n === 'boss' ? fight : game; if (w === fight && want !== fight) { fight.step(1 + Math.floor(Math.random() * (first ? 3 : 2))); first = false; fight.restart(); } /* מקרי, אבל לא אותו שיר פעמיים ברצף */ want = w; songs(); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
+    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; const w = !n || t ? null : n === 'battle' || n === 'boss' ? fight : game; const swap = w && want && w !== want; if (w === fight && want !== fight) { fight.pause(); fight.step(1 + Math.floor(Math.random() * (first ? 3 : 2))); first = false; fight.restart(); } /* מקרי, אבל לא אותו שיר פעמיים ברצף */ want = w; songs(swap); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
     const play = () => {
       const a = ctx(); if (!a || document.hidden || a.state !== 'running') { at = 0; return; } if (at < a.currentTime) at = a.currentTime + .03;
       while (at < a.currentTime + .14) { const i = step++ % 32, w = at - a.currentTime + (i % 2 ? (t.swing || 0) * t.ms / 1000 : 0); if (t.a[i]) tone(t.a[i], w, t.ms / 700, 'square', va); if (t.b[i]) tone(t.b[i], w, t.ms / 600, t.v ? 'square' : 'triangle', vb); for (const m of t.c?.[i] || []) tone(440 * 2 ** ((m - 69) / 12), w, .22, 'triangle', .05); for (const k of t.d?.[i] || '') DRUM[k](w); at += t.ms / 1000; }
