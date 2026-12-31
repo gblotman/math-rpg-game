@@ -110,8 +110,8 @@
 @media(orientation:landscape) and (max-height:560px){
   .mq .bignum{font-size:28px}.mq .bignum.long{font-size:21px}.mq .visual{margin-top:4px}
   .mq .colx b,.mq .tbl .cel,.mq .tbl.brd b{height:32px;font-size:22px}.mq .colx{grid-template-columns:22px repeat(3,44px)}.mq .colx .op{transform:translateY(-16px)}.mq .tbl small,.mq .colx small{font-size:12px;padding:0}.mq .tbl .cry{height:24px;width:34px}.mq .tblwrap .bignum{font-size:19px;letter-spacing:0;gap:4px}.mq .vnote{font-size:13px}
-  .mq .angbox svg{width:110px;max-height:100px}.mq .angs{gap:4px}.mq .angs .angbox svg{width:132px;max-height:132px}.mq .angs.three .angbox svg{width:76px}.mq .alabel{font-size:16px}
-  .mq .drawbox svg{width:min(240px,100%)}.mq .clock svg,.mq .setclock svg{width:min(150px,38vh)}.mq .shape svg{width:130px}.mq .digi{font-size:26px;padding:4px 12px}
+  .mq .angbox svg{width:110px;max-height:26dvh}.mq .angs{gap:4px}.mq .angs .angbox svg{width:132px;max-height:28dvh}.mq .angs.three .angbox svg{width:76px}.mq .alabel{font-size:16px}
+  .mq .drawbox svg{width:min(240px,100%);max-height:31dvh}.mq .clock svg{width:min(150px,36dvh)}.mq .setclock svg{width:min(150px,33dvh)}.mq .shape svg{width:130px;max-height:36dvh}.mq .vcol{gap:4px}.mq .setbtns .toolbtn{padding:4px 12px}.mq .digi{font-size:26px;padding:4px 12px}
   .mq .hund,.mq .ten{zoom:.8}.mq .digit-tiles b{width:44px;height:50px;font-size:28px}.mq .wallet{padding:6px;gap:5px}.mq .wallet>*{zoom:.8}.mq .dots{gap:4px;padding:4px}.mq .dots i{width:15px;height:15px}.mq .wordnum{font-size:21px;padding:2px}
 }
 @media(max-width:600px){.mq .clock svg{width:132px}.mq .setclock svg{width:200px}.mq .shape svg{width:170px}.mq .visual{margin-top:4px}.mq .wallet{padding:6px;gap:5px}.mq .wallet>*{zoom:.85}.mq .colx b{height:34px;font-size:24px}.mq .colx .op{transform:translateY(-17px)}}

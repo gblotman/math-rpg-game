@@ -2,8 +2,9 @@
 const Battle = (() => {
   const cv = $('#bcanvas'), g = cv.getContext('2d'); let W = 200, H = 120;
   /* הזירה מתאימה את עצמה לכל יחס מסך: תמיד לפחות 200×134 פיקסלים של משחק, ובזמן התקפה 152 לגובה */
-  const FX = () => Math.round(W * .74), HX = () => Math.round(W * .23), FY = () => H - 36;
-  function fit() { const b = $('#scene').getBoundingClientRect(); if (b.height < 20) return; const k = Math.max(.5, Math.min(b.width / 200, b.height / ($('#battle').classList.contains('act') ? 152 : 134))); W = Math.ceil(b.width / k); H = Math.ceil(b.height / k); cv.width = W; cv.height = H; if (st) { bg = backdrop(st.out, st.foe.boss); draw(performance.now()); } }
+  const flat = matchMedia('(orientation:landscape) and (max-height:560px)'); // טלפון לרוחב: הדמויות קרובות זו לזו באמצע
+  const FX = () => Math.round(flat.matches ? W / 2 + 52 : W * .74), HX = () => Math.round(flat.matches ? W / 2 - 72 : W * .23), FY = () => H - 36;
+  function fit() { const b = $('#scene').getBoundingClientRect(); if (b.height < 20) return; const k = Math.max(.5, Math.min(b.width / 200, b.height / ($('#battle').classList.contains('act') ? 152 : flat.matches && b.height > 150 ? 164 : 134))); W = Math.ceil(b.width / k); H = Math.ceil(b.height / k); cv.width = W; cv.height = H; if (st) { bg = backdrop(st.out, st.foe.boss); draw(performance.now()); } }
   let st, raf, bg;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const { R, pick } = MathQ;

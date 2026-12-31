@@ -1,6 +1,7 @@
 /* נטען בתוך העותק של "פרופסור רובוטי" (gimel-math-t2/), ומוסיף לו כפתור חזרה למשחק הזה.
    Select בגיים פד עושה את אותו הדבר. הבנייה מוסיפה את השורה שטוענת את הקובץ */
 (() => {
+  document.head.append(Object.assign(document.createElement('script'), { src: '../js/nozoom.js' })); // גם כאן הזום קבוע
   const over = window.name === 'rpg-computer' && parent !== window; // נפתח מעל המשחק, ולא במקומו
   const back = () => { if (over) parent.postMessage('rpg-back', '*'); else location.replace('../index.html'); };
   const b = document.createElement('button'); b.type = 'button'; b.id = 'rpgBack'; b.innerHTML = 'יציאה מהמחשב<small> (Select)</small>';
