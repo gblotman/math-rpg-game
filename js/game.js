@@ -2,7 +2,11 @@
 const Game = (() => {
   const cv = $('#world'), g = cv.getContext('2d'); let S, map, P, floor, scale = 3, VW, VH, last = 0, busy = false, grace = 0, saveT = 0, cam = { x: 0, y: 0 }, time = 0;
   const keys = new Set(), pad = { x: 0, y: 0 };
-  function resize() { const d = Math.min(3, devicePixelRatio || 1), w = innerWidth * d, H = innerHeight * d; scale = Math.max(2, Math.round(Math.min(w / 11.5, H / 14.5) / 16)); cv.width = w; cv.height = H; VW = Math.ceil(w / scale); VH = Math.ceil(H / scale); }
+  /* טקסטים גדולים יותר במסך מחשב או טלוויזיה: ‎--z מגדיל את חלונות הממשק (סוף style.css). .75 = כמה מהמקום הפנוי מנצלים.
+     דפדפן שמודד zoom אחרת נשאר בגודל הרגיל, כדי שהגרירה בשעון ובזוויות תישאר מדויקת */
+  const zooms = (() => { const e = h('div'); e.style.cssText = 'position:absolute;width:10px;height:1px;zoom:2'; document.body.append(e); const ok = Math.round(e.getBoundingClientRect().width) === 20; e.remove(); return ok; })();
+  function textSize() { const w = innerWidth, H = innerHeight, big = zooms && w >= 960 && H >= 600 && (w >= 1600 || !matchMedia('(pointer: coarse)').matches), z = big ? Math.min(3.2, 1 + (Math.min(w / 960, H / 560) - 1) * .75) : 1; document.documentElement.style.setProperty('--z', z.toFixed(3)); document.documentElement.classList.toggle('big', z > 1); }
+  function resize() { textSize();  const d = Math.min(3, devicePixelRatio || 1), w = innerWidth * d, H = innerHeight * d; scale = Math.max(2, Math.round(Math.min(w / 11.5, H / 14.5) / 16)); cv.width = w; cv.height = H; VW = Math.ceil(w / scale); VH = Math.ceil(H / scale); }
   const need = () => 7 - Object.keys(S.stickers).length;
   const fill = t => t.replace('{n}', need());
 
@@ -132,7 +136,7 @@ const Game = (() => {
   }
   function menu() {
     if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.12.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.13.0')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
   function title() {

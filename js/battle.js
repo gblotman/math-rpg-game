@@ -34,7 +34,7 @@ const Battle = (() => {
   /* קצב ההתקפות: קטן יותר = מהיר יותר. 1 = הקצב של גרסאות 0.5 עד 0.8 */
   const PACE = .65, beat = ms => wait(ms * PACE), move = (to, ms) => tween(to, ms * PACE);
   /* מיקום באחוזים מעל הראש של אחת הדמויות. up = כמה פיקסלים מעליו */
-  function above(e, who, up) { const f = st.fx, foe = who === 'foe'; $('#scene').append(e); const half = e.offsetWidth / 2 / $('#scene').clientWidth * 100 + 1, x = (foe ? FX() + f.foeX : HX() + f.heroX) / W * 100, y = (foe ? FY() + f.foeY - 74 : H + f.heroY - 94) - up; e.style.left = Math.max(half, Math.min(100 - half, x)) + '%'; e.style.top = Math.max(up > 12 ? 8 : 20, y / H * 100) + '%'; }
+  function above(e, who, up) { const f = st.fx, foe = who === 'foe'; $('#scene').append(e); const half = e.offsetWidth * (+getComputedStyle(e).zoom || 1) / 2 / $('#scene').clientWidth * 100 + 1, x = (foe ? FX() + f.foeX : HX() + f.heroX) / W * 100, y = (foe ? FY() + f.foeY - 74 : H + f.heroY - 94) - up; e.style.left = Math.max(half, Math.min(100 - half, x)) + '%'; e.style.top = Math.max(up > 12 ? 8 : 20, y / H * 100) + '%'; }
   function floatNum(who, txt, cls = '') { const e = h('div', `fnum ${cls}`, txt); e.dir = 'ltr'; above(e, who, 30); setTimeout(() => e.remove(), 1100); }
   function bars() {
     const s = st, set = (el, name, lvl, hp, max) => { el.innerHTML = `<b>${name}</b><span>${lvl}</span><div class="bar"><i style="width:${Math.max(0, hp / max * 100)}%" class="${hp / max < .25 ? 'low' : hp / max < .5 ? 'mid' : ''}"></i></div><small dir="ltr">${Math.max(0, hp)} / ${max}</small>`; };
