@@ -1,7 +1,7 @@
-/* צלילי 8-ביט שנוצרים בזמן ריצה */
+/* צלילי 8-ביט וקצב ההיפ הופ נוצרים בזמן ריצה. מוזיקת הרקע: השירים של "פרופסור רובוטי", מהתיקייה gimel-math-t2/music */
 const Sound = (() => {
   let ac, timer, cur, step = 0;
-  const opt = { sfx: true, music: false };
+  const opt = { sfx: true, music: true, song: 0 };
   const ctx = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { } return ac; };
   const tone = (f, t, d, type = 'square', v = .06, to) => { const a = ctx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g).connect(a.destination); o.start(s); o.stop(s + d); };
   const FX = {
@@ -11,25 +11,32 @@ const Sound = (() => {
     coin: () => { tone(988, 0, .06); tone(1319, .06, .18); }, throw: () => tone(260, 0, .2, 'triangle', .1, 700), lose: () => [440, 392, 330, 262].forEach((f, i) => tone(f, i * .16, .2, 'triangle', .1))
   };
   const N = s => s.split(' ').map(x => x === '.' ? 0 : 440 * 2 ** ((+x - 69) / 12));
-  const TUNES = {
-    town: { ms: 210, a: N('72 . 76 79 . 76 74 . 71 . 74 77 . 74 72 . 69 . 72 76 . 72 71 . 67 71 74 . 72 . . .'), b: N('48 . 55 . 48 . 55 . 43 . 50 . 43 . 50 . 45 . 52 . 45 . 52 . 43 . 50 . 48 . 55 .') },
-    school: { ms: 230, a: N('67 . 71 . 74 . 71 . 69 . 72 . 76 . . . 74 . 71 . 67 . 69 . 71 . 69 . 67 . . .'), b: N('43 . . 50 . . 43 . 45 . . 52 . . 45 . 43 . . 50 . . 43 . 50 . . 45 . . 43 .') },
-    battle: { ms: 135, a: N('69 69 . 72 . 69 76 . 74 74 . 72 . 71 72 . 69 69 . 72 . 76 81 . 79 . 76 . 74 . 71 .'), b: N('45 45 57 45 45 57 45 57 41 41 53 41 41 53 41 53 45 45 57 45 45 57 45 57 40 40 52 40 40 52 40 52') },
-    boss: { ms: 150, a: N('64 . 65 64 . 59 60 . 64 . 65 64 . 68 69 . 72 . 71 69 . 68 65 . 64 . 62 60 . 59 . .'), b: N('40 40 52 40 40 52 40 41 40 40 52 40 40 52 44 45 45 45 57 45 41 41 53 41 40 40 52 40 47 47 40 .') }
-  };
+  const TUNES = {};
   /* היפ הופ לרבי: c = אקורד קצר, d = תופים (k בס, s סנר, h מצילה, o מצילה פתוחה), v = עוצמות */
   TUNES.rap = { ms: 165, swing: .16, v: [.045, .075], a: N('. . 76 . 79 76 . 74 . 72 . 74 . . 69 . . . 76 . 79 76 . 81 . 79 . 76 . 74 72 .'), b: N('45 . . 45 . . 57 . . 45 . . 43 . 45 . 41 . . 41 . . 53 . 40 . . 40 . 43 44 .'),
     c: { 4: [57, 60, 64], 12: [57, 60, 64], 20: [57, 60, 65], 28: [56, 59, 64] }, d: ['kh', '', 'h', '', 'sh', '', 'h', 'k', 'h', '', 'kh', '', 'sh', '', 'h', 'o', 'kh', '', 'h', 'k', 'sh', '', 'h', '', 'h', '', 'kh', 'k', 'sh', '', 'sh', 'h'] };
   let hiss; const noise = (t, d, v, hz) => { const a = ctx(); if (!a) return; if (!hiss) { hiss = a.createBuffer(1, a.sampleRate / 2, a.sampleRate); const x = hiss.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t; n.buffer = hiss; f.type = 'highpass'; f.frequency.value = hz; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); n.connect(f).connect(g).connect(a.destination); n.start(s); n.stop(s + d); };
   const DRUM = { k: t => tone(160, t, .2, 'sine', .3, 45), s: t => { noise(t, .16, .13, 1400); tone(210, t, .09, 'triangle', .1, 120); }, h: t => noise(t, .04, .045, 7000), o: t => noise(t, .2, .045, 6500) };
-  /* force = לנגן גם כשהמוזיקה כבויה (הקצב של הרבי, אם הצלילים פועלים). הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
+  /* השירים מתנגנים אחד אחרי השני, ואחרי האחרון חוזרים לראשון. הרשימה מגיעה מהעותק, ולכן שיר חדש שם מתווסף גם כאן */
+  const SONGS = (self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), at = () => opt.song % SONGS.length || 0; let el, want = false, fails = 0;
+  function songs() {
+    if (!want || !opt.music || document.hidden || !SONGS.length) { el?.pause(); return; }
+    if (!el) { el = new Audio(); el.volume = .3; el.onended = () => skip(1); el.onplaying = () => { fails = 0; }; el.onerror = () => { if (++fails < SONGS.length) setTimeout(() => skip(1), 500); }; }
+    if (el.dataset.song !== SONGS[at()]) { el.dataset.song = SONGS[at()]; el.src = SONGS[at()]; }
+    el.play().catch(() => {}); // לפני הלחיצה הראשונה הדפדפן חוסם צליל, ו-unlock מנסה שוב
+  }
+  function skip(d) { if (!SONGS.length) return; opt.song = (at() + d + SONGS.length) % SONGS.length; songs(); api.onSong?.(opt.song); }
+  document.addEventListener('visibilitychange', songs);
+  /* 'rap' = הקצב של הרבי, במקום השירים. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
+     הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
   function music(n, force) {
-    cur = n; clearInterval(timer); timer = 0; step = 0; if (!(opt.music || force && opt.sfx) || !TUNES[n]) return; const t = TUNES[n], [va, vb] = t.v || [.022, .05]; let at = 0;
+    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; want = !!n && !t; songs(); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
     const play = () => {
       const a = ctx(); if (!a || document.hidden || a.state !== 'running') { at = 0; return; } if (at < a.currentTime) at = a.currentTime + .03;
       while (at < a.currentTime + .14) { const i = step++ % 32, w = at - a.currentTime + (i % 2 ? (t.swing || 0) * t.ms / 1000 : 0); if (t.a[i]) tone(t.a[i], w, t.ms / 700, 'square', va); if (t.b[i]) tone(t.b[i], w, t.ms / 600, t.v ? 'square' : 'triangle', vb); for (const m of t.c?.[i] || []) tone(440 * 2 ** ((m - 69) / 12), w, .22, 'triangle', .05); for (const k of t.d?.[i] || '') DRUM[k](w); at += t.ms / 1000; }
     };
     play(); timer = setInterval(play, 50);
   }
-  return { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, refresh: () => music(cur), unlock: ctx };
+  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, refresh: () => music(cur), unlock: () => { ctx(); if (want && (!el || el.paused)) songs(); }, get song() { return at() + 1; }, get songs() { return SONGS.length; }, get playing() { return !!el && !el.paused; } };
+  return api;
 })();

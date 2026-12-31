@@ -3,12 +3,14 @@
 (() => {
   const over = window.name === 'rpg-computer' && parent !== window; // נפתח מעל המשחק, ולא במקומו
   const back = () => { if (over) parent.postMessage('rpg-back', '*'); else location.replace('../index.html'); };
-  const b = document.createElement('button'); b.type = 'button'; b.id = 'rpgBack'; b.textContent = 'יציאה מהמחשב';
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'rpgBack'; b.innerHTML = 'יציאה מהמחשב<small> (Select)</small>';
+  /* הניווט של פרופסור רובוטי בגיים פד ובחצים מכיר כפתורים שנמצאים בתוך audioctl, בכל המסכים */
+  const box = document.createElement('div'); box.className = 'audioctl rpg'; box.append(b);
   const css = document.createElement('style');
   /* לאורך: בצד שמאל, מול כפתור האישור. לרוחב: בצד ימין, כי המקלדת בצד שמאל. הריווח שומר שהכפתור לא יכסה את סוף הדף */
-  css.textContent = `#rpgBack{position:fixed;z-index:10000;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));min-height:44px;padding:4px 14px;border:3px solid #1b2856;border-radius:0;background:#fff7e0;color:#1b2856;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
-@media(orientation:landscape){#rpgBack{left:auto;right:calc(8px + env(safe-area-inset-right))}}body{padding-bottom:58px}.nomouse,.nomouse *{cursor:none!important}`;
-  document.head.append(css); b.onclick = back; document.body.append(b); if (over) parent.postMessage('rpg-ready', '*');
+  css.textContent = `#rpgBack{position:fixed;z-index:10000;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));min-height:44px;width:auto;height:auto;display:block;padding:4px 14px;border:3px solid #1b2856;border-radius:0;background:#fff7e0;color:#1b2856;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
+@media(orientation:landscape){#rpgBack{left:auto;right:calc(8px + env(safe-area-inset-right))}}.rpg{display:contents!important}#rpgBack small{display:none}.pad #rpgBack small{display:inline;font-size:.85em}body{padding-bottom:58px}.nomouse,.nomouse *{cursor:none!important}`;
+  document.head.append(css); b.onclick = back; document.body.append(box); if (over) parent.postMessage('rpg-ready', '*');
   let held = true; // Select שעוד לחוץ מהמסך הקודם לא נחשב
   const mouse = on => document.documentElement.classList.toggle('nomouse', !on); // הסמן מוסתר כשמשחקים בגיים פד
   addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) mouse(true); }, true);

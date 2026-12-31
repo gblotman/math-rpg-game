@@ -1,7 +1,7 @@
 /* עבודה בלי רשת. בכל גרסה חדשה מעלים את המספר, אחרת מכשירים מותקנים יישארו בגרסה הישנה. */
 importScripts('gimel-math-t2/files.js'); // רשימת הקבצים של "פרופסור רובוטי". הבנייה מעדכנת אותה
-const CACHE = 'raanana-math-rpg-0.13.2', GCACHE = 'raanana-math-rpg-gimel-' + GIMEL.version;
-const FILES = ['./', 'index.html', 'style.css', 'questions.css', 'manifest.webmanifest', ...['math', 'script', 'art', 'maps', 'audio', 'save', 'ui', 'answers', 'battle', 'minigames', 'app', 'computer', 'back', 'game', 'gamepad'].map(f => `js/${f}.js`), ...['rubik-hebrew-500', 'rubik-hebrew-700', 'rubik-latin-500', 'rubik-latin-700', 'rubik-hebrew-900'].map(f => `fonts/${f}-normal.woff2`), 'icons/robot-192.png', 'icons/robot-512.png', 'icons/robot-mask-512.png'];
+const CACHE = 'raanana-math-rpg-0.14.0', GCACHE = 'raanana-math-rpg-gimel-' + GIMEL.version;
+const FILES = ['./', 'gimel-math-t2/files.js', 'index.html', 'style.css', 'questions.css', 'manifest.webmanifest', ...['math', 'script', 'art', 'maps', 'audio', 'save', 'ui', 'answers', 'battle', 'minigames', 'app', 'computer', 'back', 'game', 'gamepad'].map(f => `js/${f}.js`), ...['rubik-hebrew-500', 'rubik-hebrew-700', 'rubik-latin-500', 'rubik-latin-700', 'rubik-hebrew-900'].map(f => `fonts/${f}-normal.woff2`), 'icons/robot-192.png', 'icons/robot-512.png', 'icons/robot-mask-512.png'];
 const fresh = l => l.map(f => new Request(f, { cache: 'reload' }));
 /* "פרופסור רובוטי" נשמר לבד, ויורד שוב רק כשהוא מתעדכן. המוזיקה והסרטונים שלו לא חוסמים את ההתקנה */
 const gimel = async () => { if (await caches.has(GCACHE)) return; const c = await caches.open(GCACHE); try { await c.addAll(fresh(GIMEL.core)); } catch (e) { await caches.delete(GCACHE); throw e; } await Promise.all(GIMEL.media.map(f => c.add(f).catch(() => {}))); };

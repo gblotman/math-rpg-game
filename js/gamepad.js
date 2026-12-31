@@ -22,6 +22,7 @@ const Pad = (() => {
     if (r.id === 'dialog') { if (l.length) { if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); } else if (k === 'A' || k === 'B') UI.act(); return; }
     if (r.id === 'modal') { if (k === 'B' || k === 'START' || k === 'SEL') UI.closeModal(); else if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click(); return; }
     if (r.id === 'mini') { if (!l.length) { if (k === 'A') Mini.press(); else if (k === 'START') $('#mexit').click(); } else if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); return; }
+    if (r.id === 'bpanel' && k === 'START') { Game.menu(); return; }
     if (r.id === 'bpanel' && v && k !== 'START' && k !== 'SEL' && v.pad(k)) return;
     if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click();
   }
