@@ -20,39 +20,43 @@ const Maps = (() => {
       const foe = (id, x, y, r = 40) => m.foes.push({ id, x: x * 16 + 8, y: y * 16 + 14, hx: x * 16 + 8, hy: y * 16 + 14, r: S?.flags.won ? Math.max(r, 22) : r, pal: !!S?.flags.won });
       const pals = l => { if (S?.flags.won) for (const [id, x, y, r] of l) foe(id, x, y, r); };
       const exit = (x, y, W, H, to, tx, ty, dir, lock) => m.exits.push({ x: x * 16, y: y * 16, w: W * 16, h: H * 16, to, tx: tx * 16, ty: ty * 16 + 12, dir, lock });
+      /* פתח של דלת בבניין האחרון שהונח, ששורת הסף שלו y: מי שעומד בפתח מצויר לפני הבניין ולא נעלם מאחוריו */
+      const door = y => { m.objs.at(-1).base = y * 16; };
       const label = (t, x, y, col = '#fff', size = 8) => m.labels.push([t, x * 16, y * 16, size, col]);
       /* לוח בכיתה: עומדים מולו ומסתכלים מקרוב */
       const look = (x, w, act) => m.acts.push({ x: x * 16, y: 48, w: w * 16, h: 16, do: act });
-      build({ m, f, o, npc, later, foe, pals, exit, block, label, look, S });
+      build({ m, f, o, npc, later, foe, pals, exit, block, door, label, look, S });
       block(-1, -1, w + 2, 1); block(-1, h, w + 2, 1); block(-1, 0, 1, h); block(w, 0, 1, h);
       return m;
     };
   }
 
-  map('town', 'רחוב אחוזה, רעננה', 58, 42, 'grass', ({ f, o, npc, later, foe, pals, exit, block, m }) => {
+  map('town', 'רחוב אחוזה, רעננה', 58, 42, 'grass', ({ f, o, npc, later, foe, pals, exit, block, door, m }) => {
     // הכביש והמדרכות
     f(0, 14, 58, 1, 'walk'); f(0, 15, 58, 1, 'kerbR'); f(0, 16, 58, 1, 'road'); f(0, 17, 58, 1, 'dash'); f(0, 18, 58, 1, 'road'); f(0, 19, 58, 1, 'kerbB'); f(0, 20, 58, 1, 'walk');
     f(28, 16, 3, 3, 'zebra');
     f(12, 20, 2, 11, 'walk'); f(28, 20, 2, 11, 'walk'); f(0, 30, 36, 2, 'walk'); f(17, 11, 24, 3, 'asphalt');
     // צד צפון
-    o('tower', 1, 13); o('site', 0, 13, 'tower'); o('oldhouse', 9, 13, 'house'); o('school', 17, 10);
+    o('tower', 1, 13); o('site', 0, 13, 'tower'); o('oldhouse', 9, 13, 'house'); o('school', 17, 10); door(10);
     for (let x = 17; x < 26; x++) o('fence', x, 13); for (let x = 32; x < 41; x++) o('fence', x, 13); o('gate', 26, 13);
     exit(27, 12, 4, 1, 'yard', 17, 23, 'up');
-    o('synagogue', 42, 13); m.solids.pop(); block(42, 10, 2.8, 4); block(46.2, 10, 2.8, 4); block(44.8, 10, 1.4, 3); exit(44.8, 13, 1.4, .7, 'shul', 7, 9, 'up'); o('shikun', 49, 13);
+    o('synagogue', 42, 13); m.solids.pop(); block(42, 10, 2.8, 4); block(46.2, 10, 2.8, 4); block(44.8, 10, 1.4, 3); door(13); exit(44.8, 13, 1.4, .7, 'shul', 7, 9, 'up'); o('shikun', 49, 13);
     o('tree', 8, 5); o('cypress', 15, 6); o('cypress', 41, 7); o('tree', 45, 4); o('tree', 11, 4); f(8, 0, 9, 2, 'grass', 1); f(41, 0, 9, 2, 'grass', 1);
     o('bougain', 40, 13); o('bougain', 16, 13); o('lamp', 16, 14); o('lamp', 24, 14); o('lamp', 33, 14); o('lamp', 48, 14); o('streetsign', 34, 14);
     // כביש
     o('carA', 3, 18); o('carB', 14, 18); o('carC', 36, 18); o('bus', 44, 18); o('busstop', 45, 20, 'bus'); block(0, 16, 1, 3); block(57, 16, 1, 3);
     // צד דרום: הבית של רובוטי, מכולת, פלאפל
-    o('shikun', 3, 29); m.solids.pop(); block(3, 25, 3.2, 5); block(7.8, 25, 3.2, 5); block(6.2, 25, 1.6, 4); exit(6.2, 29, 1.6, .7, 'home', 7, 8, 'up');
-    o('grocery', 15, 29); m.solids.pop(); block(15, 27, 4.4, 3); block(21.4, 27, .6, 3); block(19.4, 27, 2, 2); exit(19.4, 29, 2, .7, 'shop', 6, 8, 'up');
+    o('shikun', 3, 29); m.solids.pop(); block(3, 25, 3.2, 5); block(7.8, 25, 3.2, 5); block(6.2, 25, 1.6, 4); door(29); exit(6.2, 29, 1.6, .7, 'home', 7, 8, 'up');
+    o('grocery', 15, 29); m.solids.pop(); block(15, 27, 4.4, 3); block(21.4, 27, .6, 3); block(19.4, 27, 2, 2); door(29); exit(19.4, 29, 2, .7, 'shop', 6, 8, 'up');
     o('falafel', 23, 29); npc('falafel', 'falafel', 27, 30, 'left'); o('watertower', 31, 29, 'water');
     o('dumpster', 0, 29); o('cat', 2, 28); o('cage', 0, 24); o('bougain', 10, 23); o('orange', 16, 23); o('orange', 20, 23); o('tree', 24, 23); o('bench', 25, 21); o('lamp', 11, 20); o('lamp', 33, 20); o('lamp', 22, 30);
     // פרדס
     for (let y = 34; y < 41; y += 3) for (let x = 2; x < 26; x += 3) o('orange', x, y); for (let x = 0; x < 58; x++) o('hedge', x, 41);
     // הפארק והאגם
     f(36, 22, 20, 1, 'walk'); f(36, 22, 1, 17, 'walk'); f(36, 38, 20, 1, 'walk'); f(55, 22, 1, 17, 'walk'); f(30, 30, 7, 2, 'walk'); f(36, 20, 1, 2, 'walk');
-    for (let y = 0; y < 42; y++) for (let x = 0; x < 58; x++) { const k = ((x - 46.5) / 6.5) ** 2 + ((y - 28) / 3.6) ** 2; if (k < 1) f(x, y, 1, 1, 'water', 1); }
+    for (let y = 0; y < 42; y++) for (let x = 0; x < 58; x++) { const k = ((x - 46.5) / 6.5) ** 2 + ((y - 28) / 3.6) ** 2; if (k < 1) f(x, y, 1, 1, 'water'); }
+    /* השטח החסום עוקב אחרי האגם המצויר (המרכז ב-752,454) ולא אחרי האריחים, כדי שלא ילכו על המים */
+    for (let y = -66; y < 66; y += 4) { const w = Math.sqrt(1 - (Math.min(Math.abs(y), Math.abs(y + 4)) / 66) ** 2) * 117; m.solids.push([752 - w, 454 + y, w * 2, 4]); }
     m.paint = r => { for (const [rx, ry, c] of [[128, 76, '#ecd49a'], [113, 64, '#3f8fc0'], [111, 61, '#4fa4d4']]) for (let y = -ry; y <= ry; y++) { const w = Math.round(Math.sqrt(1 - (y / ry) ** 2) * rx); r(752 - w, 454 + y, w * 2, 1, c); } };
     o('palm', 38, 28); o('palm', 53, 29); o('palm', 50, 36); o('ficus', 38, 36); o('tree', 52, 25); o('bench', 42, 23); o('bench', 48, 23); o('climb', 44, 36); f(43, 37, 6, 1, 'sand'); o('pits', 32, 33, 'pits'); npc('kidC', 'kidC', 35, 33, 'left'); o('lamp', 37, 24); o('lamp', 54, 37);
     later('driver', 'driver', 44, 20); later('orchard', 'orchard', 14, 31); later('neighbor', 'neighbor', 46, 22);
@@ -60,8 +64,8 @@ const Maps = (() => {
     pals([['pencil', 5, 31], ['eraser', 22, 31], ['clock', 30, 25], ['calc', 13, 25], ['book', 40, 34], ['board', 39, 24], ['compass', 53, 23], ['bag', 21, 20, 50], ['test', 31, 31], ['bag', 45, 38, 50], ['pencil', 40, 38], ['clock', 36, 20], ['eraser', 6, 14], ['compass', 37, 12], ['calc', 55, 32], ['book', 8, 35], ['board', 28, 38], ['pigeon', 20, 12, 50]]);
   }, { out: 1, music: 'town' });
 
-  map('yard', 'חצר בית הספר', 34, 26, 'asphalt', ({ m, f, o, npc, foe, pals, exit, block }) => {
-    o('school', 5, 8); f(0, 0, 5, 9, 'grass'); f(29, 0, 5, 9, 'grass'); o('cypress', 0, 8); o('cypress', 3, 8); o('cypress', 29, 8); o('cypress', 32, 8); block(0, 0, 5, 7); block(29, 0, 5, 7);
+  map('yard', 'חצר בית הספר', 34, 26, 'asphalt', ({ m, f, o, npc, foe, pals, exit, block, door }) => {
+    o('school', 5, 8); door(8); f(0, 0, 5, 9, 'grass'); f(29, 0, 5, 9, 'grass'); o('cypress', 0, 8); o('cypress', 3, 8); o('cypress', 29, 8); o('cypress', 32, 8); block(0, 0, 5, 7); block(29, 0, 5, 7);
     f(0, 9, 34, 2, 'walk'); f(15, 11, 4, 14, 'walk'); exit(16, 8, 2, .7, 'hall1', 17, 6, 'up');
     f(2, 12, 11, 11, 'court'); o('hoop', 6, 13, 'hoops');
     m.paint = r => { const L = '#f4f0e6', b = (x, y, w, h) => { r(x, y, w, 1, L); r(x, y + h, w + 1, 1, L); r(x, y, 1, h, L); r(x + w, y, 1, h, L); }; b(36, 214, 168, 148); b(92, 214, 56, 56); for (let a = 0; a < 6.28; a += .04) r(120 + Math.cos(a) * 22, 270 + Math.abs(Math.sin(a)) * 18, 1, 1, L); r(36, 316, 168, 1, L); };

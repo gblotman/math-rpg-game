@@ -6,7 +6,7 @@ const Game = (() => {
      דפדפן שמודד zoom אחרת נשאר בגודל הרגיל, כדי שהגרירה בשעון ובזוויות תישאר מדויקת */
   const zooms = (() => { const e = h('div'); e.style.cssText = 'position:absolute;width:10px;height:1px;zoom:2'; document.body.append(e); const ok = Math.round(e.getBoundingClientRect().width) === 20; e.remove(); return ok; })();
   function textSize() { const w = innerWidth, H = innerHeight, big = zooms && w >= 960 && H >= 600 && (w >= 1600 || !matchMedia('(pointer: coarse)').matches), z = big ? Math.min(3.2, 1 + (Math.min(w / 960, H / 560) - 1) * .75) : 1; document.documentElement.style.setProperty('--z', z.toFixed(3)); document.documentElement.classList.toggle('big', z > 1); }
-  function resize() { textSize();  const d = Math.min(3, devicePixelRatio || 1), w = innerWidth * d, H = innerHeight * d; scale = Math.max(2, Math.round(Math.min(w / 11.5, H / 14.5) / 16)); cv.width = w; cv.height = H; VW = Math.ceil(w / scale); VH = Math.ceil(H / scale); }
+  function resize() { textSize();  const d = Math.min(3, devicePixelRatio || 1), w = innerWidth * d, H = innerHeight * d; const low = w > H && innerHeight <= 560; /* טלפון לרוחב: קצת יותר קרוב */ scale = Math.max(2, Math.round(Math.min(w / 11.5, H / (low ? 12.2 : 14.5)) / 16)); cv.width = w; cv.height = H; VW = Math.ceil(w / scale); VH = Math.ceil(H / scale); }
   const need = () => 7 - Object.keys(S.stickers).length;
   const fill = t => t.replace('{n}', need());
 
@@ -61,7 +61,7 @@ const Game = (() => {
   async function practice(n) { keys.clear(); pad.x = pad.y = 0; save(); let p; await fade(() => { p = Battle.practice(S, n.id, n.look || n.id, map.out); }); busy = true; await p; hud(); save(); }
   /* יצור שכבר חבר: קרב שמח, בלי לאבד כוח */
   async function duel(e) {
-    const p = SCRIPT.foes[e.id].pal; if (await UI.say(p.name, p.hi, ['קרב שמח', 'להתראות'])) return; pad.x = pad.y = 0; save(); Sound.music('battle'); $('#flash').classList.add('on'); await new Promise(r => setTimeout(r, 500)); $('#flash').classList.remove('on');
+    const p = SCRIPT.foes[e.id].pal; if (await UI.say(p.name, p.hi, ['קרב שמח', 'להתראות'])) return; pad.x = pad.y = 0; save(); Sound.music('happy'); $('#flash').classList.add('on'); await new Promise(r => setTimeout(r, 500)); $('#flash').classList.remove('on');
     await Battle.happy(S, e.id, map.out); Sound.music(map.music); hud(); save();
   }
   async function chat(n) {
@@ -191,9 +191,9 @@ const Game = (() => {
     const inB = !$('#battle').hidden; if (inB ? !$('#modal').hidden || !$('#mini').hidden : busy || UI.open()) return; Sound.hold(true); const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; save(); }, 'alt');
     /* מוזיקה: שיר קודם, השתקה, שיר הבא. מי שבוחר שיר כשהמוזיקה מושתקת רוצה לשמוע אותו */
     const mus = h('div', 'songs'), on = v => { S.opts.music = Sound.opt.music = v; }, mute = btn('', () => { on(!S.opts.music); Sound.hold(false); Sound.refresh(); show(); save(); }, 'alt'), go = n => () => { if (!S.opts.music) { on(true); Sound.refresh(); } Sound.skip(n); };
-    const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.inFight ? 'שיר קרב' : 'שיר'} ${Sound.song} מתוך ${Sound.songs}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; mus.append(btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue'));
+    const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.songs === 1 ? 'השיר של הקרב' : `שיר ${Sound.song} מתוך ${Sound.songs}`}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; const many = Sound.songs > 1; if (!many) mus.style.gridTemplateColumns = '1fr'; mus.append(...(many ? [btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue')] : [mute]));
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.25.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.26.0')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');

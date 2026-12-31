@@ -19,7 +19,7 @@ const Sound = (() => {
   const DRUM = { k: t => tone(160, t, .2, 'sine', .3, 45), s: t => { noise(t, .16, .13, 1400); tone(210, t, .09, 'triangle', .1, 120); }, h: t => noise(t, .04, .045, 7000), o: t => noise(t, .2, .045, 6500) };
   /* שני נגנים נפרדים, כדי שאחרי קרב מוזיקת הרקע תמשיך מהמקום שבו נעצרה.
      game: השירים של "פרופסור רובוטי" אחד אחרי השני, בלולאה. הרשימה מגיעה מהעותק, ולכן שיר חדש שם מתווסף גם כאן.
-     fight: שיר קרב אחד, שנבחר במקרה וחוזר על עצמו עד סוף הקרב */
+     fight: שיר הקרב. joy: הגרסה השמחה שלו, לקרבות השמחים שאחרי הסיום. שניהם נכתבו בקוד, ב-tools/music/battle.py */
   const VOL = .3, player = (list, loop) => {
     let el, from0 = 0, fails = 0, ramp = 0, dir = 0; // dir: ‎1 = מתגבר, ‎-1 = נחלש, 0 = יציב
     const stop = () => { clearInterval(ramp); ramp = dir = 0; };
@@ -38,28 +38,48 @@ const Sound = (() => {
     };
     const next = d => { me.step(d); if (me === game) opt.song = me.i; songs(); api.onSong?.(opt.song); }; return me;
   };
-  const game = player((self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), false), fight = player([1, 2, 3].map(n => `music/battle${n}.mp3`), true);
+  const game = player((self.GIMEL?.media || []).filter(f => /music\/.+\.mp3$/.test(f)), false);
+  /* שיר שחוזר על עצמו בלי הפסקה קטנה בחיבור: מפענחים את הקובץ מראש ומנגנים קטע מדויק ממנו. len = אורך הלולאה בשניות.
+     בקובץ יש חצי שנייה של השיר לפני הלולאה ואחריה. אם אי אפשר לקרוא את הקובץ, מנגנים אותו כמו שאר השירים */
+  const LEAD = .25, looper = (file, len) => {
+    let buf, load, src, vol, t0 = 0, at = 0, dir = 0, stopT = 0, plain; const list = [file];
+    const read = () => load ||= new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', file); x.responseType = 'arraybuffer'; x.onload = () => x.response?.byteLength ? ok(x.response) : no(); x.onerror = no; x.send(); }).then(b => new Promise((ok, no) => ctx().decodeAudioData(b, ok, no))).then(b => { buf = b; }).catch(() => { plain = player(list, true); });
+    const cut = () => { clearTimeout(stopT); stopT = 0; if (!src) return; at = (at + Math.max(0, ac.currentTime - t0)) % len; src.stop(); src.disconnect(); src = null; dir = 0; };
+    const fadeTo = (v, ms, wait) => { const g = vol.gain, t = ac.currentTime + wait / 1000; g.cancelScheduledValues(0); g.setValueAtTime(g.value, ac.currentTime); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + ms / 1000); };
+    const me = {
+      i: 0, list, want: false, get fading() { return plain ? plain.fading : dir; }, get playing() { return plain ? plain.playing : !!src && ac.state === 'running'; },
+      pause(ms) { me.want = false; if (plain) return plain.pause(ms); if (!src) return; if (ms) { if (dir < 0) return; dir = -1; fadeTo(0, ms, 0); clearTimeout(stopT); stopT = setTimeout(cut, ms); } else cut(); },
+      go(ms, wait) {
+        me.want = true; const a = ctx(); if (!a) return; if (plain) return plain.go(ms, wait); if (!buf) { read().then(() => { if (me.want) me.go(ms, 0); }); return; }
+        if (src && dir >= 0) return; if (src) cut();
+        vol ||= a.createGain(); vol.connect(a.destination); src = a.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LEAD; src.loopEnd = LEAD + len; src.connect(vol); t0 = a.currentTime + (ms ? (wait || 0) / 1000 : 0); src.start(t0, LEAD + at);
+        vol.gain.cancelScheduledValues(0); vol.gain.value = ms ? 0 : VOL; dir = 0; if (ms) { vol.gain.setValueAtTime(0, t0); vol.gain.linearRampToValueAtTime(VOL, t0 + ms / 1000); }
+      },
+      step() { }, restart() { at = 0; if (plain) plain.restart(); }, read
+    };
+    return me;
+  };
+  const fight = looper('music/battle.mp3', 40 * 4 * 60 / 132), joy = looper('music/battle-happy.mp3', 40 * 4 * 60 / 126);
   /* שיר החגיגה. מתחיל אחרי הפתיחה השקטה שלו */
   const festa = player(['music/party.mp3'], true);
   let want = null, held = false; // want = הנגן שצריך לנגן עכשיו. held = המשחק עצור בתפריט
   const now = () => want || game;
   /* swap = עוברים בין הרקע לקרב: האחד נחלש בהדרגה, והשני מתגבר אחריו. השתקה, תפריט וכניסה למחשב עוצרים מיד */
-  function songs(swap) { game.i = opt.song; const on = opt.music && !held && !document.hidden && want; for (const p of [game, fight, festa]) if (p !== on && !(on && !swap && p.fading < 0)) p.pause(on && swap ? 1000 : 0); if (on) swap ? on.go(900, 600) : on.go(); }
+  function songs(swap) { game.i = opt.song; const on = opt.music && !held && !document.hidden && want; for (const p of [game, fight, joy, festa]) if (p !== on && !(on && !swap && p.fading < 0)) p.pause(on && swap ? 1000 : 0); if (on) swap ? on.go(900, 600) : on.go(); }
   const hold = v => { held = v; songs(); };
-  /* מי שמחליף שיר בתפריט שומע אותו מיד. בקרב מחליפים בין שירי הקרב */
+  /* מי שמחליף שיר בתפריט שומע אותו מיד */
   function skip(d) { const p = now(); if (!p.list.length) return; held = false; p.i %= p.list.length; p.step(d); if (p === game) opt.song = p.i; songs(); api.onSong?.(opt.song); }
   document.addEventListener('visibilitychange', () => songs());
-  /* 'rap' = הקצב של הרבי, במקום השירים. 'battle' ו-'boss' = שיר קרב. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
+  /* 'rap' = הקצב של הרבי, במקום השירים. 'battle' ו-'boss' = שיר הקרב, 'happy' = הגרסה השמחה. null = שקט. כל שם אחר = השירים. force = לנגן את הקצב גם כשהמוזיקה כבויה, אם הצלילים פועלים.
      הצלילים נקבעים מעט מראש, כדי שהקצב יהיה יציב */
-  let first = true;
   function music(n, force) {
-    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; const w = !n || t ? null : n === 'battle' || n === 'boss' ? fight : n === 'party' ? festa : game; const swap = w && want && w !== want; if (w === fight && want !== fight) { fight.pause(); fight.step(1 + Math.floor(Math.random() * (first ? 3 : 2))); first = false; fight.restart(); } if (w === festa && want !== festa) { festa.pause(); festa.restart(14); } /* מקרי, אבל לא אותו שיר פעמיים ברצף */ want = w; songs(swap); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
+    cur = n; clearInterval(timer); timer = 0; step = 0; const t = TUNES[n]; const w = !n || t ? null : n === 'battle' || n === 'boss' ? fight : n === 'happy' ? joy : n === 'party' ? festa : game; const swap = w && want && w !== want; if ((w === fight || w === joy) && want !== w) { w.pause(); w.restart(); } if (w === festa && want !== festa) { festa.pause(); festa.restart(14); } want = w; songs(swap); if (!t || !(opt.music || force && opt.sfx)) return; const [va, vb] = t.v; let at = 0;
     const play = () => {
       const a = ctx(); if (!a || document.hidden || a.state !== 'running') { at = 0; return; } if (at < a.currentTime) at = a.currentTime + .03;
       while (at < a.currentTime + .14) { const i = step++ % 32, w = at - a.currentTime + (i % 2 ? (t.swing || 0) * t.ms / 1000 : 0); if (t.a[i]) tone(t.a[i], w, t.ms / 700, 'square', va); if (t.b[i]) tone(t.b[i], w, t.ms / 600, t.v ? 'square' : 'triangle', vb); for (const m of t.c?.[i] || []) tone(440 * 2 ** ((m - 69) / 12), w, .22, 'triangle', .05); for (const k of t.d?.[i] || '') DRUM[k](w); at += t.ms / 1000; }
     };
     play(); timer = setInterval(play, 50);
   }
-  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, hold, refresh: () => music(cur), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get song() { const p = now(); return p.i % p.list.length + 1; }, get songs() { return now().list.length; }, get playing() { return now().playing; }, get inFight() { return want === fight; } };
+  const api = { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, skip, hold, refresh: () => music(cur), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get song() { const p = now(); return p.i % p.list.length + 1; }, get songs() { return now().list.length; }, get playing() { return now().playing; }, get inFight() { return want === fight || want === joy; } };
   return api;
 })();
