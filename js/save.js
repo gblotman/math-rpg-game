@@ -3,15 +3,17 @@
 const Save = (() => {
   const KEY = 'raanana-math-rpg-save-v1', GAME = 'raanana-math-rpg';
   const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
-  const HP = 40; // הכוח המלא של רובוטי. אין רמות, ושדות lvl ו-xp בשמירות ישנות לא בשימוש
-  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: HP, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, home: [], prac: 0, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: true, song: 0 } });
+  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, home: [], prac: 0, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: true, song: 0 } });
   const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
   function clean(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
     // בגרסאות 0.1 עד 0.4 בחרו ילד או ילדה. עכשיו כולם משחקים ברובוטי, וההתקדמות נשמרת
     const f = fresh(), o = x => x && typeof x === 'object' ? x : {};
-    f.coins = int(s.coins, 0, 99999, 0); f.hp = int(s.hp, 1, HP, HP);
+    f.lvl = int(s.lvl, 1, 50, 0); f.xp = int(s.xp, 0, 99999, 0);
+    /* גרסה 0.27.0 שמרה בלי רמה: מחשבים אותה מחדש מהמדבקות ומהניצחון על המבחן */
+    if (!f.lvl) { f.lvl = 1; f.xp = Object.keys(s.stickers || {}).filter(k => TOP.includes(k)).length * 14 + (s.flags?.won ? 40 : 0); while (f.xp >= f.lvl * 20) f.xp -= f.lvl++ * 20; }
+    f.coins = int(s.coins, 0, 99999, 0); f.hp = int(s.hp, 1, maxHp(f), maxHp(f));
     const at = s.map === 'art' ? 'class1' : s.map; // חדר האמנות של גרסה 0.1 הוחלף בכיתה ג׳1
     if (Maps.ids.includes(at)) { f.map = at; f.x = int(s.x, 0, 2000, f.x); f.y = int(s.y, 0, 2000, f.y); }
     for (const k in f.items) f.items[k] = int(o(s.items)[k], 0, 99, 0);
@@ -27,6 +29,7 @@ const Save = (() => {
     const p = o(s.opts); f.opts = { sfx: p.sfx !== false, music: 'song' in p ? !!p.music : true, song: int(p.song, 0, 999, 0) };
     return f;
   }
+  const maxHp = s => 40 + (s.lvl - 1) * 5;
   /* שלושה מקומות שמירה. הראשון הוא המפתח הישן, ולכן משחקים מגרסאות קודמות נמצאים בו. המקום הנוכחי נזכר גם בלשונית וגם במכשיר */
   const COUNT = 3, SLOT = 'raanana-math-rpg-slot', key = n => n === 1 ? KEY : `${KEY}-${n}`, get = b => { try { return +self[b].getItem(SLOT); } catch { return 0; } };
   let slot = [get('sessionStorage'), get('localStorage')].find(n => n >= 1 && n <= COUNT) || 1;
@@ -42,5 +45,5 @@ const Save = (() => {
     if (window.claude?.use) { const dl = await window.claude.use('downloads'); if (!dl) return false; await dl.save({ filename, data }); return true; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
   }
-  return { fresh, load, store, remove, use, all, get slot() { return slot; }, text, parse, exportFile, HP, TOP };
+  return { fresh, load, store, remove, use, all, get slot() { return slot; }, text, parse, exportFile, maxHp, TOP };
 })();

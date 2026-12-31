@@ -48,7 +48,7 @@ const Party = (() => {
   /* "סוף" וסיכום המשחק */
   const end = (S, K) => new Promise(done => {
     let r = 'go'; const d = h('div', 'body theend'), n = Object.values(S.stats).reduce((a, s) => [a[0] + s.ok, a[1] + s.n], [0, 0]), l = h('div', 'sum'), row = (i, a, b) => { const e = h('div', 'item'); e.append(icon(i, 40), h('div', '', `<b>${a}</b><small>${b}</small>`)); l.append(e); };
-    row('star', `${Object.keys(S.stickers).length} מתוך ${Save.TOP.length}`, 'מדבקות'); row('hat_crown', 'שלכם!', 'כתר האלופים'); row('heart', `${n[0]} מתוך ${n[1]}`, 'תרגילים נכונים'); row('coin', `${S.coins}`, 'מטבעות');
+    row('star', `${Object.keys(S.stickers).length} מתוך ${Save.TOP.length}`, 'מדבקות'); row('hat_crown', `רמה ${S.lvl}`, 'כתר האלופים'); row('heart', `${n[0]} מתוך ${n[1]}`, 'תרגילים נכונים'); row('coin', `${S.coins}`, 'מטבעות');
     const b = h('div', 'row'); b.append(btn('הולכים הביתה', () => UI.closeModal(), 'red'), btn('עוד פעם את הסרטון', () => { r = 'film'; UI.closeModal(); }, 'alt')); d.append(spriteEl(Art.char('robot', 'down', 0, 'hat_crown'), 5), h('strong', 'fin', 'סוף'), h('p', '', K.thanks), l, b); UI.modal('החגיגה הגדולה', d, () => done(r));
   });
   return { run };
