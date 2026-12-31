@@ -11,7 +11,7 @@ const Game = (() => {
   const fill = t => t.replace('{n}', need());
 
   function loadMap(id, x, y, dir) {
-    map = Maps.get(id, S); if (S.flags.won) S.hp = Save.maxHp(S); const c = document.createElement('canvas'); c.width = map.w * 16; c.height = map.h * 16; const f = c.getContext('2d');
+    map = Maps.get(id, S); if (S.flags.won) S.hp = Save.HP; const c = document.createElement('canvas'); c.width = map.w * 16; c.height = map.h * 16; const f = c.getContext('2d');
     map.g.forEach((row, y) => row.forEach((n, x) => { f.setTransform(1, 0, 0, 1, x * 16, y * 16); Art.ground[n]((a, b, w, h, col) => { f.fillStyle = col; f.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); }, x, y); })); f.setTransform(1, 0, 0, 1, 0, 0);
     map.paint?.((a, b, w, h, col) => { f.fillStyle = col; f.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); });
     floor = c; map.objs.sort((a, b) => a.base - b.base); P = { x, y, dir: dir || 'down', step: 0, moving: false }; map.foes.forEach(e => Object.assign(e, { t: Math.random() * 6, dir: 1, vx: 0, vy: 0, wait: 0 })); map.npcs.forEach(n => map.solids.push([n.x - 6, n.y - 8, 12, 9]));
@@ -22,7 +22,7 @@ const Game = (() => {
   const hits = (x, y) => map.solids.some(([a, b, w, h]) => x + 5 > a && x - 5 < a + w && y > b && y - 6 < b + h);
 
   function hud() {
-    if (!S) return; $('#hud').hidden = false; const m = Save.maxHp(S); $('#hHp').style.width = S.hp / m * 100 + '%'; $('#hHpT').textContent = `${S.hp}/${m}`; $('#hCoin').textContent = S.coins; $('#hStar').textContent = `${7 - need()}/7`; $('#hPlace').textContent = map.name;
+    if (!S) return; $('#hud').hidden = false; const m = Save.HP; $('#hHp').style.width = S.hp / m * 100 + '%'; $('#hHpT').textContent = `${S.hp}/${m}`; $('#hCoin').textContent = S.coins; $('#hStar').textContent = `${7 - need()}/7`; $('#hPlace').textContent = map.name;
     $('#hGoal').textContent = S.flags.won ? SCRIPT.goal.end : !need() ? SCRIPT.goal.boss : ['town', 'home', 'shop'].includes(map.id) && need() === 7 ? SCRIPT.goal.start : SCRIPT.goal.hunt;
   }
   const save = () => { if (!S || !P) return; S.x = P.x; S.y = P.y; if (!Save.store(S) && !save.warned) { save.warned = 1; UI.toast('הדפדפן חוסם שמירה. אפשר לייצא קובץ מהתפריט'); } };
@@ -36,11 +36,11 @@ const Game = (() => {
     busy = true; keys.clear(); pad.x = pad.y = 0; save(); const f = SCRIPT.foes[e.id]; Sound.music('battle'); $('#flash').classList.add('on'); await new Promise(r => setTimeout(r, 500)); $('#flash').classList.remove('on');
     const r = await Battle.start(S, e.id, map.out); grace = 2.5; e.x = e.hx; e.y = e.hy; Sound.music(map.music);
     if (r === 'win') { S.play = 1; if (!f.sticker || f.boss) { map.foes = map.foes.filter(x => x !== e); if (f.boss && !S.flags.won) { S.flags.won = 1; if (!S.hats.includes('hat_crown')) S.hats.push('hat_crown'); S.hat = 'hat_crown'; hud(); save(); await UI.lines(SCRIPT.ending); await party(); } } else { grace = 4; if (!need() && !S.flags.won) await UI.say('', 'יש לכם את כל שבע המדבקות! חדר המנהלת פתוח.'); } }
-    if (r === 'lose') { S.hp = Save.maxHp(S); await fade(() => loadMap('nurse', 96, 132, 'up')); }
+    if (r === 'lose') { S.hp = Save.HP; await fade(() => loadMap('nurse', 96, 132, 'up')); }
     hud(); save(); busy = false;
   }
   const party = () => Party.run({ S, fade, loadMap, home: () => loadMap('home', 104, 112, 'down'), shot: s => { shot = s; }, busy: v => { busy = v; } });
-  const heal = () => { S.hp = Save.maxHp(S); Sound.play('heal'); hud(); };
+  const heal = () => { S.hp = Save.HP; Sound.play('heal'); hud(); };
   /* ניצחון על יצור = מיני-משחק אחד. התור נגמר כשהמשחק מתחיל, לא כשרק מציצים בהוראות */
   async function mini(id) { await Mini.play(S, id, () => { S.play = 0; save(); }); Sound.music(map.music); hud(); save(); }
   async function run(what) { if (what === 'heal') { heal(); UI.toast('הכוח מלא!'); } else if (what === 'shop') shop(); else await mini(what); }
@@ -150,12 +150,12 @@ const Game = (() => {
     const d = h('div', 'body'), draw = () => { d.replaceChildren(); const p = h('p', 'gain'); p.append(icon('coin', 26), h('span', '', `יש לכם ${S.coins} מטבעות`)); d.append(p); const l = h('div', 'list'); let kind = ''; for (const [k, i] of Object.entries(SCRIPT.items)) { if (!i.price) continue; const t = i.hat ? 'כובעים' : i.home ? 'לבית של רובוטי' : 'חטיפים'; if (t !== kind) l.append(h('h3', '', kind = t)); const own = i.hat ? S.hats.includes(k) : i.home && S.home.includes(k), r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}</b><small>${i.desc}${i.heal ? ` · יש לכם ${S.items[k]}` : ''}</small>`)); const b = btn(own ? 'יש לכם' : `${i.price} מטבעות`, () => { S.coins -= i.price; if (i.hat) { S.hats.push(k); S.hat = k; } else if (i.home) { S.home.push(k); UI.toast('זה מחכה לכם בבית!'); } else S.items[k]++; Sound.play('coin'); hud(); save(); const m = $('#modal .win'), y = m.scrollTop; draw(); m.scrollTop = y; const e = d.querySelector(`[data-k=${k}]`); (e.disabled ? m : e).focus({ preventScroll: true }); });  b.dataset.k = k; b.disabled = own || S.coins < i.price; r.append(b); l.append(r); } d.append(l); }; draw(); UI.modal('המכולת', d);
   }
   function report() {
-    const d = h('div', 'body'); d.append(h('p', '', `${SCRIPT.hero}, רמה ${S.lvl}. כאן רואים כמה תרגילים פתרתם נכון בניסיון הראשון.`)); const l = h('div', 'list');
+    const d = h('div', 'body'); d.append(h('p', '', `כאן רואים כמה תרגילים פתרתם נכון בניסיון הראשון.`)); const l = h('div', 'list');
     for (const t of Save.TOP) { const s = S.stats[t], p = s ? Math.round(s.ok / s.n * 100) : 0, f = Object.values(SCRIPT.foes).find(f => f.sticker === t), r = h('div', 'item'), m = spriteEl(Art.mon(f.m), 1.2); if (!S.stickers[t]) m.classList.add('ghost'); r.append(m, h('div', 'grow', `<b>${MathQ.TOPICS[t].name}</b><small>${s ? `${s.ok} מתוך ${s.n}` : 'עוד לא תרגלתם'}${S.stickers[t] ? ' · מדבקה נאספה' : ''}</small><div class="bar"><i style="width:${p}%"></i></div>`)); l.append(r); }
     d.append(l); UI.modal('התעודה', d);
   }
   function bagWin() {
-    const d = h('div', 'body'), draw = () => { d.replaceChildren(); const l = h('div', 'list'); for (const [k, i] of Object.entries(SCRIPT.items)) { if (i.home || (i.hat ? !S.hats.includes(k) : !S.items[k])) continue; const r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}${i.hat ? '' : ' × ' + S.items[k]}</b><small>${i.desc}</small>`)); const b = btn(i.hat ? (S.hat === k ? 'להוריד' : 'ללבוש') : 'לאכול', () => { if (i.hat) S.hat = S.hat === k ? null : k; else { S.items[k]--; S.hp = Math.min(Save.maxHp(S), S.hp + i.heal); Sound.play('heal'); } hud(); save(); draw(); }); if (!i.hat) b.disabled = S.hp >= Save.maxHp(S); r.append(b); l.append(r); } if (!l.children.length) l.append(h('p', '', 'התיק ריק. אפשר לקנות חטיפים במכולת.')); d.append(l); }; draw(); UI.modal('התיק', d);
+    const d = h('div', 'body'), draw = () => { d.replaceChildren(); const l = h('div', 'list'); for (const [k, i] of Object.entries(SCRIPT.items)) { if (i.home || (i.hat ? !S.hats.includes(k) : !S.items[k])) continue; const r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}${i.hat ? '' : ' × ' + S.items[k]}</b><small>${i.desc}</small>`)); const b = btn(i.hat ? (S.hat === k ? 'להוריד' : 'ללבוש') : 'לאכול', () => { if (i.hat) S.hat = S.hat === k ? null : k; else { S.items[k]--; S.hp = Math.min(Save.HP, S.hp + i.heal); Sound.play('heal'); } hud(); save(); draw(); }); if (!i.hat) b.disabled = S.hp >= Save.HP; r.append(b); l.append(r); } if (!l.children.length) l.append(h('p', '', 'התיק ריק. אפשר לקנות חטיפים במכולת.')); d.append(l); }; draw(); UI.modal('התיק', d);
   }
   const bag = () => { if (S && !busy && !UI.open()) bagWin(); };
   /* ---------- מקומות שמירה ---------- */
@@ -164,7 +164,7 @@ const Game = (() => {
   function create(n) { Save.use(n); UI.closeModal(); enter(Save.fresh()); save(); busy = true; UI.lines(SCRIPT.intro).then(() => { S.flags.intro = 1; save(); busy = false; }); }
   const when = t => t ? new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(t) : 'נשמר בגרסה קודמת';
   const sure = (t, p, yes, fn) => UI.confirmBox(t, p, yes, () => setTimeout(fn), () => setTimeout(slots), true);
-  const brief = s => `רמה ${s.lvl}, ${Object.keys(s.stickers).length} מדבקות`;
+  const brief = s => `${Object.keys(s.stickers).length} מדבקות`;
   function slots() {
     save(); const d = h('div', 'body slots'); const cur = S && Save.slot;
     const put = (n, s) => { Save.store(s, n); UI.toast(`השמירה נטענה למקום ${n}`); if (cur === n) play(n); else slots(); };
@@ -174,7 +174,7 @@ const Game = (() => {
       const c = h('section', 'slot'), row = h('div', 'srow'), file = h('input'); file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true; if (!i && s) c.classList.add('now');
       file.onchange = async () => { const f = file.files[0], x = f && f.size < 2e5 ? Save.parse(await f.text()) : null; file.value = ''; if (!f) return; if (!x) return UI.toast('זה לא קובץ שמירה של המשחק'); if (s) sure('להחליף את המשחק?', `המשחק במקום ${n} (${brief(s)}) יימחק, ובמקומו ייכנס המשחק מהקובץ (${brief(x)}). בטוחים?`, 'להחליף', () => put(n, x)); else put(n, x); };
       const go = btn('', () => s ? cur === n ? UI.closeModal() : play(n) : create(n), 'sgo ' + (s ? '' : 'empty'));
-      if (s) { const k = Object.keys(s.stickers).length; go.append(spriteEl(Art.char('robot', 'down', 0, s.hat), 2.4), h('span', 'sinfo', `<b>משחק ${n}${i ? '' : ' · האחרון'}${s.flags.won ? ' · הסתיים!' : ''}</b><small>${when(s.at)}</small><span>רמה ${s.lvl} · ${s.coins} מטבעות · ${Maps.name(s.map)}</span><span class="stars"></span>`), h('span', 'splay', cur === n ? 'חזרה' : i ? 'המשך' : 'ממשיכים')); for (let q = 0; q < 7; q++) { const e = icon('star', 20); if (q >= k) e.classList.add('off'); go.querySelector('.stars').append(e); } go.setAttribute('aria-label', `משחק ${n}, ${brief(s)}, ${when(s.at)}`); }
+      if (s) { const k = Object.keys(s.stickers).length; go.append(spriteEl(Art.char('robot', 'down', 0, s.hat), 2.4), h('span', 'sinfo', `<b>משחק ${n}${i ? '' : ' · האחרון'}${s.flags.won ? ' · הסתיים!' : ''}</b><small>${when(s.at)}</small><span>${s.coins} מטבעות · ${Maps.name(s.map)}</span><span class="stars"></span>`), h('span', 'splay', cur === n ? 'חזרה' : i ? 'המשך' : 'ממשיכים')); for (let q = 0; q < 7; q++) { const e = icon('star', 20); if (q >= k) e.classList.add('off'); go.querySelector('.stars').append(e); } go.setAttribute('aria-label', `משחק ${n}, ${brief(s)}, ${when(s.at)}`); }
       else go.innerHTML = `<span class="sinfo"><b>מקום ${n} פנוי</b><small>להתחיל כאן משחק חדש</small></span><span class="splay">חדש</span>`;
       const small = (t, f, cls = 'alt') => { const b = btn(t, f, cls); b.setAttribute('aria-label', `${t}, מקום ${n}`); row.append(b); };
       if (s) small('ייצוא', () => exp(s, n)); small('ייבוא', () => file.click());
@@ -193,7 +193,7 @@ const Game = (() => {
     const mus = h('div', 'songs'), on = v => { S.opts.music = Sound.opt.music = v; }, mute = btn('', () => { on(!S.opts.music); Sound.hold(false); Sound.refresh(); show(); save(); }, 'alt'), go = n => () => { if (!S.opts.music) { on(true); Sound.refresh(); } Sound.skip(n); };
     const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.songs === 1 ? 'השיר של הקרב' : `שיר ${Sound.song} מתוך ${Sound.songs}`}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; const many = Sound.songs > 1; if (!many) mus.style.gridTemplateColumns = '1fr'; mus.append(...(many ? [btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue')] : [mute]));
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.26.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.27.0')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');
