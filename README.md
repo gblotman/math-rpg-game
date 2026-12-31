@@ -1,6 +1,6 @@
-# המבחן הגדול (גרסה 0.4)
+# המבחן הגדול (גרסה 0.5)
 
-Hebrew retro math RPG for grade 3, set in Raanana. Plain HTML, CSS and JavaScript: no build step, no libraries, no image files.
+Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript: no build step, no libraries, no image files.
 
 ## Run
 Serve this folder over HTTP, for example `python3 -m http.server 8000`, and open `http://localhost:8000`.
@@ -14,7 +14,8 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | File | What it holds |
 |---|---|
 | `js/script.js` | **All story text**, characters' lines, enemy names and stats, item prices. Edit this to write the script. |
-| `js/math.js` | Question generators, built from a grade 3 material file that is not in this repository |
+| `js/math.js` | Question generators, 142 types in 7 topics, taken from [gimel-math-t2](https://github.com/gblotman/gimel-math-t2) (version 7) |
+| `js/answers.js`, `questions.css` | The question screen: number pad, choices, fill-in tables, clock hands, drawing an angle |
 | `js/maps.js` | Town, school yard, two corridors and rooms |
 | `js/art.js` | All pixel art, drawn in code |
 | `js/battle.js` | Turn-based battle |
@@ -23,4 +24,4 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | `sw.js` | Offline cache. **Raise the version in `CACHE` on every release.** |
 
 ## Test
-`node test/math.test.js` makes 1,500 questions of each type and re-checks them separately.
+`node test/math.test.js` makes 1,000 questions of each type and checks the answers, choices and wording.

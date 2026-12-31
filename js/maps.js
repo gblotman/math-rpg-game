@@ -38,7 +38,7 @@ const Maps = (() => {
     o('bougain', 40, 13); o('bougain', 8, 14); o('lamp', 16, 14); o('lamp', 24, 14); o('lamp', 33, 14); o('lamp', 48, 14); o('streetsign', 34, 14);
     // כביש
     o('carA', 3, 18); o('carB', 14, 18); o('carC', 36, 18); o('bus', 44, 18); o('busstop', 45, 20, 'bus'); block(0, 16, 1, 3); block(57, 16, 1, 3);
-    // צד דרום: הבית של נועם, מכולת, פלאפל
+    // צד דרום: הבית של רובוטי, מכולת, פלאפל
     o('shikun', 3, 29); m.solids.pop(); block(3, 25, 3.2, 5); block(7.8, 25, 3.2, 5); block(6.2, 25, 1.6, 4); exit(6.2, 29, 1.6, .7, 'home', 7, 8, 'up');
     o('grocery', 15, 29); m.solids.pop(); block(15, 27, 4.4, 3); block(21.4, 27, .6, 3); block(19.4, 27, 2, 2); exit(19.4, 29, 2, .7, 'shop', 6, 8, 'up');
     o('falafel', 23, 29); npc('falafel', 'falafel', 27, 30, 'left'); o('watertower', 31, 29, 'water');

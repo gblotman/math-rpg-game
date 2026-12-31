@@ -10,7 +10,7 @@ const Art = (() => {
     const el = (cx, cy, rx, ry, col) => { g.fillStyle = col; for (let y = Math.floor(cy - ry); y <= cy + ry; y++) { const k = 1 - ((y + .5 - cy) / ry) ** 2; if (k <= 0) continue; const dx = Math.sqrt(k) * rx; g.fillRect(Math.round(cx - dx), y, Math.max(1, Math.round(dx * 2)), 1); } };
     const poly = (p, col) => { g.fillStyle = col; const ys = p.map(a => a[1]); for (let y = Math.floor(Math.min(...ys)); y < Math.max(...ys); y++) { const xs = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], m = y + .5; if ((a[1] <= m && b[1] > m) || (b[1] <= m && a[1] > m)) xs.push(a[0] + (m - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) g.fillRect(Math.round(xs[i]), y, Math.max(1, Math.round(xs[i + 1]) - Math.round(xs[i])), 1); } };
     const ln = (x0, y0, x1, y1, col, t = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(x0 + (x1 - x0) * i / n - (t - 1) / 2, y0 + (y1 - y0) * i / n - (t - 1) / 2, t, t, col); };
-    draw({ g, r, el, poly, ln, w, h });
+    draw({ g, r, el, poly, ln, w, h }); g.setTransform(1, 0, 0, 1, 0, 0);
     if (outline) {
       const d = g.getImageData(0, 0, w, h), a = d.data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 0, put = [];
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) put.push([x, y]);
@@ -21,8 +21,6 @@ const Art = (() => {
 
   /* ---------- דמויות 16×24 ---------- */
   const LOOKS = {
-    boy: { hair: '#5a3825', skin: '#eab88a', shirt: '#2f7fd1', pants: '#4a4f6a', bag: '#d9502e' },
-    girl: { hair: '#3a2430', skin: '#dba176', shirt: '#e0578a', pants: '#3e6fa8', bag: '#f2b134', long: 1 },
     teacher: { hair: '#8a4a2a', skin: '#eab88a', shirt: '#4c9a7a', pants: '#6a4a7a', long: 1, glasses: 1, adult: 1 },
     guard: { hair: '#c9c9c9', skin: '#d79a6c', shirt: '#7fb0d8', pants: '#2e3a55', cap: '#2e3a55', adult: 1 },
     janitor: { hair: '#777', skin: '#c98a5e', shirt: '#3f6fb0', pants: '#3f6fb0', adult: 1, stache: 1 },
@@ -70,7 +68,61 @@ const Art = (() => {
     return c;
   }
   const pc = {};
-  const char = (look, dir, f, hat) => pc[look + dir + f + (hat || '')] ||= person(look, dir, f, hat);
+  const char = (look, dir, f, hat) => pc[look + dir + f + (hat || '')] ||= look === 'robot' ? robo(dir, f, hat) : person(look, dir, f, hat);
+  /* ---------- רובוטי: ראש אפור-כחלחל עם מסך, אוזניים עם אנטנות וכובע סיום ---------- */
+  const B = { body: '#bcc8dc', lite: '#dbe3f0', mid: '#93a1bb', dark: '#7584a3', face: '#f1f5fb', lamp: '#ffcb2e', cap: '#2d3d78' };
+  function robo(dir, f, hat) {
+    return make(18, 26, ({ r, g }) => {
+      if (dir === 'left') { g.translate(18, 0); g.scale(-1, 1); } g.translate(1, 1); const side = dir === 'left' || dir === 'right', up = dir === 'up';
+      if (side) { r(5 - (f === 1 ? 2 : 0), 20, 2, 2, B.mid); r(4 - (f === 1 ? 2 : 0), 22, 4, 2, B.dark); r(9 + (f === 1 ? 1 : 0), 20, 2, 2, B.mid); r(8 + (f === 1 ? 2 : 0), 22, 4, 2, B.dark); }
+      else { r(5, 20, 2, 2, B.mid); r(9, 20, 2, 2, B.mid); r(4, f === 2 ? 21 : 22, 4, 2, B.dark); r(8, f === 1 ? 21 : 22, 4, 2, B.dark); r(7, 23, 2, 1, INK); }
+      g.translate(0, f ? -1 : 0);
+      // גוף, מסך עם דופק, זרועות
+      r(7, 14, 2, 1, B.dark); r(side ? 5 : 4, 15, side ? 6 : 8, 6, B.body); r(side ? 5 : 4, 20, side ? 6 : 8, 1, B.mid);
+      if (side) { r(9, 16, 2, 3, B.face); r(9, 17, 2, 1, '#d2302c'); r(6 + (f ? 1 : 0), 16, 2, 3, B.dark); r(6 + (f ? 2 : 0), 19, 2, 1, B.mid); }
+      else { r(2, 15 + (f === 1 ? 0 : 1), 2, 3, B.mid); r(12, 15 + (f === 2 ? 0 : 1), 2, 3, B.mid); r(1, 18 + (f === 1 ? -1 : 0), 2, 2, B.dark); r(13, 18 + (f === 2 ? -1 : 0), 2, 2, B.dark); if (up) { r(6, 16, 4, 3, B.mid); r(7, 17, 2, 1, B.lamp); } else { r(5, 16, 6, 3, B.face); r(5, 17, 2, 1, '#d2302c'); r(7, 16, 1, 1, '#d2302c'); r(8, 17, 1, 1, '#d2302c'); r(10, 17, 1, 1, '#2fa36b'); } }
+      // אוזניים ואנטנות
+      if (side) { r(6, 8, 3, 4, B.dark); r(7, 6, 1, 2, B.dark); r(6, 4, 3, 2, B.lamp); } else { r(0, 8, 2, 4, B.dark); r(14, 8, 2, 4, B.dark); r(0, 5, 1, 3, B.dark); r(15, 5, 1, 3, B.dark); r(0, 4, 1, 2, B.lamp); r(15, 4, 1, 2, B.lamp); }
+      // ראש
+      r(side ? 3 : 2, 4, side ? 11 : 12, 9, B.body); r(side ? 4 : 3, 13, side ? 9 : 10, 1, B.mid); r(side ? 4 : 3, 4, side ? 9 : 10, 1, B.lite);
+      if (up) { r(5, 8, 6, 1, B.mid); r(5, 10, 6, 1, B.mid); }
+      else if (side) { r(6, 8, 3, 4, B.dark); r(9, 6, 5, 7, B.face); r(10, 7, 3, 4, '#fff'); r(11, 8, 2, 2, INK); r(9, 7, 1, 3, INK); r(11, 11, 3, 1, INK); }
+      else { r(3, 6, 10, 7, B.face); r(4, 7, 3, 3, INK); r(9, 7, 3, 3, INK); r(4, 7, 2, 2, '#fff'); r(9, 7, 2, 2, '#fff'); r(5, 8, 1, 1, INK); r(10, 8, 1, 1, INK); r(6, 11, 4, 1, INK); r(5, 10, 1, 1, '#f2a0a0'); r(10, 10, 1, 1, '#f2a0a0'); }
+      hatOn(r, hat, dir);
+    });
+  }
+  /* כובעים על הראש של רובוטי. בלי כובע אחר הוא לובש כובע סיום */
+  function hatOn(r, H, dir) {
+    if (H === 'hat_tembel') { r(3, 1, 10, 3, '#4a78c0'); r(1, 3, 14, 2, '#3a62a4'); r(5, 0, 6, 1, '#6a94d6'); }
+    else if (H === 'hat_cap') { r(3, 1, 10, 3, '#d9302e'); r(5, 0, 6, 1, '#e85a50'); if (dir === 'down') r(2, 4, 12, 1, '#a81f22'); if (dir === 'left' || dir === 'right') r(10, 3, 5, 1, '#a81f22'); }
+    else if (H === 'hat_crown') { r(3, 2, 10, 2, '#f2c230'); r(3, 0, 2, 2, '#f2c230'); r(7, 0, 2, 2, '#f2c230'); r(11, 0, 2, 2, '#f2c230'); r(7, 2, 2, 1, '#d9302e'); }
+    else { r(4, 2, 8, 2, '#1b2856'); r(6, 0, 4, 1, B.cap); r(2, 1, 12, 1, '#3d50a0'); r(12, 2, 1, 3, '#ff9d1f'); }
+  }
+  /* רובוטי בקרב: מבט מהצד על המסך שלו, כדי שיראו את ההבעה. pose: idle, ready, hit, hurt, jump */
+  const rb = {};
+  const robot = (pose, hat) => rb[pose + (hat || '')] ||= make(42, 46, ({ r, el, ln, g }) => {
+    g.translate(3, 1); const jump = pose === 'jump', hit = pose === 'hit', hurt = pose === 'hurt', ready = pose === 'ready', I = INK;
+    // רגליים
+    const ly = jump ? 37 : 38; for (const x of jump ? [9, 21] : hit ? [6, 22] : [10, 19]) { r(x + 1, 35, 3, ly - 33, B.mid); r(x - 1, ly + 2, 7, 3, B.dark); r(x, ly + 1, 5, 1, B.dark); }
+    // זרוע אחורית
+    if (hurt) { ln(8, 28, 2, 23, B.mid, 3); el(1.5, 21, 2.5, 2.5, B.dark); } else if (jump) { ln(8, 28, 2, 21, B.mid, 3); el(1.5, 19, 2.5, 2.5, B.dark); } else { ln(8, 28, 4, 33, B.mid, 3); el(3.5, 34, 2.5, 2.5, B.dark); }
+    // גוף
+    r(13, 24, 6, 2, B.dark); r(8, 26, 17, 11, B.body); r(9, 25, 15, 1, B.lite); r(8, 35, 17, 2, B.mid); r(12, 28, 12, 6, B.face); r(12, 31, 3, 1, '#d2302c'); r(15, 29, 1, 3, '#d2302c'); r(16, 31, 1, 2, '#d2302c'); r(17, 31, 2, 1, '#d2302c'); r(21, 29, 2, 1, B.lamp); r(21, 32, 2, 1, '#2fa36b');
+    // ראש ואנטנות
+    ln(3, 13, 1, 8, B.dark); ln(31, 13, 33, 8, B.dark); el(1.5, 6.5, 2, 2, hurt ? '#d2302c' : B.lamp); el(33.5, 6.5, 2, 2, hurt ? '#d2302c' : B.lamp); r(1, 12, 4, 8, B.dark); r(30, 12, 4, 8, B.dark);
+    r(4, 7, 27, 17, B.body); r(5, 6, 25, 1, B.lite); r(4, 22, 27, 2, B.mid); r(8, 9, 22, 13, B.face);
+    // עיניים ופה
+    if (hurt) for (const x of [11, 21]) { ln(x, 11, x + 5, 16, I); ln(x + 5, 11, x, 16, I); } else for (const x of [10, 20]) { el(x + 3.5, 14, 4, 4, I); el(x + 3.5, 14, 3, 3, '#fff'); r(x + (hit || ready ? 4 : 3), 13, 3, 3, I); r(x + (hit || ready ? 4 : 3), 13, 1, 1, '#fff'); }
+    if (hit || ready) { ln(10, 10, 16, 11, I); ln(27, 10, 21, 11, I); }
+    if (hurt) { r(16, 19, 6, 2, I); r(17, 19, 4, 1, '#fff'); } else if (jump) { r(17, 19, 3, 2, I); } else { r(15, 19, 8, 2, I); r(16, 19, 6, 1, '#fff'); r(18, 19, 1, 1, I); }
+    // זרוע קדמית
+    if (hit) { ln(24, 29, 32, 28, B.mid, 4); el(34, 28, 4, 4, B.dark); el(35, 27, 2, 2, B.lite); } else if (ready) { ln(24, 30, 27, 32, B.mid, 4); el(28, 32, 3.5, 3.5, B.dark); } else if (hurt || jump) { ln(24, 28, 30, 25, B.mid, 3); el(32, 25, 2.5, 2.5, B.dark); } else { ln(24, 28, 29, 33, B.mid, 3); el(29.5, 34, 2.5, 2.5, B.dark); }
+    // כובע
+    if (hat === 'hat_tembel') { r(8, 1, 19, 5, '#4a78c0'); r(10, 0, 15, 1, '#6a94d6'); r(3, 5, 29, 3, '#3a62a4'); }
+    else if (hat === 'hat_cap') { r(7, 1, 21, 6, '#d9302e'); r(10, 0, 15, 1, '#e85a50'); r(22, 6, 13, 2, '#a81f22'); }
+    else if (hat === 'hat_crown') { r(8, 3, 19, 4, '#f2c230'); for (const x of [8, 16, 24]) r(x, 0, 3, 4, '#f2c230'); r(16, 4, 3, 2, '#d9302e'); r(10, 4, 2, 2, '#2f7fd1'); r(23, 4, 2, 2, '#2f7fd1'); }
+    else { r(10, 4, 15, 4, '#1b2856'); r(13, 0, 9, 1, B.cap); r(8, 1, 19, 1, B.cap); r(4, 2, 27, 1, '#3d50a0'); r(8, 3, 19, 1, B.cap); r(27, 3, 1, 5, '#ff9d1f'); r(26, 7, 3, 3, '#ff9d1f'); }
+  });
 
   /* ---------- יצורים. 34×34, במפה 1x ובקרב מוגדל ---------- */
   const eyes = (r, x, y, gap, mad = 1) => { for (const [i, X] of [[0, x], [1, x + gap]]) { r(X, y, 4, 5, '#fff'); r(X + 1 + (i ? 0 : 1), y + 2, 2, 3, INK); if (mad) { r(X + (i ? 1 : 0), y - 1, 3, 1, INK); r(X + (i ? 0 : 2), y, 2, 1, INK); } } };
@@ -231,5 +283,5 @@ const Art = (() => {
     heart: ({ r }) => { r(2, 3, 5, 5, '#d9302e'); r(9, 3, 5, 5, '#d9302e'); r(1, 5, 14, 4, '#d9302e'); r(3, 9, 10, 2, '#d9302e'); r(5, 11, 6, 2, '#d9302e'); r(7, 13, 2, 1, '#d9302e'); r(3, 4, 2, 2, '#fff'); },
     star: ({ poly }) => { const p = []; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? 3.2 : 8; p.push([8 + q * Math.cos(a), 8.5 + q * Math.sin(a)]); } poly(p, '#f2c230'); }
   };
-  return { T, INK, make, char, mon, get, ground, icon, hash, shade, LOOKS, objects: Object.keys(O), monsters: Object.keys(MON) };
+  return { T, INK, make, char, robot, mon, get, ground, icon, hash, shade, LOOKS, objects: Object.keys(O), monsters: Object.keys(MON) };
 })();

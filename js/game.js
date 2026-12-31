@@ -83,7 +83,7 @@ const Game = (() => {
   /* טקסט חד על שלטים: מצויר ברזולוציה מלאה */
   function txt(t, x, y, s, c) { g.save(); g.font = `700 ${s}px Rubik, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillStyle = c; g.fillText(t, x, y + .5); g.restore(); }
   function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (S && $('#battle').hidden && $('#mini').hidden) { update(dt); draw(); } else if (!S) titleScene(t); }
-  let demo; function titleScene(t) { if (!demo) { S = Save.fresh('girl'); loadMap('town', 460, 232, 'down'); map.npcs = []; demo = { map, floor }; S = null; $('#hud').hidden = true; } S = Save.fresh('girl'); map = demo.map; floor = demo.floor; P = { x: 430 + Math.sin(t / 9000) * 190, y: 236, dir: Math.cos(t / 9000) > 0 ? 'right' : 'left', moving: true, step: t / 1000 }; time = t / 1000; grace = 0; draw(); S = null; }
+  let demo; function titleScene(t) { if (!demo) { S = Save.fresh(); loadMap('town', 460, 232, 'down'); map.npcs = []; demo = { map, floor }; S = null; $('#hud').hidden = true; } S = Save.fresh(); map = demo.map; floor = demo.floor; P = { x: 430 + Math.sin(t / 9000) * 190, y: 236, dir: Math.cos(t / 9000) > 0 ? 'right' : 'left', moving: true, step: t / 1000 }; time = t / 1000; grace = 0; draw(); S = null; }
 
   /* ---------- חלונות ---------- */
   function shop() {
@@ -106,12 +106,12 @@ const Game = (() => {
   }
   function menu() {
     if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
-    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.4')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.5')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
   function title() {
     $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'), old = Save.load(); c.replaceChildren();
-    const create = () => { const d = h('div', 'body'); d.append(h('p', '', 'מי יוצא להרפתקה?')); const r = h('div', 'heroes'); for (const [k, n] of [['girl', 'נועם, תלמידת כיתה ג׳'], ['boy', 'נועם, תלמיד כיתה ג׳']]) { const b = btn('', () => { UI.closeModal(); enter(Save.fresh(k)); save(); busy = true; UI.lines(SCRIPT.intro).then(() => { S.flags.intro = 1; save(); busy = false; }); }, 'hero'); b.append(spriteEl(Art.char(k, 'down', 0), 5), h('b', '', n)); r.append(b); } d.append(r); UI.modal('משחק חדש', d); };
+    const create = () => { enter(Save.fresh()); save(); busy = true; UI.lines(SCRIPT.intro).then(() => { S.flags.intro = 1; save(); busy = false; }); };
     if (old) c.append(btn(`<b>ממשיכים</b><small>רמה ${old.lvl}, ${Object.keys(old.stickers).length} מדבקות</small>`, () => enter(old), 'red')); c.append(btn('<b>משחק חדש</b>', () => old ? UI.confirmBox('להתחיל מחדש?', 'המשחק השמור בדפדפן הזה יימחק. אפשר לייצא אותו קודם מהתפריט.', 'משחק חדש', () => setTimeout(create), null) : create(), old ? 'alt' : 'red'), picker('<b>ייבוא שמירה</b>', load, 'alt')); c.firstChild.focus({ preventScroll: true });
   }
 

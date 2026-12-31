@@ -3,12 +3,13 @@
 const Save = (() => {
   const KEY = 'raanana-math-rpg-save-v1', GAME = 'raanana-math-rpg';
   const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
-  const fresh = hero => ({ v: 1, hero: hero || 'boy', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, stickers: {}, flags: {}, stats: {}, best: {}, opts: { sfx: true, music: false } });
+  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, stickers: {}, flags: {}, stats: {}, best: {}, opts: { sfx: true, music: false } });
   const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
   function clean(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
-    const f = fresh(s.hero === 'girl' ? 'girl' : 'boy'), o = x => x && typeof x === 'object' ? x : {};
+    // בגרסאות 0.1 עד 0.4 בחרו ילד או ילדה. עכשיו כולם משחקים ברובוטי, וההתקדמות נשמרת
+    const f = fresh(), o = x => x && typeof x === 'object' ? x : {};
     f.lvl = int(s.lvl, 1, 50, 1); f.xp = int(s.xp, 0, 99999, 0); f.coins = int(s.coins, 0, 99999, 0); f.hp = int(s.hp, 1, maxHp(f), maxHp(f));
     const at = s.map === 'art' ? 'class1' : s.map; // חדר האמנות של גרסה 0.1 הוחלף בכיתה ג׳1
     if (Maps.ids.includes(at)) { f.map = at; f.x = int(s.x, 0, 2000, f.x); f.y = int(s.y, 0, 2000, f.y); }

@@ -6,7 +6,7 @@ const Sound = (() => {
   const tone = (f, t, d, type = 'square', v = .06, to) => { const a = ctx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g).connect(a.destination); o.start(s); o.stop(s + d); };
   const FX = {
     tap: () => tone(620, 0, .05), blip: () => tone(420, 0, .025, 'square', .02), ok: () => [660, 880, 1175].forEach((f, i) => tone(f, i * .07, .12)), bad: () => tone(220, 0, .3, 'sawtooth', .05, 90),
-    hit: () => { tone(300, 0, .12, 'square', .09, 70); tone(900, 0, .06, 'sawtooth', .04, 200); }, heal: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .15, 'triangle', .1)),
+    hit: () => { tone(300, 0, .12, 'square', .09, 70); tone(900, 0, .06, 'sawtooth', .04, 200); }, swing: () => tone(520, 0, .14, 'triangle', .1, 160), dodge: () => tone(300, 0, .2, 'triangle', .13, 1100), no: () => [330, 262].forEach((f, i) => tone(f, i * .13, .16, 'triangle', .1)), heal: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .15, 'triangle', .1)),
     win: () => [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .16)), door: () => tone(180, 0, .12, 'triangle', .14, 320), battle: () => [220, 330, 440, 330, 440, 660].forEach((f, i) => tone(f, i * .06, .08)),
     coin: () => { tone(988, 0, .06); tone(1319, .06, .18); }, throw: () => tone(260, 0, .2, 'triangle', .1, 700), lose: () => [440, 392, 330, 262].forEach((f, i) => tone(f, i * .16, .2, 'triangle', .1))
   };
