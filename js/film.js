@@ -1,0 +1,18 @@
+/* סרטונים במסך מלא: video/<שם>-wide.mp4 לרוחב ו-video/<שם>-tall.mp4 לאורך. הקוד שמצייר אותם נמצא ב-tools/intro */
+const Film = (() => {
+  const KEY = 'raanana-math-rpg-seen-'; let now;
+  const seen = n => { try { return !!localStorage.getItem(KEY + n); } catch { return false; } }, mark = n => { try { localStorage.setItem(KEY + n, '1'); } catch { } };
+  /* מחזיר Promise שנפתר כשהסרטון נגמר, או כשמדלגים עליו */
+  function play(name) {
+    if (now) return now.done; let finish; const done = new Promise(r => { finish = r; }), box = h('div'), v = h('video'); box.id = 'film'; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'סרטון');
+    const o = Save.load()?.opts || Sound.opt; v.playsInline = true; v.setAttribute('playsinline', ''); v.muted = !o.sfx && !o.music; let tall = null;
+    const end = () => { if (!now) return; now = null; mark(name); removeEventListener('resize', fit); box.classList.add('out'); v.pause(); for (const e of [$('#title'), $('#battle')]) e.inert = false; setTimeout(() => { box.remove(); v.removeAttribute('src'); v.load(); Sound.hold(false); finish(); }, 250); };
+    const go = btn('▶', () => start(), 'gold play'), skip = btn('דלג', end, 'skip'); go.setAttribute('aria-label', 'לנגן את הסרטון'); go.hidden = true;
+    const start = () => { go.hidden = true; v.play().catch(e => { if (now && e.name === 'NotAllowedError') { go.hidden = false; go.focus({ preventScroll: true }); } }); }; // הדפדפן לא מרשה צליל לפני לחיצה ראשונה
+    /* כשמסובבים את הטלפון עוברים לסרטון השני, מאותה נקודה. חותכים קצת מהקצוות כדי למלא את המסך, ואם צריך לחתוך יותר מדי משאירים שוליים */
+    const fit = () => { const W = innerWidth, H = innerHeight, t = H > W, r = W / H / (t ? 9 / 16 : 16 / 9); v.style.objectFit = Math.min(r, 1 / r) > .79 ? 'cover' : 'contain'; if (t === tall) return; const at = tall === null ? 0 : v.currentTime, was = tall === null || !v.paused; tall = t; const f = `video/${name}-${t ? 'tall' : 'wide'}`; v.poster = f + '.jpg'; v.src = f + '.mp4'; if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true }); if (was) start(); };
+    now = { done, end, press: () => go.hidden ? end() : start() }; Sound.hold(true); for (const e of [$('#title'), $('#battle')]) e.inert = true; v.onended = end; v.onerror = () => { if (v.error) end(); }; box.append(v, go, skip); document.body.append(box); box.focus({ preventScroll: true }); addEventListener('resize', fit); fit(); return done;
+  }
+  addEventListener('keydown', e => { if (!now) return; e.stopImmediatePropagation(); if (['Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') now.end(); else now.press(); } }, true);
+  return { play, seen, get on() { return !!now; }, end: () => now?.end(), press: () => now?.press() };
+})();

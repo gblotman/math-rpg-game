@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), at = f => join(ROOT, f), read = f => readFileSync(at(f), 'utf8');
 const SHELL = +read('electron/main.js').match(/const SHELL = (\d+)/)[1]; // raise it there when an update needs a new executable
-const PARTS = ['index.html', 'style.css', 'questions.css', 'js', 'fonts', 'icons', 'music', 'gimel-math-t2'];
+const PARTS = ['index.html', 'style.css', 'questions.css', 'js', 'fonts', 'icons', 'music', 'video', 'gimel-math-t2'];
 const list = p => statSync(at(p)).isDirectory() ? readdirSync(at(p)).filter(n => !n.startsWith('.')).sort().flatMap(n => list(`${p}/${n}`)) : [p];
 const files = () => Object.fromEntries(PARTS.flatMap(list).map(f => [f, createHash('sha256').update(readFileSync(at(f))).digest('hex')]));
 const newer = (a, b) => { a = a.split('.').map(Number); b = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };

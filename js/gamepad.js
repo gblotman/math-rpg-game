@@ -3,7 +3,7 @@ const Pad = (() => {
   const B = { A: 0, B: 1, X: 2, Y: 3, SEL: 8, START: 9, U: 12, D: 13, L: 14, R: 15 }; let run = false, old = { SEL: true } /* מי שחזר מהמחשב עם Select עדיין לוחץ עליו */, dir = '', next = 0, last;
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, on = s => !$(s).hidden;
   /* החלון הפעיל, מהעליון לתחתון. null = הולכים בעולם */
-  const root = () => on('#modal') ? $('#modal') : on('#dialog') ? $('#dialog') : on('#mini') ? $('#mini') : on('#battle') ? $('#bpanel') : on('#title') ? $('#title') : null;
+  const root = () => $('#film') || (on('#modal') ? $('#modal') : on('#dialog') ? $('#dialog') : on('#mini') ? $('#mini') : on('#battle') ? $('#bpanel') : on('#title') ? $('#title') : null);
   const items = r => [...r.querySelectorAll(r.id === 'mini' ? '#mover:not([hidden]) button' : 'button:not(:disabled)')].filter(vis);
   const first = (r, l) => l.find(b => b.dataset.k === '5') || l.find(b => b.matches('.choices .btn')) || l.find(b => !b.matches('.x,.help,.cel,.cry,.toolbtn')) || l[0];
   const focus = e => { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest' }); };
@@ -19,6 +19,7 @@ const Pad = (() => {
   function press(k) {
     const r = root(); if (!r) { if (k === 'A') Game.act(); else if (k === 'START' || k === 'Y') Game.menu(); else if (k === 'SEL') Game.bag(); return; }
     const l = items(r), a = document.activeElement, v = Battle.state?.view;
+    if (r.id === 'film') { if (k === 'A') Film.press(); else if (k === 'B' || k === 'START') Film.end(); return; }
     if (r.id === 'dialog') { if (l.length) { if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); } else if (k === 'A' || k === 'B') UI.act(); return; }
     if (r.id === 'modal') { if (k === 'B' || k === 'START' || k === 'SEL') UI.closeModal(); else if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click(); return; }
     if (r.id === 'mini') { if (!l.length) { if (k === 'A') Mini.press(); else if (k === 'START') $('#mexit').click(); } else if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); return; }
