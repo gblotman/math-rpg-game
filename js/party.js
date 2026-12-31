@@ -25,7 +25,7 @@ const Party = (() => {
     };
     const screen = (g, x, y, time) => { if (!on) return; const t = performance.now() - on, R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); };
       if (t < 160) return R(0, 7, 22, 2, '#fff'); if (t < 900) { for (let j = 0; j < 15; j++) for (let i = 0; i < 22; i++) R(i, j, 1, 1, ['#26304a', '#8a94a4', '#dbe3f0'][Math.floor(Math.random() * 3)]); return; }
-      R(0, 0, 22, 15, '#58b0e4'); R(0, 11, 22, 4, '#8cc063'); g.drawImage(Art.char('robot', 'down', Math.floor(time * 4) % 2), 0, 2, 18, 12, x + 2, y + 2, 18, 12); };
+      R(0, 0, 22, 15, '#58b0e4'); R(0, 11, 22, 4, '#8cc063'); g.drawImage(Art.char('robot', 'down', Math.floor(time * 4) % 2), 0, 4, 18, 12, x + 2, y + 2, 18, 12); };
     shot.over = (g, cam, w, H, time) => {
       /* דגלונים מעל החצר */
       for (const [x0, x1, y] of [[136, 272, 146], [272, 408, 146]]) for (let i = 0; i <= 17; i++) { const x = x0 + (x1 - x0) * i / 17, d = Math.sin(i / 17 * Math.PI) * 12; g.fillStyle = '#1d2b4a'; g.fillRect(Math.round(x), Math.round(y + d), 8, 1); if (i % 2) for (let k = 0; k < 5; k++) { g.fillStyle = COL[(i >> 1) % 5]; g.fillRect(Math.round(x) + k * .5 | 0, Math.round(y + d) + 1 + k, 6 - k, 1); } }

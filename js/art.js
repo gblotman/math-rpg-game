@@ -82,9 +82,10 @@ const Art = (() => {
   const char = (look, dir, f, hat) => pc[look + dir + f + (hat || '')] ||= look === 'robot' ? robo(dir, f, hat) : person(look, dir, f, hat);
   /* ---------- רובוטי: ראש אפור-כחלחל עם מסך, אוזניים עם אנטנות וכובע סיום ---------- */
   const B = { body: '#bcc8dc', lite: '#dbe3f0', mid: '#93a1bb', dark: '#7584a3', face: '#f1f5fb', lamp: '#ffcb2e', cap: '#2d3d78' };
+  /* שתי שורות ריקות למעלה: הראש עולה בפיקסל בהליכה, וקצה הכובע וקו המתאר שלו צריכים להיכנס */
   function robo(dir, f, hat) {
-    return make(18, 26, ({ r, g }) => {
-      if (dir === 'left') { g.translate(18, 0); g.scale(-1, 1); } g.translate(1, 1); const side = dir === 'left' || dir === 'right', up = dir === 'up';
+    return make(18, 28, ({ r, g }) => {
+      if (dir === 'left') { g.translate(18, 0); g.scale(-1, 1); } g.translate(1, 3); const side = dir === 'left' || dir === 'right', up = dir === 'up';
       if (side) { r(5 - (f === 1 ? 2 : 0), 20, 2, 2, B.mid); r(4 - (f === 1 ? 2 : 0), 22, 4, 2, B.dark); r(9 + (f === 1 ? 1 : 0), 20, 2, 2, B.mid); r(8 + (f === 1 ? 2 : 0), 22, 4, 2, B.dark); }
       else { r(5, 20, 2, 2, B.mid); r(9, 20, 2, 2, B.mid); r(4, f === 2 ? 21 : 22, 4, 2, B.dark); r(8, f === 1 ? 21 : 22, 4, 2, B.dark); r(7, 23, 2, 1, INK); }
       g.translate(0, f ? -1 : 0);
@@ -117,8 +118,8 @@ const Art = (() => {
   }
   /* רובוטי בקרב: מבט מהצד על המסך שלו, כדי שיראו את ההבעה. pose: idle, ready, hit, hurt, jump */
   const rb = {};
-  const robot = (pose, hat) => rb[pose + (hat || '')] ||= make(42, 46, ({ r, el, ln, g }) => {
-    g.translate(3, 1); const jump = pose === 'jump', hit = pose === 'hit', hurt = pose === 'hurt', ready = pose === 'ready', I = INK;
+  const robot = (pose, hat) => rb[pose + (hat || '')] ||= make(42, 48, ({ r, el, ln, g }) => {
+    g.translate(3, 3); const jump = pose === 'jump', hit = pose === 'hit', hurt = pose === 'hurt', ready = pose === 'ready', I = INK;
     // רגליים
     const ly = jump ? 37 : 38; for (const x of jump ? [9, 21] : hit ? [6, 22] : [10, 19]) { r(x + 1, 35, 3, ly - 33, B.mid); r(x - 1, ly + 2, 7, 3, B.dark); r(x, ly + 1, 5, 1, B.dark); }
     // זרוע אחורית
