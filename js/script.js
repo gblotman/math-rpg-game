@@ -68,6 +68,8 @@ const SCRIPT = {
         { id: 'robot-battle', src: 'gimel-math-t2/video/robot-battle', name: 'קרב הרובוטים', time: '0:10', text: 'הפתיחה של המשחק שמחכה במחשב.' },
         { id: 'professor-roboti', src: 'gimel-math-t2/video/professor-roboti', name: 'פרופסור רובוטי', time: '1:30', text: 'הסרטון המיוחד של "פרופסור רובוטי".' }] }]
   },
+  /* המילה על כפתור המגע, לפי מה שעומד מול רובוטי. none = אין שם כלום, look = כל מה שלא כתוב כאן */
+  button: { none: 'פעולה', next: 'המשך', choose: 'לבחור', talk: 'לדבר', pal: 'לשחק', look: 'להסתכל', comic: 'לקרוא', board: 'לקרוא', lesson: 'ללמוד', taps: 'לשתות', cooler: 'לשתות', meds: 'לפתוח', fridge: 'לפתוח', pc: 'למחשב', tv: 'לצפות', hoops: 'לקלוע', pits: 'לשחק' },
   acts: {
     meds: ['המזכירה פותחת את ארון התרופות ומביאה לכם פלסטר וכוס מים. הכוח חזר!'],
     cooler: ['מים קרים! הכוח חזר.'],

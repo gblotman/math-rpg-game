@@ -78,10 +78,23 @@ const Game = (() => {
     for (let i = 0; i < L.length; i++) { const lastLine = i === L.length - 1; if (lastLine && d.do && d.do !== 'shop') { if (await UI.say(d.name, fill(L[i]), ['כן', 'לא']) === 0) await run(d.do); } else await UI.say(d.name, fill(L[i])); }
     if (d.do === 'shop') shop(); n.dir = n.home; busy = false;
   }
+  /* מה יקרה בלחיצה: מי שעומד מול רובוטי, אחר כך חפץ שמולו, ואז מי שממש לידו. גם הבועה וגם הכפתור נקבעים מכאן */
+  function target() {
+    const o = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[P.dir], x = P.x + o[0] * 14, y = P.y - 4 + o[1] * 14, all = [...map.npcs, ...map.foes.filter(e => e.pal)];
+    const best = (f, r) => all.map(n => [n, f(n)]).filter(a => a[1] < r(a[0])).sort((a, b) => a[1] - b[1])[0]?.[0];
+    const n = best(n => Math.hypot(n.x - x, n.y - 4 - y), n => n.pal ? 21 : 17); if (n) return { n }; const a = near(x, y); return a ? { a } : { n: best(n => Math.hypot(n.x - P.x, n.y - P.y), () => 26) };
+  }
+  const abtn = $('#abtn'); let word = '';
+  function button() {
+    const B = SCRIPT.button; let k = 'none';
+    if (!$('#dialog').hidden) k = $('#dchoices').firstChild ? 'choose' : 'next';
+    else if (!busy && !UI.open()) { const { n, a } = target(); if (n) k = n.pal ? 'pal' : 'talk'; else if (a) { k = SCRIPT.npc[a.do] ? 'talk' : a.do === 'homebooks' ? (S.flags.won ? 'comic' : 'look') : a.do.replace(/^(comic|lesson).*/, '$1'); if (!B[k]) k = 'look'; } }
+    if (k !== word) { word = k; abtn.textContent = B[k]; abtn.classList.toggle('idle', k === 'none' || k === 'choose'); }
+  }
   async function act() {
-    if (busy || UI.open()) return; const o = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[P.dir], x = P.x + o[0] * 14, y = P.y - 4 + o[1] * 14;
-    const n = [...map.npcs, ...map.foes.filter(e => e.pal)].map(n => [n, Math.hypot(n.x - x, n.y - 4 - y)]).filter(a => a[1] < (a[0].pal ? 21 : 17)).sort((a, b) => a[1] - b[1])[0]; if (n) return talk(n[0]);
-    const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, S.flags.won ? SCRIPT.practice.wait : who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else if (a.do.startsWith('comic')) await Comics.open(+a.do.slice(5)); else if (a.do.startsWith('lesson:')) await Boards.open(a.do.slice(7)); else if (a.do === 'homebooks' && S.flags.won) await Comics.shelf(); else if (a.do === 'tv') { if (S.flags.won) await TV.open(); else for (const t of SCRIPT.tv.wait) await UI.say(SCRIPT.npc.grandma.name, t); } else if (a.do === 'pc') { if (await UI.say('', SCRIPT.computer.ask, ['כן', 'לא']) === 0) { save(); Sound.music(null); await Computer.open(); Sound.music(map.music); } } else { if (a.do === 'taps' || a.do === 'meds' || a.do === 'cooler') heal(); for (const t of SCRIPT.acts[a.do]) await (Array.isArray(t) ? UI.say(...t) : UI.say('', fill(t))); } busy = false;
+    if (busy || UI.open()) return; const { n, a } = target();
+    if (n) { const dx = n.x - P.x, dy = n.y - P.y; P.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); return talk(n); }
+    if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, S.flags.won ? SCRIPT.practice.wait : who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else if (a.do.startsWith('comic')) await Comics.open(+a.do.slice(5)); else if (a.do.startsWith('lesson:')) await Boards.open(a.do.slice(7)); else if (a.do === 'homebooks' && S.flags.won) await Comics.shelf(); else if (a.do === 'tv') { if (S.flags.won) await TV.open(); else for (const t of SCRIPT.tv.wait) await UI.say(SCRIPT.npc.grandma.name, t); } else if (a.do === 'pc') { if (await UI.say('', SCRIPT.computer.ask, ['כן', 'לא']) === 0) { save(); Sound.music(null); await Computer.open(); Sound.music(map.music); } } else { if (a.do === 'taps' || a.do === 'meds' || a.do === 'cooler') heal(); for (const t of SCRIPT.acts[a.do]) await (Array.isArray(t) ? UI.say(...t) : UI.say('', fill(t))); } busy = false;
   }
   const near = (x, y) => map.acts.find(a => x > a.x - 3 && x < a.x + a.w + 3 && y > a.y - 4 && y < a.y + a.h + 4);
 
@@ -125,11 +138,11 @@ const Game = (() => {
     for (const [t, x, y, s, c] of map.labels) txt(t, x, y, s, c);
     shot?.over(g, cam, VW, VH, time);
     // בועה מעל מה שאפשר לדבר איתו
-    if (!busy) { const n = map.npcs.find(n => Math.hypot(n.x - P.x, n.y - P.y) < 26) || map.foes.find(e => e.pal && Math.hypot(e.x - P.x, e.y - P.y) < 26), a = !n && near(P.x + ({ left: -14, right: 14 }[P.dir] || 0), P.y - 4 + ({ up: -14, down: 14 }[P.dir] || 0)); if (n || a) { const x = n ? n.x : P.x, y = (n ? n.y - (n.pal ? 12 : 0) : P.y) - 34 + Math.sin(time * 5); R(x - 6, y - 8, 12, 10, '#1d2b4a'); R(x - 5, y - 7, 10, 8, '#fff'); R(x - 1, y + 2, 3, 2, '#1d2b4a'); R(x - 1, y + 1, 2, 2, '#fff'); for (let i = -1; i < 2; i++) R(x - 1 + i * 3, y - 4, 2, 2, '#1d2b4a'); } }
+    if (!busy) { const { n, a } = target(); if (n || a) { const x = n ? n.x : P.x, y = (n ? n.y - (n.pal ? 12 : 0) : P.y) - 34 + Math.sin(time * 5); R(x - 6, y - 8, 12, 10, '#1d2b4a'); R(x - 5, y - 7, 10, 8, '#fff'); R(x - 1, y + 2, 3, 2, '#1d2b4a'); R(x - 1, y + 1, 2, 2, '#fff'); for (let i = -1; i < 2; i++) R(x - 1 + i * 3, y - 4, 2, 2, '#1d2b4a'); } }
   }
   /* טקסט חד על שלטים: מצויר ברזולוציה מלאה */
   function txt(t, x, y, s, c) { g.save(); g.font = `700 ${s}px Rubik, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillStyle = c; g.fillText(t, x, y + .5); g.restore(); }
-  function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (S && $('#battle').hidden && $('#mini').hidden) { update(dt); draw(); } else if (!S) titleScene(t); }
+  function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (S && $('#battle').hidden && $('#mini').hidden) { update(dt); draw(); button(); } else if (!S) titleScene(t); }
   let demo; function titleScene(t) { if (!demo) { S = Save.fresh(); loadMap('town', 460, 232, 'down'); map.npcs = []; demo = { map, floor }; S = null; $('#hud').hidden = true; } S = Save.fresh(); map = demo.map; floor = demo.floor; P = { x: 430 + Math.sin(t / 9000) * 190, y: 236, dir: Math.cos(t / 9000) > 0 ? 'right' : 'left', moving: true, step: t / 1000 }; time = t / 1000; grace = 0; draw(); S = null; }
 
   /* ---------- חלונות ---------- */
@@ -180,7 +193,7 @@ const Game = (() => {
     const mus = h('div', 'songs'), on = v => { S.opts.music = Sound.opt.music = v; }, mute = btn('', () => { on(!S.opts.music); Sound.hold(false); Sound.refresh(); show(); save(); }, 'alt'), go = n => () => { if (!S.opts.music) { on(true); Sound.refresh(); } Sound.skip(n); };
     const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.inFight ? 'שיר קרב' : 'שיר'} ${Sound.song} מתוך ${Sound.songs}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; mus.append(btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue'));
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.24.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.24.1')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');
