@@ -1,4 +1,4 @@
-# מבחן המתמטיקה של רובוטי (גרסה 0.32.2)
+# מבחן המתמטיקה של רובוטי (גרסה 0.32.3)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 
@@ -40,7 +40,7 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | `js/art.js` | All pixel art, drawn in code |
 | `js/battle.js` | Turn-based battle |
 | `js/minigames.js` | Hoops, dodgeball, apricot pits |
-| `js/gamepad.js` | Gamepad: stick or D-pad moves, A selects, B goes back or deletes, X gives a hint, Y confirms, Start opens the menu, Select opens the bag |
+| `js/gamepad.js` | Gamepad: stick or D-pad moves, A selects, B goes back or deletes (on the main screen of Professor Roboti it leaves the computer), X gives a hint, Y confirms, Start opens the menu, Select opens the bag |
 | `js/help.js` | The help window: keys, and which topic each monster practises |
 | `js/nozoom.js` | Fixed zoom on the web, in the game and in the copy of gimel-math-t2 |
 | `js/computer.js`, `js/back.js` | The computers in the computer room open the copy in `gimel-math-t2/`; `back.js` is added to that copy and gives it the button back to this game |

@@ -64,17 +64,16 @@ const Game = (() => {
     const p = SCRIPT.foes[e.id].pal; if (await UI.say(p.name, p.hi, ['קרב שמח', 'להתראות'])) return; pad.x = pad.y = 0; save(); Sound.music('happy'); $('#flash').classList.add('on'); await new Promise(r => setTimeout(r, 500)); $('#flash').classList.remove('on');
     await Battle.happy(S, e.id, map.out); Sound.music(map.music); hud(); save();
   }
-  /* אחרי הסיום: מי שיש לו topics מציע לתרגל. במכולת רק קונים, והרבי רק שר */
+  /* אחרי הסיום: מי שיש לו topics מציע לתרגל. במכולת רק קונים, הרבי רק שר, ואצל מארחי המשחקונים רק משחקים */
   async function chat(n) {
-    const d = SCRIPT.npc[n.id], more = { hoops: 'לשחק כדורסל', pits: 'לשחק גוגואים', dodge: 'לשחק מחניים' }[d.do], c = await UI.say(d.name, d.won, ['לתרגל', ...(more ? [more] : []), 'להתראות']);
-    if (c === 0) await practice(n); else if (c === 1 && more) { if (!S.play) await UI.say(d.name, SCRIPT.practice.wait); else await mini(d.do); }
+    const d = SCRIPT.npc[n.id]; if (await UI.say(d.name, d.won, ['לתרגל', 'להתראות']) === 0) await practice(n);
   }
   async function talk(n) {
     busy = true; keys.clear(); if (n.pal) n.dir = P.x > n.x ? 1 : -1; else if (n.look) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
     if (n.pal) { await duel(n); busy = false; return; }
     if (S.flags.won && SCRIPT.npc[n.id].topics) { await chat(n); n.dir = n.home; busy = false; return; }
     if (SCRIPT.npc[n.id].do === 'rap') { await rap(n); n.dir = n.home; busy = false; return; }
-    const d = SCRIPT.npc[n.id]; if (d.wait && !S.play) { await UI.say(d.name, d.wait); n.dir = n.home; busy = false; return; }
+    const d = SCRIPT.npc[n.id]; if (d.wait && !S.play) { await UI.say(d.name, S.flags.won ? SCRIPT.practice.wait : d.wait); n.dir = n.home; busy = false; return; }
     const L = (!need() && d.done) || d.lines;
     for (let i = 0; i < L.length; i++) { const lastLine = i === L.length - 1; if (lastLine && d.do && d.do !== 'shop') { if (await UI.say(d.name, fill(L[i]), ['כן', 'לא']) === 0) await run(d.do); } else await UI.say(d.name, fill(L[i])); }
     if (d.do === 'shop') shop(); n.dir = n.home; busy = false;
@@ -193,7 +192,7 @@ const Game = (() => {
   function menu() {
     const inB = !$('#battle').hidden; if (inB ? !$('#modal').hidden || !$('#mini').hidden : busy || UI.open()) return; Sound.hold(true); const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; if (k === 'music') { Sound.hold(false); Sound.refresh(); } /* מי שמדליק את המוזיקה שומע אותה מיד */ b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; save(); }, 'alt');
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>עזרה</b><small>מקשים ומפלצות</small>', () => Help.open(menu), 'blue')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'), two = h('div', 'grid2'); two.append(tog('music', 'מוזיקה'), tog('sfx', 'צלילים')); snd.append(h('h3', '', 'צלילים ומוזיקה'), two); d.append(gr, snd, h('p', 'fine', 'להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.32.2')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>עזרה</b><small>מקשים ומפלצות</small>', () => Help.open(menu), 'blue')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'), two = h('div', 'grid2'); two.append(tog('music', 'מוזיקה'), tog('sfx', 'צלילים')); snd.append(h('h3', '', 'צלילים ומוזיקה'), two); d.append(gr, snd, h('p', 'fine', 'להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.32.3')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');
