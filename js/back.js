@@ -1,7 +1,7 @@
 /* נטען בתוך העותק של "פרופסור רובוטי" (gimel-math-t2/), ומוסיף לו כפתור חזרה למשחק הזה.
    Select בגיים פד עושה את אותו הדבר. הבנייה מוסיפה את השורה שטוענת את הקובץ */
 (() => {
-  const back = () => { location.href = '../index.html'; };
+  const back = () => { location.replace('../index.html'); };
   const b = document.createElement('button'); b.type = 'button'; b.id = 'rpgBack'; b.textContent = 'יציאה מהמחשב';
   const css = document.createElement('style');
   /* לאורך: בצד שמאל, מול כפתור האישור. לרוחב: בצד ימין, כי המקלדת בצד שמאל. הריווח שומר שהכפתור לא יכסה את סוף הדף */

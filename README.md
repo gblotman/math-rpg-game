@@ -1,4 +1,4 @@
-# המבחן הגדול (גרסה 0.9)
+# מבחן המתמטיקה של רובוטי (גרסה 0.10)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 
@@ -38,6 +38,7 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 | `gimel-math-t2/` | Copy of the second game, made by the build |
 | `tools/update-gimel.mjs` | Makes that copy |
 | `electron/main.js` | The desktop window |
+| `js/app.js` | The install button (browsers that support it) and the quit button (installed app and desktop game only) |
 | `js/save.js` | localStorage save, JSON export and import |
 | `sw.js` | Offline cache. **Raise the version in `CACHE` on every release**, and also in `package.json` and the menu text in `js/game.js`. |
 

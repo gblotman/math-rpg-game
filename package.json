@@ -1,7 +1,7 @@
 {
   "name": "raanana-math-rpg",
-  "productName": "HaMivhan HaGadol",
-  "version": "0.9.0",
+  "productName": "Roboti Math Test",
+  "version": "0.10.0",
   "description": "Hebrew retro math RPG for grade 3",
   "author": "gblotman",
   "private": true,
@@ -51,7 +51,12 @@
         }
       ],
       "category": "Game",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Name": "מבחן המתמטיקה של רובוטי"
+        }
+      }
     },
     "mac": {
       "target": "zip"

@@ -6,7 +6,7 @@ const Computer = (() => {
   function open() {
     // בקישור של Claude, או כשהדפדפן חוסם שמירה, אי אפשר לעזוב את הדף ולחזור אליו. שם יש קישור לאתר
     if (window.claude || !Save.load()) { const d = h('div', 'body'), a = h('a', 'btn red', C().open); a.href = C().url; a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none'; d.append(h('p', '', C().blocked), a); UI.modal(C().name, d); return; }
-    flag(true); return new Promise(done => { addEventListener('pageshow', e => { if (e.persisted) { flag(false); done(); } }, { once: true }); location.href = 'gimel-math-t2/index.html'; });
+    flag(true); return new Promise(done => { addEventListener('pageshow', e => { if (e.persisted) { flag(false); done(); } }, { once: true }); const u = 'gimel-math-t2/index.html'; if (App.own) location.replace(u); else location.href = u; /* באפליקציה לא צוברים היסטוריה, אחרת היא לא תוכל לסגור את עצמה */ });
   }
   /* נקרא פעם אחת בטעינה: אמת אם חזרנו עכשיו מהמחשב */
   return { open, back: () => flag(false) };

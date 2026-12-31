@@ -76,7 +76,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 
 /* פתיחה */
 #title{position:fixed;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(5vh + env(safe-area-inset-top)) 16px calc(5vh + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(rgba(29,43,74,.55),rgba(29,43,74,0) 45%,rgba(29,43,74,.6));overflow:auto;gap:12px}
-#title h1{font:900 clamp(56px,min(20vw,18vh),136px)/.9 Rubik,sans-serif;color:var(--sun);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;text-shadow:0 .09em 0 var(--tile),0 .16em 0 var(--ink)}
+#title h1{font:900 clamp(34px,min(11.5vw,15vh),104px)/1 Rubik,sans-serif;color:var(--sun);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;text-shadow:0 .09em 0 var(--tile),0 .16em 0 var(--ink)}
 #title p{background:var(--tile);color:#fff;border:3px solid var(--ink);padding:4px 18px;font-weight:700;font-size:20px;margin-top:-4px}
 #tbtns{display:grid;gap:10px;width:min(300px,100%);margin-top:auto}
 #tbtns .btn{flex-direction:column;gap:0}
@@ -147,7 +147,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 @media(orientation:landscape) and (max-height:560px){
   #battle,#battle:has(.t-table,.t-clock,.t-draw):not(.act){grid-template:minmax(0,1fr)/minmax(0,34%) minmax(0,1fr)}#battle.act{grid-template:minmax(0,1fr)/minmax(0,64%) minmax(0,1fr)}.pop{font-size:20px}.log{font-size:17px}.log .v{font-size:20px}#scene{border:0;border-inline-end:4px solid var(--ink)}#bpanel{padding:8px 12px}
   .q{gap:12px}.pad .btn{min-height:46px}.disp{min-height:44px;line-height:38px;font-size:28px}.prompt{font-size:18px}.choices .btn{font-size:17px;padding:4px}.hp{font-size:13px;width:62%}
-  #title{padding-block:14px}#title h1 br{display:none}#title h1{font-size:15vh}#tbtns{grid-template-columns:repeat(3,1fr);width:min(640px,100%)}
+  #title{padding-block:14px}#title h1 br{display:none}#title h1{font-size:min(15vh,6.6vw)}#tbtns{grid-template-columns:repeat(3,1fr);width:min(640px,100%)}
 }
 @media(max-width:600px){
   .hbox{width:212px;font-size:14px;padding:5px 8px;white-space:nowrap}.goal{position:absolute;top:calc(74px + env(safe-area-inset-top));inset-inline:8px;max-width:none;padding:3px 10px;flex-direction:row;justify-content:space-between;gap:10px;font-size:13px}.goal span{font-size:13px}
