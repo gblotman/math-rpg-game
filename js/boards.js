@@ -75,7 +75,7 @@ const Boards = (() => {
       const pickTab = k => { n = k; i = 0; show(); };
       function show() {
         const l = all[n], s = l.steps[i], quiz = !!s.c; solved = false; tabs.replaceChildren(...all.map((x, k) => { const b = btn(x.name, () => pickTab(k), k === n ? 'gold' : 'alt'); b.setAttribute('aria-pressed', k === n); return b; }));
-        pic.innerHTML = s.v; say.textContent = s.t; who.replaceChildren(spriteEl(quiz ? Art.robot('ready', Game.S?.hat) : Art.mon(l.mon), quiz ? 1.6 : 2)); dotsEl.replaceChildren(...l.steps.map((_, k) => h('i', k === i ? 'on' : ''))); row.classList.toggle('quiz', quiz);
+        pic.innerHTML = s.v; say.textContent = s.t; who.replaceChildren(spriteEl(quiz ? Art.robot('ready', Game.S?.hat) : Art.mon(l.mon, Game.S?.flags.won ? 1 : 0), quiz ? 1.6 : 2)); dotsEl.replaceChildren(...l.steps.map((_, k) => h('i', k === i ? 'on' : ''))); row.classList.toggle('quiz', quiz);
         const back = btn('אחורה', () => go(-1), 'alt'), ans = quiz ? s.c.map((t, k) => { const b = btn(`<span dir="ltr">${t}</span>`, () => answer(b, k), 'num'); return b; }) : [];
         if (quiz) row.replaceChildren(...ans); else { row.replaceChildren(btn('הלאה', () => go(1), 'red'), back); back.disabled = !i; } row.firstChild.focus({ preventScroll: true });
       }

@@ -19,7 +19,7 @@ const Party = (() => {
 
     shot.list = (L, g, shadow, time) => {
       const draw = (c, x, y) => g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height + 1));
-      for (const [i, [id, x, y]] of FRIENDS.entries()) L.push({ b: y, f: () => { const m = Art.mon(SCRIPT.foes[id].m), up = y - (party ? Math.abs(Math.sin(time * 6 + x)) * 5 : 0); shadow(x, y, 20); draw(m, x, up); draw(cone(COL[i % 5]), x + (HAT[id] || 0), up - m.height + 4 + top(id, m)); } });
+      for (const [i, [id, x, y]] of FRIENDS.entries()) L.push({ b: y, f: () => { const m = Art.mon(SCRIPT.foes[id].m, party && Math.floor(time * 1.5 + x) % 3 === 0 ? 2 : 1), up = y - (party ? Math.abs(Math.sin(time * 6 + x)) * 5 : 0); shadow(x, y, 20); draw(m, x, up); draw(cone(COL[i % 5]), x + (HAT[id] || 0), up - m.height + 4 + top(id, m)); } });
       for (const [i, [x, y]] of [[232, 206], [310, 206], [150, 230], [394, 236]].entries()) L.push({ b: y - 40, f: () => { for (let k = -1; k < 2; k++) { const bx = x + k * 9 + Math.sin(time * 1.5 + i + k) * 2, by = y - 48 - (k ? 0 : 8); g.fillStyle = '#1d2b4a'; for (let j = 0; j < 30; j += 1) g.fillRect(Math.round(bx + (x - bx) * j / 30), Math.round(by + j * (y - by) / 30), 1, 2); draw(ball(COL[(i * 2 + k + 5) % 5]), bx, by); } } });
       if (tv) L.push({ b: tv.y - 1, f: () => { shadow(tv.x, tv.y, 30); const a = Art.get('tvcart').c, x = Math.round(tv.x - 16), y = Math.round(tv.y - 47); g.drawImage(a, x, y); screen(g, x + 5, y + 7, time); } });
     };

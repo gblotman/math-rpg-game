@@ -59,12 +59,18 @@ const Game = (() => {
   }
   /* אחרי הסיום: כל מי שפוגשים מוכן לתרגל. מי שיש לו גם חנות, שיר או משחק, מציע גם אותם */
   async function practice(n) { keys.clear(); pad.x = pad.y = 0; save(); let p; await fade(() => { p = Battle.practice(S, n.id, n.look || n.id, map.out); }); busy = true; await p; hud(); save(); }
+  /* יצור שכבר חבר: קרב שמח, בלי לאבד כוח */
+  async function duel(e) {
+    const p = SCRIPT.foes[e.id].pal; if (await UI.say(p.name, p.hi, ['קרב שמח', 'להתראות'])) return; pad.x = pad.y = 0; save(); Sound.music('battle'); $('#flash').classList.add('on'); await new Promise(r => setTimeout(r, 500)); $('#flash').classList.remove('on');
+    await Battle.happy(S, e.id, map.out); Sound.music(map.music); hud(); save();
+  }
   async function chat(n) {
     const d = SCRIPT.npc[n.id], more = { shop: 'לקנות', rap: 'לשמוע שיר', hoops: 'לשחק כדורסל', pits: 'לשחק גוגואים', dodge: 'לשחק מחניים' }[d.do], c = await UI.say(d.name, d.won, ['לתרגל', ...(more ? [more] : []), 'להתראות']);
     if (c === 0) await practice(n); else if (c === 1 && more) { if (d.do === 'rap') await rap(n); else if (d.do === 'shop') shop(); else if (!S.play) await UI.say(d.name, SCRIPT.practice.wait); else await mini(d.do); }
   }
   async function talk(n) {
-    busy = true; keys.clear(); if (n.look) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+    busy = true; keys.clear(); if (n.pal) n.dir = P.x > n.x ? 1 : -1; else if (n.look) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+    if (n.pal) { await duel(n); busy = false; return; }
     if (S.flags.won) { await chat(n); n.dir = n.home; busy = false; return; }
     if (SCRIPT.npc[n.id].do === 'rap') { await rap(n); n.dir = n.home; busy = false; return; }
     const d = SCRIPT.npc[n.id]; if (d.wait && !S.play) { await UI.say(d.name, d.wait); n.dir = n.home; busy = false; return; }
@@ -74,7 +80,7 @@ const Game = (() => {
   }
   async function act() {
     if (busy || UI.open()) return; const o = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[P.dir], x = P.x + o[0] * 14, y = P.y - 4 + o[1] * 14;
-    const n = map.npcs.map(n => [n, Math.hypot(n.x - x, n.y - 4 - y)]).filter(a => a[1] < 17).sort((a, b) => a[1] - b[1])[0]; if (n) return talk(n[0]);
+    const n = [...map.npcs, ...map.foes.filter(e => e.pal)].map(n => [n, Math.hypot(n.x - x, n.y - 4 - y)]).filter(a => a[1] < (a[0].pal ? 21 : 17)).sort((a, b) => a[1] - b[1])[0]; if (n) return talk(n[0]);
     const a = near(x, y); if (!a) return; if (SCRIPT.npc[a.do]) return talk({ id: a.do, x: P.x, y: P.y }); busy = true; if (a.do === 'hoops' || a.do === 'pits') { const who = Object.values(SCRIPT.npc).find(d => d.do === a.do); if (!S.play) await UI.say(who.name, S.flags.won ? SCRIPT.practice.wait : who.wait); else if (await UI.say('', a.do === 'hoops' ? 'לקלוע לסל?' : 'לשחק גוגואים?', ['כן', 'לא']) === 0) await mini(a.do); } else if (a.do.startsWith('comic')) await Comics.open(+a.do.slice(5)); else if (a.do.startsWith('lesson:')) await Boards.open(a.do.slice(7)); else if (a.do === 'homebooks' && S.flags.won) await Comics.shelf(); else if (a.do === 'tv') { if (S.flags.won) await TV.open(); else for (const t of SCRIPT.tv.wait) await UI.say(SCRIPT.npc.grandma.name, t); } else if (a.do === 'pc') { if (await UI.say('', SCRIPT.computer.ask, ['כן', 'לא']) === 0) { save(); Sound.music(null); await Computer.open(); Sound.music(map.music); } } else { if (a.do === 'taps' || a.do === 'meds' || a.do === 'cooler') heal(); for (const t of SCRIPT.acts[a.do]) await (Array.isArray(t) ? UI.say(...t) : UI.say('', fill(t))); } busy = false;
   }
   const near = (x, y) => map.acts.find(a => x > a.x - 3 && x < a.x + a.w + 3 && y > a.y - 4 && y < a.y + a.h + 4);
@@ -86,11 +92,12 @@ const Game = (() => {
     if (P.moving) { const k = 88 * dt / Math.max(1, Math.hypot(dx, dy)); if (Math.abs(dx) > Math.abs(dy)) P.dir = dx > 0 ? 'right' : 'left'; else P.dir = dy > 0 ? 'down' : 'up'; if (!hits(P.x + dx * k, P.y)) P.x += dx * k; if (!hits(P.x, P.y + dy * k)) P.y += dy * k; P.step += dt; saveT += dt; if (saveT > 4) { saveT = 0; save(); } const e = map.exits.find(e => P.x > e.x && P.x < e.x + e.w && P.y > e.y && P.y < e.y + e.h); if (e) return doExit(e); road(); if (busy) return; }
     for (const e of map.foes) {
       e.t += dt; const d = Math.hypot(P.x - e.x, P.y - e.y), own = SCRIPT.foes[e.id].sticker && S.stickers[SCRIPT.foes[e.id].sticker];
-      if (grace <= 0 && d < 15) return fight(e);
+      if (!e.pal && grace <= 0 && d < 15) return fight(e);
       let vx = 0, vy = 0; const go = (x, y, v) => { const l = Math.hypot(x - e.x, y - e.y) || 1; vx = (x - e.x) / l * v; vy = (y - e.y) / l * v; };
       /* רודפים אחרי רובוטי מרחק 60, ומוותרים רק במרחק 78, כדי לא להתלבט על הגבול */
-      e.chase = grace <= 0 && !own && e.r > 10 && d < (e.chase ? 78 : 60);
-      if (e.chase) { go(P.x, P.y, 30); e.to = null; }
+      e.chase = !e.pal && grace <= 0 && !own && e.r > 10 && d < (e.chase ? 78 : 60);
+      if (e.pal && d < 30) { e.to = null; e.wait = .5; if (Math.abs(P.x - e.x) > 4) e.dir = Math.sign(P.x - e.x); } /* חבר מחכה לנו במקום */
+      else if (e.chase) { go(P.x, P.y, 30); e.to = null; }
       else if (e.to) { if (Math.hypot(e.to[0] - e.x, e.to[1] - e.y) < 1.5 || (e.left -= dt) < 0) { e.to = null; e.wait = .6 + Math.random() * 1.6; } else go(...e.to, 18); }
       /* טיול: בוחרים נקודה ליד הבית, הולכים עד אליה ונחים */
       else if ((e.wait -= dt) < 0) { const a = Math.random() * 6.28, q = e.r * (.3 + Math.random() * .7); e.to = [e.hx + Math.cos(a) * q, e.hy + Math.sin(a) * q]; e.left = 6; }
@@ -112,13 +119,13 @@ const Game = (() => {
     const shadow = (x, y, w) => { g.fillStyle = 'rgba(29,43,74,.25)'; g.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); g.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5); };
     const label = o => { for (const [t, x, y, s, c] of o.a.labels) txt(t, o.x + x, o.y + y, s, c); };
     for (const n of map.npcs) L.push({ b: n.y, f: () => { shadow(n.x, n.y, 12); g.drawImage(Art.char(n.look, n.dir, n.f || 0), Math.round(n.x - 9), Math.round(n.y - 25 - (n.dance ? Math.abs(Math.sin(time * 9 + (n.ph || 0))) * 4 : 0))); } });
-    for (const e of map.foes) L.push({ b: e.y, f: () => { const m = Art.mon(SCRIPT.foes[e.id].m), hop = e.mv ? Math.abs(Math.sin(e.t * 9)) * 3 : Math.abs(Math.sin(e.t * 2.4)); shadow(e.x, e.y, 20); g.save(); g.translate(Math.round(e.x), Math.round(e.y - hop)); g.scale(-e.dir, 1); g.drawImage(m, -Math.round(m.width / 2), -m.height + 1); g.restore(); const own = S.stickers[SCRIPT.foes[e.id].sticker]; if (own) g.drawImage(Art.icon('star'), Math.round(e.x - 6), Math.round(e.y - m.height - 12), 12, 12); } });
+    for (const e of map.foes) L.push({ b: e.y, f: () => { const m = Art.mon(SCRIPT.foes[e.id].m, e.pal ? 1 : 0), hop = e.mv ? Math.abs(Math.sin(e.t * 9)) * 3 : Math.abs(Math.sin(e.t * 2.4)); shadow(e.x, e.y, 20); g.save(); g.translate(Math.round(e.x), Math.round(e.y - hop)); g.scale(-e.dir, 1); g.drawImage(m, -Math.round(m.width / 2), -m.height + 1); g.restore(); const own = !e.pal && S.stickers[SCRIPT.foes[e.id].sticker]; if (own) g.drawImage(Art.icon('star'), Math.round(e.x - 6), Math.round(e.y - m.height - 12), 12, 12); } });
     L.push({ b: P.y, f: () => { shadow(P.x, P.y, 12); const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step * 9) % 4] : 0; g.drawImage(Art.char(S.hero, P.dir, f, S.hat), Math.round(P.x - 9), Math.round(P.y - 25)); } });
     shot?.list(L, g, shadow, time); L.sort((a, b) => a.b - b.b).forEach(o => o.f());
     for (const [t, x, y, s, c] of map.labels) txt(t, x, y, s, c);
     shot?.over(g, cam, VW, VH, time);
     // בועה מעל מה שאפשר לדבר איתו
-    if (!busy) { const n = map.npcs.find(n => Math.hypot(n.x - P.x, n.y - P.y) < 26), a = !n && near(P.x + ({ left: -14, right: 14 }[P.dir] || 0), P.y - 4 + ({ up: -14, down: 14 }[P.dir] || 0)); if (n || a) { const x = n ? n.x : P.x, y = (n ? n.y : P.y) - 34 + Math.sin(time * 5); R(x - 6, y - 8, 12, 10, '#1d2b4a'); R(x - 5, y - 7, 10, 8, '#fff'); R(x - 1, y + 2, 3, 2, '#1d2b4a'); R(x - 1, y + 1, 2, 2, '#fff'); for (let i = -1; i < 2; i++) R(x - 1 + i * 3, y - 4, 2, 2, '#1d2b4a'); } }
+    if (!busy) { const n = map.npcs.find(n => Math.hypot(n.x - P.x, n.y - P.y) < 26) || map.foes.find(e => e.pal && Math.hypot(e.x - P.x, e.y - P.y) < 26), a = !n && near(P.x + ({ left: -14, right: 14 }[P.dir] || 0), P.y - 4 + ({ up: -14, down: 14 }[P.dir] || 0)); if (n || a) { const x = n ? n.x : P.x, y = (n ? n.y - (n.pal ? 12 : 0) : P.y) - 34 + Math.sin(time * 5); R(x - 6, y - 8, 12, 10, '#1d2b4a'); R(x - 5, y - 7, 10, 8, '#fff'); R(x - 1, y + 2, 3, 2, '#1d2b4a'); R(x - 1, y + 1, 2, 2, '#fff'); for (let i = -1; i < 2; i++) R(x - 1 + i * 3, y - 4, 2, 2, '#1d2b4a'); } }
   }
   /* טקסט חד על שלטים: מצויר ברזולוציה מלאה */
   function txt(t, x, y, s, c) { g.save(); g.font = `700 ${s}px Rubik, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillStyle = c; g.fillText(t, x, y + .5); g.restore(); }
@@ -173,7 +180,7 @@ const Game = (() => {
     const mus = h('div', 'songs'), on = v => { S.opts.music = Sound.opt.music = v; }, mute = btn('', () => { on(!S.opts.music); Sound.hold(false); Sound.refresh(); show(); save(); }, 'alt'), go = n => () => { if (!S.opts.music) { on(true); Sound.refresh(); } Sound.skip(n); };
     const show = () => { mute.innerHTML = `<b>מוזיקה: ${S.opts.music ? 'פועלת' : 'מושתקת'}</b><small>${Sound.inFight ? 'שיר קרב' : 'שיר'} ${Sound.song} מתוך ${Sound.songs}</small>`; }; show(); Sound.onSong = n => { if (!S) return; S.opts.song = n; show(); save(); }; mus.append(btn('<b>שיר קודם</b>', go(-1), 'blue'), mute, btn('<b>שיר הבא</b>', go(1), 'blue'));
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.22.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), mus, tog('sfx', 'צלילים')); d.append(gr, snd, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.23.2')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');

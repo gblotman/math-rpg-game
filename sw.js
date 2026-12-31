@@ -1,6 +1,6 @@
 /* עבודה בלי רשת. בכל גרסה חדשה מעלים את המספר, אחרת מכשירים מותקנים יישארו בגרסה הישנה. */
 importScripts('gimel-math-t2/files.js'); // רשימת הקבצים של "פרופסור רובוטי". הבנייה מעדכנת אותה
-const CACHE = 'raanana-math-rpg-0.22.0', GCACHE = 'raanana-math-rpg-gimel-' + GIMEL.version;
+const CACHE = 'raanana-math-rpg-0.23.2', GCACHE = 'raanana-math-rpg-gimel-' + GIMEL.version;
 /* שירי הקרב והסרטונים נשמרים בנפרד, כדי שלא יירדו שוב בכל גרסה. אם מחליפים קובץ באותו שם, מעלים את המספר */
 const MCACHE = 'raanana-math-rpg-music-4', MUSIC = ['battle1', 'battle2', 'battle3', 'party'].map(n => `music/${n}.mp3`).concat(['intro-wide', 'intro-tall', 'ending-wide', 'ending-tall'].flatMap(n => [`video/${n}.jpg`, `video/${n}.mp4`]));
 const music = async () => { const c = await caches.open(MCACHE); await Promise.all(MUSIC.map(async f => { if (!await c.match(f)) await c.add(f).catch(() => {}); })); };
