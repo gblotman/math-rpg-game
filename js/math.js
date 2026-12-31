@@ -955,7 +955,7 @@ const TOPICS=[
  {id:'word',name:'שאלות מילוליות',sub:'סיפורים עם מספרים',gen:genWord,subs:[...WP.map((_,i)=>i),'op','op','op'],hard:[...WPH.map((_,i)=>'h'+i)]},
 ];
 /* ================== המשחק ================== */
-const T_=Object.fromEntries(TOPICS.map(t=>[t.id,{name:t.name,gen:t.gen,subs:t.subs,hard:t.hard}]));
+const T_=Object.fromEntries(TOPICS.map(t=>[t.id,{name:t.name,sub:t.sub,gen:t.gen,subs:t.subs,hard:t.hard}]));
 const bags={},recent={};
 /* שאלה אחת. בלי sub: עוברים על כל הסוגים לפי הסדר של שקית מעורבבת, ולא חוזרים על 40 השאלות האחרונות בנושא */
 function make(topic,hard,sub){const t=T_[topic],bk=topic+(hard?'!':''),old=recent[topic]=recent[topic]||[];let q;
