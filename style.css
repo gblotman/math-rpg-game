@@ -97,7 +97,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 .pop{position:absolute;transform:translate(-50%,-50%);background:var(--paper);border:3px solid var(--ink);padding:2px 14px;font-weight:900;font-size:26px;white-space:nowrap;animation:popin .18s;pointer-events:none;z-index:1}
 .pop.miss{background:#a8d8f0}.pop.hit{background:var(--tile);color:#fff}
 @keyframes popin{from{transform:translate(-50%,-50%) scale(.4)}}
-.log{display:grid;gap:8px;text-align:center;font-size:20px;font-weight:700}.log p{animation:popin2 .2s}.log .v{font-size:38px;font-weight:900}.log .v.ok{color:#1f7f55}.log .v.no{color:#b8372a}
+.log{display:grid;gap:4px;text-align:center;font-size:36px;line-height:1.25;font-weight:900}.log.ok{color:#1f7f55}.log.no{color:#b8372a}.log p:first-child,.log .in{animation:popin2 .2s}
 @keyframes popin2{from{opacity:0;transform:translateY(6px)}}
 .fnum{position:absolute;font-weight:700;font-size:46px;transform:translate(-50%,-50%);color:#fff;z-index:2;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;animation:up 1.1s forwards;pointer-events:none}
 .fnum.crit{color:var(--sun);font-size:56px}.fnum.heal{color:#a8f0a0}
@@ -148,12 +148,12 @@ label.btn:focus-within{outline:3px solid var(--blue)}
   .q{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:24px}#bpanel>.q{width:min(920px,100%)}
 }
 @media(orientation:landscape) and (max-height:560px){
-  #battle,#battle:has(.t-table,.t-clock,.t-draw):not(.act){grid-template:minmax(0,1fr)/minmax(0,34%) minmax(0,1fr)}#battle.act{grid-template:minmax(0,1fr)/minmax(0,64%) minmax(0,1fr)}.pop{font-size:20px}.log .v{font-size:28px}#scene{border:0;border-inline-end:4px solid var(--ink)}#bpanel{padding:8px 12px}
+  #battle,#battle:has(.t-table,.t-clock,.t-draw):not(.act){grid-template:minmax(0,1fr)/minmax(0,34%) minmax(0,1fr)}#battle.act{grid-template:minmax(0,1fr)/minmax(0,64%) minmax(0,1fr)}.pop{font-size:20px}.log{font-size:26px}#scene{border:0;border-inline-end:4px solid var(--ink)}#bpanel{padding:8px 12px}
   .q{gap:12px}.pad .btn{min-height:46px}.disp{min-height:44px;line-height:38px;font-size:28px}.prompt{font-size:18px}.choices .btn{font-size:17px;padding:4px}.hp{font-size:13px;width:62%}.act .hp{width:calc(50% - 14px)}
   #title{padding-block:14px}#title h1 br{display:none}#title h1{font-size:min(15vh,6.6vw)}#tbtns{grid-template-columns:repeat(3,1fr);width:min(640px,100%)}
 }
 @media(max-width:600px){
-  #bagBtn span{display:none}
+  #bagBtn span{display:none}.log{font-size:30px}
   .hbox{width:212px;font-size:14px;padding:5px 8px;white-space:nowrap}.goal{position:absolute;top:calc(74px + env(safe-area-inset-top));inset-inline:8px;max-width:none;padding:3px 10px;flex-direction:row;justify-content:space-between;gap:10px;font-size:13px}.goal span{font-size:13px}
   #battle{grid-template-rows:minmax(0,32%) minmax(0,1fr)}#battle:has(.t-table,.t-clock,.t-draw,.t-num .visual :is(svg,.colx,.wallet,.packs,.dots,.digit-tiles,.blocks)):not(.act){grid-template-rows:minmax(0,18%) minmax(0,1fr)}#bpanel{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}.touch #dialog{bottom:calc(170px + env(safe-area-inset-bottom))}
   .item{gap:8px}.pad .btn{min-height:48px}.disp{min-height:46px;line-height:40px;font-size:30px}

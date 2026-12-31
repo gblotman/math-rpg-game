@@ -60,8 +60,11 @@ const Battle = (() => {
   /* ---------- מהלך ההתקפה ----------
      נכון: רובוטי פוגע, היצור נפגע, ואז היצור מתקיף ומחטיא.
      טעות: רובוטי מתקיף, היצור מתחמק, ואז היצור פוגע ברובוטי. */
-  /* בזמן ההתקפה כתובה למטה מילה או שתיים בלבד. את השאר מספרות האנימציה והתוויות שמעל הדמויות */
-  const log = (t, cls) => { const d = h('div', 'log'); d.setAttribute('aria-live', 'polite'); panel(d); d.append(h('p', cls, t)); };
+  /* הטקסט שלמטה: משפט קצר אחד בשני חלקים. החלק השני מופיע כשהיצור מתקיף, והמקום שלו שמור מראש כדי שהראשון לא יזוז */
+  function tell(ok) {
+    const n = st.foe.name, t = ok ? [`${SCRIPT.hero} פגע`, 'והתחמק מהמכה!'] : [`${n} ${vb('התחמק', 'התחמקה')}`, `${vb('ופגע', 'ופגעה')} ב${SCRIPT.hero}!`];
+    const d = h('div', 'log ' + (ok ? 'ok' : 'no')), [a, b] = t.map(x => h('p', '', x)); d.setAttribute('aria-live', 'polite'); b.style.visibility = 'hidden'; d.append(a, b); panel(d); return () => { b.style.visibility = ''; b.classList.add('in'); };
+  }
   /* תווית מעל דמות: "התחמק!", "פגיעה!" */
   function pop(who, txt, cls) { const e = h('div', 'pop ' + cls, txt); above(e, who, 6); setTimeout(() => e.remove(), 900); }
   const puff = (x, y) => burst(x, y, ['#fff', '#d8e0ec'], 8), foeMid = () => FY() - 34, vb = (m, f) => st.foe.f ? f : m;
@@ -93,21 +96,21 @@ const Battle = (() => {
   }
   const act = on => { $('#battle').classList.toggle('act', on); fit(); };
   /* מהלך שלם אחרי תשובה */
-  async function exchange(ok, strong, half, title) {
-    const s = st; act(true); panel(); log(title, ok ? 'v ok' : 'v no'); await beat(250); await heroAttack(ok, strong);
-    if (s.fhp > 0) await foeAttack(!ok, half); await beat(450); act(false);
+  async function exchange(ok, strong, half) {
+    const s = st; act(true); const more = tell(ok); await beat(250); await heroAttack(ok, strong);
+    if (s.fhp > 0) { more(); await foeAttack(!ok, half); } await beat(450); act(false);
   }
   const explain = q => new Promise(r => { const x = Ask.solution(q, r); panel(x.el); x.shown(); x.btn.focus({ preventScroll: true }); });
   async function turn(strong) {
     const s = st; if (!s.tq?.length) s.tq = MathQ.shuffle(s.foe.topics); const topic = s.tq.pop(), q = MathQ.make(topic, strong), stat = s.S.stats[topic] ||= { n: 0, ok: 0 }, v = Ask.view(q), two = q.choices?.length === 2; s.q = q;
     const ask = () => { panel(v.el); fit(); v.shown(); s.key = v.key; s.view = v; return v.next(); }; stat.n++;
     let a = await ask(); s.key = s.view = null;
-    if (a.ok) { stat.ok++; s.streak++; v.right(a.v); Sound.play('ok'); await beat(550); return exchange(true, strong, false, pick(SCRIPT.praise)); }
-    s.streak = 0; v.wrong(a.v); Sound.play('no'); await beat(700); await exchange(false, false, false, 'לא מדויק'); if (s.S.hp <= 0) return explain(q);
+    if (a.ok) { stat.ok++; s.streak++; v.right(a.v); Sound.play('ok'); await beat(550); return exchange(true, strong, false); }
+    s.streak = 0; v.wrong(a.v); Sound.play('no'); await beat(700); await exchange(false, false, false); if (s.S.hp <= 0) return explain(q);
     if (!two) {
       v.clear(); v.hint(); a = await ask(); s.key = s.view = null;
-      if (a.ok) { v.right(a.v); Sound.play('ok'); await beat(550); return exchange(true, false, false, 'תיקנתם!'); }
-      v.wrong(a.v); Sound.play('no'); await beat(700); await exchange(false, false, true, 'עוד לא');
+      if (a.ok) { v.right(a.v); Sound.play('ok'); await beat(550); return exchange(true, false, false); }
+      v.wrong(a.v); Sound.play('no'); await beat(700); await exchange(false, false, true);
     }
     await explain(q);
   }
