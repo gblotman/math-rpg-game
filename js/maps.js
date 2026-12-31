@@ -33,7 +33,7 @@ const Maps = (() => {
     o('tower', 1, 13, 'tower'); o('oldhouse', 9, 13, 'house'); o('school', 17, 10);
     for (let x = 17; x < 26; x++) o('fence', x, 13); for (let x = 32; x < 41; x++) o('fence', x, 13); o('gate', 26, 13);
     exit(27, 12, 4, 1, 'yard', 17, 23, 'up');
-    o('synagogue', 42, 13, 'shul'); o('shikun', 49, 13);
+    o('synagogue', 42, 13); m.solids.pop(); block(42, 10, 2.8, 4); block(46.2, 10, 2.8, 4); block(44.8, 10, 1.4, 3); exit(44.8, 13, 1.4, .7, 'shul', 7, 9, 'up'); o('shikun', 49, 13);
     o('tree', 8, 5); o('cypress', 15, 6); o('cypress', 41, 7); o('tree', 45, 4); o('tree', 11, 4); f(8, 0, 9, 2, 'grass', 1); f(41, 0, 9, 2, 'grass', 1);
     o('bougain', 40, 13); o('bougain', 8, 14); o('lamp', 16, 14); o('lamp', 24, 14); o('lamp', 33, 14); o('lamp', 48, 14); o('streetsign', 34, 14);
     // כביש
@@ -80,7 +80,7 @@ const Maps = (() => {
   hall('hall2', 'קומה 1', 38, [[3, 'door', 'חדר מנהלת', 'office', 7, 8, 'boss'], [18, 'door', 'מחשבים', 'computers', 7, 8], [25, 'door', 'מדעים', 'science', 7, 8], [33, 'stairsUp', 'לקומה 0', 'hall1', 34.5, 5]], ({ f, o, foe, npc, block }) => {
     f(0, 8, 38, 1, 'wallTop'); block(0, 8, 38, 1); npc('principal', 'principal', 7, 4); o('window', 9, 2); o('noticeboard', 13, 2); o('hooks', 21, 2); o('window', 28, 2); o('plant', 1, 4); o('plant', 16, 4); o('trash', 23, 4); foe('clock', 20, 6, 50);
   });
-  const room = (id, name, w, h, floor, to, tx, build, music = 'school') => map(id, name, w, h, floor, k => { walls(k.f, w, h); bottomDoor(k, w, h, Math.floor(w / 2) - 1, to, tx, to === 'town' ? 30 : 4); build(k); }, { music });
+  const room = (id, name, w, h, floor, to, tx, build, music = 'school', ty = to === 'town' ? 30 : 4) => map(id, name, w, h, floor, k => { walls(k.f, w, h); bottomDoor(k, w, h, Math.floor(w / 2) - 1, to, tx, ty); build(k); }, { music });
   room('class', 'כיתה ג׳2', 14, 11, 'terrazzo', 'hall1', 8, ({ o, npc, foe }) => { o('blackboard', 3, 2); o('window', 9, 2); o('tdesk', 1, 5); npc('teacher', 'teacher', 5, 4); for (const y of [7, 9]) for (const x of [1, 4, 8, 11]) o('desk', x, y); o('plant', 13, 4); foe('eraser', 10, 5, 24); });
   room('nurse', 'חדר האחות', 12, 10, 'tileB', 'hall1', 4, ({ o, npc }) => { o('bed', 1, 6); o('window', 1, 2); o('cabinet', 9, 4); npc('nurse', 'nurse', 6, 4); o('plant', 11, 5); o('sofa', 7, 8); });
   room('library', 'הספרייה', 14, 10, 'carpet', 'hall1', 23, ({ o, npc, foe }) => { for (const x of [0, 3, 8, 11]) o('shelf', x, 4); o('shelf', 0, 7); o('tdesk', 9, 8); npc('librarian', 'librarian', 11, 6); o('globe', 6, 4); foe('book', 4, 6, 26); });
@@ -91,5 +91,6 @@ const Maps = (() => {
   room('office', 'חדר המנהלת', 14, 10, 'carpet', 'hall2', 4, ({ o, foe }) => { o('shelf', 0, 4); o('shelf', 11, 4); o('window', 5, 2); o('plant', 3, 4); o('plant', 10, 4); o('sofa', 0, 8); o('globe', 12, 8); foe('test', 6, 5, 8); }, 'boss');
   room('home', 'הבית', 14, 10, 'terrazzo', 'town', 7, ({ o, npc }) => { o('bed2', 0, 5); o('window', 2, 2); o('kitchen', 9, 4, 'fridge'); o('sofa', 1, 8); o('desk', 10, 8); npc('grandma', 'grandma', 8, 5); o('plant', 13, 6); });
   room('shop', 'המכולת', 12, 10, 'terrazzo', 'town', 20.4, ({ o, npc }) => { o('goods', 0, 4); o('goods', 9, 4); o('tdesk', 4, 5, 'grocer'); npc('grocer', 'grocer', 5.5, 4); o('goods', 0, 7); o('trash', 11, 6); });
+  room('shul', 'בית הכנסת', 14, 11, 'wood', 'town', 45.5, ({ m, o, npc }) => { o('ark', 5, 4); o('stained', 2, 2); o('stained', 11, 2); o('shelf', 0, 5); o('shelf', 11, 5); npc('rabbi', 'rabbi', 6.5, 6); for (const y of [7, 9]) for (const x of [1, 10]) o('pew', x, y); m.paint = r => { r(98, 80, 28, 80, '#b8384a'); r(98, 80, 2, 80, '#f2c230'); r(124, 80, 2, 80, '#f2c230'); }; }, 'school', 14);
   return { get: id => list[id](), ids: Object.keys(list) };
 })();

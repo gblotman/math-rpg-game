@@ -3,7 +3,7 @@
 const Save = (() => {
   const KEY = 'raanana-math-rpg-save-v1', GAME = 'raanana-math-rpg';
   const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
-  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, stickers: {}, flags: {}, stats: {}, best: {}, opts: { sfx: true, music: false } });
+  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, opts: { sfx: true, music: false } });
   const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
   function clean(s) {
@@ -18,6 +18,7 @@ const Save = (() => {
     for (const t of TOP) { if (o(s.stickers)[t]) f.stickers[t] = 1; const q = o(s.stats)[t]; if (q) { const n = int(q.n, 0, 1e6, 0); f.stats[t] = { n, ok: int(q.ok, 0, n, 0) }; } }
     for (const k of ['intro', 'won']) if (o(s.flags)[k]) f.flags[k] = 1;
     for (const k of ['hoops', 'pits', 'dodge']) if (o(s.best)[k]) f.best[k] = int(s.best[k], 0, 9999, 0);
+    f.rap = int(s.rap, 0, 1e6, 0);
     f.opts = { sfx: o(s.opts).sfx !== false, music: !!o(s.opts).music };
     return f;
   }

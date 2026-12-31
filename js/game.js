@@ -39,8 +39,22 @@ const Game = (() => {
   const heal = () => { S.hp = Save.maxHp(S); Sound.play('heal'); hud(); };
   async function mini(id) { await Mini.play(S, id); Sound.music(map.music); hud(); save(); }
   async function run(what) { if (what === 'heal') { heal(); UI.toast('הכוח מלא!'); } else if (what === 'shop') shop(); else await mini(what); }
+  /* הרבי שר: בכל שיחה השיר הבא, עם קצב וקפיצות */
+  async function rap(n) {
+    const K = SCRIPT.rap, song = K.songs[S.rap % K.songs.length], who = SCRIPT.npc[n.id].name; S.rap++; save();
+    await UI.say(who, K.hello.replace('{name}', song.name)); n.dance = true; Sound.music('rap', true);
+    for (const t of song.lines) await UI.say(who, t); n.dance = false; Sound.music(map.music); await UI.say(who, K.bye);
+  }
+  /* הכביש בעיר: מי שיורד אליו לא במעבר החציה מקבל תזכורת, פעם אחת בכל חצייה */
+  let warned = false;
+  function road() {
+    if (map.id !== 'town') { warned = false; return; } const x = Math.floor(P.x / 16), t = map.g[Math.floor((P.y - 3) / 16)]?.[x];
+    if (t !== 'road' && t !== 'dash') { if (t !== 'zebra') warned = false; return; } if (warned) return;
+    warned = true; busy = true; Sound.play('no'); UI.say('', SCRIPT.acts.road[0]).then(() => { busy = false; });
+  }
   async function talk(n) {
     busy = true; keys.clear(); if (n.look) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+    if (SCRIPT.npc[n.id].do === 'rap') { await rap(n); n.dir = n.home; busy = false; return; }
     const d = SCRIPT.npc[n.id], L = (!need() && d.done) || d.lines;
     for (let i = 0; i < L.length; i++) { const lastLine = i === L.length - 1; if (lastLine && d.do && d.do !== 'shop') { if (await UI.say(d.name, fill(L[i]), ['כן', 'לא']) === 0) await run(d.do); } else await UI.say(d.name, fill(L[i])); }
     if (d.do === 'shop') shop(); n.dir = n.home; busy = false;
@@ -56,7 +70,7 @@ const Game = (() => {
     time += dt; if (busy || UI.open()) return; grace -= dt;
     let dx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) + pad.x, dy = (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0) + pad.y;
     P.moving = !!(dx || dy);
-    if (P.moving) { const k = 88 * dt / Math.max(1, Math.hypot(dx, dy)); if (Math.abs(dx) > Math.abs(dy)) P.dir = dx > 0 ? 'right' : 'left'; else P.dir = dy > 0 ? 'down' : 'up'; if (!hits(P.x + dx * k, P.y)) P.x += dx * k; if (!hits(P.x, P.y + dy * k)) P.y += dy * k; P.step += dt; saveT += dt; if (saveT > 4) { saveT = 0; save(); } const e = map.exits.find(e => P.x > e.x && P.x < e.x + e.w && P.y > e.y && P.y < e.y + e.h); if (e) return doExit(e); }
+    if (P.moving) { const k = 88 * dt / Math.max(1, Math.hypot(dx, dy)); if (Math.abs(dx) > Math.abs(dy)) P.dir = dx > 0 ? 'right' : 'left'; else P.dir = dy > 0 ? 'down' : 'up'; if (!hits(P.x + dx * k, P.y)) P.x += dx * k; if (!hits(P.x, P.y + dy * k)) P.y += dy * k; P.step += dt; saveT += dt; if (saveT > 4) { saveT = 0; save(); } const e = map.exits.find(e => P.x > e.x && P.x < e.x + e.w && P.y > e.y && P.y < e.y + e.h); if (e) return doExit(e); road(); if (busy) return; }
     for (const e of map.foes) {
       e.t += dt; const d = Math.hypot(P.x - e.x, P.y - e.y), own = SCRIPT.foes[e.id].sticker && S.stickers[SCRIPT.foes[e.id].sticker];
       if (grace <= 0 && d < 15) return fight(e);
@@ -72,7 +86,7 @@ const Game = (() => {
     const L = map.objs.filter(o => vis(o.x, o.y, o.a.c.width, o.a.c.height)).map(o => ({ b: o.base, f: () => { g.drawImage(o.a.c, o.x, o.y); label(o); } }));
     const shadow = (x, y, w) => { g.fillStyle = 'rgba(29,43,74,.25)'; g.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); g.fillRect(Math.round(x - w / 2 + 2), Math.round(y - 3), w - 4, 5); };
     const label = o => { for (const [t, x, y, s, c] of o.a.labels) txt(t, o.x + x, o.y + y, s, c); };
-    for (const n of map.npcs) L.push({ b: n.y, f: () => { shadow(n.x, n.y, 12); g.drawImage(Art.char(n.look, n.dir, 0), Math.round(n.x - 9), Math.round(n.y - 25)); } });
+    for (const n of map.npcs) L.push({ b: n.y, f: () => { shadow(n.x, n.y, 12); g.drawImage(Art.char(n.look, n.dir, 0), Math.round(n.x - 9), Math.round(n.y - 25 - (n.dance ? Math.abs(Math.sin(time * 9)) * 4 : 0))); } });
     for (const e of map.foes) L.push({ b: e.y, f: () => { const m = Art.mon(SCRIPT.foes[e.id].m), hop = e.mv ? Math.abs(Math.sin(e.t * 9)) * 3 : Math.abs(Math.sin(e.t * 2.4)); shadow(e.x, e.y, 20); g.save(); g.translate(Math.round(e.x), Math.round(e.y - hop)); g.scale(-e.dir, 1); g.drawImage(m, -Math.round(m.width / 2), -m.height + 1); g.restore(); const own = S.stickers[SCRIPT.foes[e.id].sticker]; if (own) g.drawImage(Art.icon('star'), Math.round(e.x - 6), Math.round(e.y - m.height - 12), 12, 12); } });
     L.push({ b: P.y, f: () => { shadow(P.x, P.y, 12); const f = P.moving ? [1, 0, 2, 0][Math.floor(P.step * 9) % 4] : 0; if (grace > 0 && grace < 4 && !UI.open() && Math.floor(time * 8) % 2 && map.foes.length) g.globalAlpha = .65; g.drawImage(Art.char(S.hero, P.dir, f, S.hat), Math.round(P.x - 9), Math.round(P.y - 25)); g.globalAlpha = 1; } });
     L.sort((a, b) => a.b - b.b).forEach(o => o.f());
@@ -106,7 +120,7 @@ const Game = (() => {
   }
   function menu() {
     if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
-    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.5')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.6')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
   function title() {

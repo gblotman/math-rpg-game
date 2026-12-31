@@ -53,6 +53,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 
 /* דו-שיח */
 #dialog{position:fixed;z-index:20;inset-inline:max(10px,calc(50% - 340px));bottom:calc(12px + env(safe-area-inset-bottom));background:var(--paper);border:4px solid var(--ink);box-shadow:inset 0 0 0 3px var(--teal);padding:20px 20px 16px;min-height:112px;font-size:20px;cursor:pointer}
+#dtext{white-space:pre-line}
 #dname{position:absolute;top:-20px;inset-inline-start:14px;background:var(--tile);color:#fff;border:3px solid var(--ink);padding:2px 12px;font-size:17px}
 #dmore{position:absolute;bottom:12px;inset-inline-end:16px;width:14px;height:10px;background:var(--tile);clip-path:polygon(0 0,100% 0,50% 100%);animation:bob .7s infinite alternate}
 @keyframes bob{to{transform:translateY(4px)}}

@@ -1,4 +1,4 @@
-# המבחן הגדול (גרסה 0.5)
+# המבחן הגדול (גרסה 0.6)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript: no build step, no libraries, no image files.
 
@@ -13,10 +13,10 @@ The game is then served at `https://<account>.github.io/<repository>/`.
 ## Where things are
 | File | What it holds |
 |---|---|
-| `js/script.js` | **All story text**, characters' lines, enemy names and stats, item prices. Edit this to write the script. |
+| `js/script.js` | **All story text**, characters' lines, the rabbi's rap songs, enemy names and stats, item prices. Edit this to write the script. |
 | `js/math.js` | Question generators, 142 types in 7 topics, taken from [gimel-math-t2](https://github.com/gblotman/gimel-math-t2) (version 7) |
 | `js/answers.js`, `questions.css` | The question screen: number pad, choices, fill-in tables, clock hands, drawing an angle |
-| `js/maps.js` | Town, school yard, two corridors and rooms |
+| `js/maps.js` | Town, school yard, two corridors, rooms and the synagogue |
 | `js/art.js` | All pixel art, drawn in code |
 | `js/battle.js` | Turn-based battle |
 | `js/minigames.js` | Hoops, dodgeball, apricot pits |

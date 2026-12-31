@@ -17,6 +17,8 @@ const Sound = (() => {
     battle: { ms: 135, a: N('69 69 . 72 . 69 76 . 74 74 . 72 . 71 72 . 69 69 . 72 . 76 81 . 79 . 76 . 74 . 71 .'), b: N('45 45 57 45 45 57 45 57 41 41 53 41 41 53 41 53 45 45 57 45 45 57 45 57 40 40 52 40 40 52 40 52') },
     boss: { ms: 150, a: N('64 . 65 64 . 59 60 . 64 . 65 64 . 68 69 . 72 . 71 69 . 68 65 . 64 . 62 60 . 59 . .'), b: N('40 40 52 40 40 52 40 41 40 40 52 40 40 52 44 45 45 45 57 45 41 41 53 41 40 40 52 40 47 47 40 .') }
   };
-  function music(n) { cur = n; clearInterval(timer); timer = 0; step = 0; if (!opt.music || !TUNES[n]) return; const t = TUNES[n]; timer = setInterval(() => { if (document.hidden) return; const i = step++ % 32; if (t.a[i]) tone(t.a[i], 0, t.ms / 700, 'square', .022); if (t.b[i]) tone(t.b[i], 0, t.ms / 600, 'triangle', .05); }, t.ms); }
+  TUNES.rap = { ms: 165, a: N('. . . . 69 . 69 . . . 72 . 69 . . . . . . . 69 . 69 . . . 76 . 74 72 . .'), b: N('33 . . 33 57 . . 33 . . 33 . 57 . . . 33 . . 33 57 . . 33 . 33 33 . 57 . 57 .') };
+  /* force = לנגן גם כשהמוזיקה כבויה (הקצב של הרבי, אם הצלילים פועלים) */
+  function music(n, force) { cur = n; clearInterval(timer); timer = 0; step = 0; if (!(opt.music || force && opt.sfx) || !TUNES[n]) return; const t = TUNES[n]; timer = setInterval(() => { if (document.hidden) return; const i = step++ % 32; if (t.a[i]) tone(t.a[i], 0, t.ms / 700, 'square', .022); if (t.b[i]) tone(t.b[i], 0, t.ms / 600, 'triangle', .05); }, t.ms); }
   return { opt, play: n => { if (opt.sfx) FX[n]?.(); }, music, refresh: () => music(cur), unlock: ctx };
 })();
