@@ -1,6 +1,6 @@
-/* גיים פד: מקל או חצים לתנועה ולמעבר בין כפתורים. A = בחירה, B = חזרה או מחיקה, X = עזרה, Y = אישור או פינת דף, Start = תפריט */
+/* גיים פד: מקל או חצים לתנועה ולמעבר בין כפתורים. A = בחירה, B = חזרה או מחיקה, X = עזרה, Y = אישור או פינת דף, Start = תפריט, Select = תיק */
 const Pad = (() => {
-  const B = { A: 0, B: 1, X: 2, Y: 3, START: 9, U: 12, D: 13, L: 14, R: 15 }; let run = false, old = {}, dir = '', next = 0, last;
+  const B = { A: 0, B: 1, X: 2, Y: 3, SEL: 8, START: 9, U: 12, D: 13, L: 14, R: 15 }; let run = false, old = { SEL: true } /* מי שחזר מהמחשב עם Select עדיין לוחץ עליו */, dir = '', next = 0, last;
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, on = s => !$(s).hidden;
   /* החלון הפעיל, מהעליון לתחתון. null = הולכים בעולם */
   const root = () => on('#modal') ? $('#modal') : on('#dialog') ? $('#dialog') : on('#mini') ? $('#mini') : on('#battle') ? $('#bpanel') : on('#title') ? $('#title') : null;
@@ -17,19 +17,19 @@ const Pad = (() => {
     if (best) { Sound.play('blip'); focus(best); } else if (dy) (r.querySelector('.win') || r).scrollBy({ top: dy * 90 });
   }
   function press(k) {
-    const r = root(); if (!r) { if (k === 'A') Game.act(); else if (k === 'START' || k === 'Y') Game.menu(); return; }
+    const r = root(); if (!r) { if (k === 'A') Game.act(); else if (k === 'START' || k === 'Y') Game.menu(); else if (k === 'SEL') Game.bag(); return; }
     const l = items(r), a = document.activeElement, v = Battle.state?.view;
     if (r.id === 'dialog') { if (l.length) { if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); } else if (k === 'A' || k === 'B') UI.act(); return; }
-    if (r.id === 'modal') { if (k === 'B' || k === 'START') UI.closeModal(); else if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click(); return; }
+    if (r.id === 'modal') { if (k === 'B' || k === 'START' || k === 'SEL') UI.closeModal(); else if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click(); return; }
     if (r.id === 'mini') { if (!l.length) { if (k === 'A') Mini.press(); else if (k === 'START') $('#mexit').click(); } else if (k === 'A') (l.includes(a) ? a : l[0]).click(); else if (k === 'B') l[l.length - 1].click(); return; }
-    if (r.id === 'bpanel' && v && k !== 'START' && v.pad(k)) return;
+    if (r.id === 'bpanel' && v && k !== 'START' && k !== 'SEL' && v.pad(k)) return;
     if (k === 'A' && l.length) (l.includes(a) ? a : first(r, l)).click();
   }
   function step(dx, dy) { const r = root(); if (!r) return; const v = r.id === 'bpanel' && Battle.state?.view; if (v && v.turn(dx, dy)) return; const l = items(r); if (l.length) move(r, l, dx, dy); }
   const pads = () => { try { return [...navigator.getGamepads()].filter(p => p && p.connected); } catch { return []; } };
   const use = () => { if (!document.body.classList.contains('gpad')) { document.body.classList.add('gpad'); document.body.classList.remove('touch'); } };
   function poll(t) {
-    const all = pads(); if (!all.length) { run = false; old = {}; dir = ''; Game.stick(0, 0); Mini.stick(0); return; } requestAnimationFrame(poll); if (document.hidden) return;
+    const all = pads(); if (!all.length) { run = false; old = { SEL: true }; dir = ''; Game.stick(0, 0); Mini.stick(0); return; } requestAnimationFrame(poll); if (document.hidden) return;
     const down = i => all.some(p => p.buttons[i]?.pressed), ax = i => all.map(p => p.axes[i] || 0).reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0); let x = ax(0), y = ax(1);
     if (Math.hypot(x, y) < .35) x = y = 0; x = down(B.L) ? -1 : down(B.R) ? 1 : x; y = down(B.U) ? -1 : down(B.D) ? 1 : y;
     if (x || y) use();
@@ -38,7 +38,7 @@ const Pad = (() => {
     /* צעד אחד בין כפתורים, ואז חזרה מהירה אם ממשיכים להחזיק */
     const d = free || play || !(x || y) ? '' : Math.abs(x) > Math.abs(y) ? (x > 0 ? 'r' : 'l') : y > 0 ? 'd' : 'u';
     if (d !== dir) { dir = d; next = t + 380; if (d) step({ r: 1, l: -1 }[d] || 0, { d: 1, u: -1 }[d] || 0); } else if (d && t > next) { next = t + 110; step({ r: 1, l: -1 }[d] || 0, { d: 1, u: -1 }[d] || 0); }
-    for (const k of ['A', 'B', 'X', 'Y', 'START']) { const p = down(B[k]); if (p && !old[k]) { use(); Sound.unlock(); press(k); } old[k] = p; }
+    for (const k of ['A', 'B', 'X', 'Y', 'SEL', 'START']) { const p = down(B[k]); if (p && !old[k]) { use(); Sound.unlock(); press(k); } old[k] = p; }
     /* תמיד יש כפתור מסומן, גם אחרי שהמסך התחלף */
     if (r && document.body.classList.contains('gpad')) { const l = items(r); if (l.length && !l.includes(document.activeElement)) focus(first(r, l)); }
   }

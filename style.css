@@ -41,7 +41,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 #hStars{border:0;background:none;padding:2px 0;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .goal{display:flex;flex-direction:column;line-height:1.25;max-width:320px;text-align:center}
 .goal span{font-size:14px}
-#menuBtn{min-height:48px}
+.hbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.hbtns .btn{min-height:48px}#bagBtn{display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:10px}
 
 #touch{display:none}
 .touch #touch{display:block}body:has(#title:not([hidden])) #touch{display:none!important}
@@ -150,9 +150,12 @@ label.btn:focus-within{outline:3px solid var(--blue)}
   #title{padding-block:14px}#title h1 br{display:none}#title h1{font-size:min(15vh,6.6vw)}#tbtns{grid-template-columns:repeat(3,1fr);width:min(640px,100%)}
 }
 @media(max-width:600px){
+  #bagBtn span{display:none}
   .hbox{width:212px;font-size:14px;padding:5px 8px;white-space:nowrap}.goal{position:absolute;top:calc(74px + env(safe-area-inset-top));inset-inline:8px;max-width:none;padding:3px 10px;flex-direction:row;justify-content:space-between;gap:10px;font-size:13px}.goal span{font-size:13px}
   #battle{grid-template-rows:minmax(0,32%) minmax(0,1fr)}#battle:has(.t-table,.t-clock,.t-draw,.t-num .visual :is(svg,.colx,.wallet,.packs,.dots,.digit-tiles,.blocks)):not(.act){grid-template-rows:minmax(0,18%) minmax(0,1fr)}#bpanel{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}.touch #dialog{bottom:calc(170px + env(safe-area-inset-bottom))}
   .item{gap:8px}.pad .btn{min-height:48px}.disp{min-height:46px;line-height:40px;font-size:30px}
 }
 @media(max-width:600px) and (max-height:640px){#battle{grid-template-rows:minmax(0,22%) minmax(0,1fr)}#battle:has(.t-table,.t-clock,.t-draw,.t-num .visual :is(svg,.colx,.wallet,.packs,.dots,.digit-tiles,.blocks)):not(.act){grid-template-rows:0 minmax(0,1fr)}.pad .btn{min-height:44px}.prompt{font-size:18px}.disp{min-height:42px;line-height:36px;font-size:28px}.q{gap:6px}.hp{padding:1px 8px;font-size:13px}.hp small{display:none}.btn.help{min-height:38px}.pad{gap:4px}#mhead{font-size:15px;padding-inline:8px}#mhead .btn{min-height:44px;padding:4px 10px}}
+@media(max-width:379px){.hbtns{flex-direction:column-reverse;gap:6px}.goal{inset-inline-end:92px;flex-wrap:wrap;gap:0 10px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#pc{position:fixed;z-index:25;inset:0;width:100%;height:100%;border:0;background:#fff}

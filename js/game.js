@@ -76,8 +76,17 @@ const Game = (() => {
     for (const e of map.foes) {
       e.t += dt; const d = Math.hypot(P.x - e.x, P.y - e.y), own = SCRIPT.foes[e.id].sticker && S.stickers[SCRIPT.foes[e.id].sticker];
       if (grace <= 0 && d < 15) return fight(e);
-      let vx = 0, vy = 0; if (grace <= 0 && d < 60 && !own && e.r > 10) { vx = (P.x - e.x) / d * 30; vy = (P.y - e.y) / d * 30; } else { if ((e.wait -= dt) < 0) { const a = Math.random() * 6.28, go = Math.random() < .6; e.vx = go ? Math.cos(a) * 18 : 0; e.vy = go ? Math.sin(a) * 18 : 0; e.wait = 1 + Math.random() * 1.6; } vx = e.vx; vy = e.vy; if (Math.hypot(e.x + vx * dt - e.hx, e.y + vy * dt - e.hy) > e.r) { vx = (e.hx - e.x) * .5; vy = (e.hy - e.y) * .5; } }
-      const ok = (x, y) => !map.solids.some(([a, b, w, h]) => x + 11 > a && x - 11 < a + w && y > b && y - 8 < b + h); if (ok(e.x + vx * dt, e.y)) e.x += vx * dt; if (ok(e.x, e.y + vy * dt)) e.y += vy * dt; if (Math.abs(vx) > 2) e.dir = vx > 0 ? 1 : -1; e.mv = Math.hypot(vx, vy) > 3;
+      let vx = 0, vy = 0; const go = (x, y, v) => { const l = Math.hypot(x - e.x, y - e.y) || 1; vx = (x - e.x) / l * v; vy = (y - e.y) / l * v; };
+      /* רודפים אחרי רובוטי מרחק 60, ומוותרים רק במרחק 78, כדי לא להתלבט על הגבול */
+      e.chase = grace <= 0 && !own && e.r > 10 && d < (e.chase ? 78 : 60);
+      if (e.chase) { go(P.x, P.y, 30); e.to = null; }
+      else if (e.to) { if (Math.hypot(e.to[0] - e.x, e.to[1] - e.y) < 1.5 || (e.left -= dt) < 0) { e.to = null; e.wait = .6 + Math.random() * 1.6; } else go(...e.to, 18); }
+      /* טיול: בוחרים נקודה ליד הבית, הולכים עד אליה ונחים */
+      else if ((e.wait -= dt) < 0) { const a = Math.random() * 6.28, q = e.r * (.3 + Math.random() * .7); e.to = [e.hx + Math.cos(a) * q, e.hy + Math.sin(a) * q]; e.left = 6; }
+      const ok = (x, y) => !map.solids.some(([a, b, w, h]) => x + 11 > a && x - 11 < a + w && y > b && y - 8 < b + h), ox = e.x, oy = e.y; if (ok(e.x + vx * dt, e.y)) e.x += vx * dt; if (ok(e.x, e.y + vy * dt)) e.y += vy * dt;
+      const moved = Math.hypot(e.x - ox, e.y - oy) / dt; if (e.to && (vx || vy) && moved < 6) { e.to = null; e.wait = .4 + Math.random(); } // נתקע בקיר: נחים ובוחרים נקודה אחרת
+      /* פונים לצד השני רק כשבאמת הולכים אליו, ולא יותר מפעם בחצי שנייה */
+      e.turn = (e.turn || 0) - dt; if (Math.abs(vx) > 6 && Math.sign(vx) !== e.dir && e.turn <= 0) { e.dir = Math.sign(vx); e.turn = .5; } e.mv = moved > 6;
     }
   }
   function draw() {
@@ -113,6 +122,7 @@ const Game = (() => {
   function bagWin() {
     const d = h('div', 'body'), draw = () => { d.replaceChildren(); const l = h('div', 'list'); for (const [k, i] of Object.entries(SCRIPT.items)) { if (i.hat ? !S.hats.includes(k) : !S.items[k]) continue; const r = h('div', 'item'); r.append(icon(k, 40), h('div', '', `<b>${i.name}${i.hat ? '' : ' × ' + S.items[k]}</b><small>${i.desc}</small>`)); const b = btn(i.hat ? (S.hat === k ? 'להוריד' : 'ללבוש') : 'לאכול', () => { if (i.hat) S.hat = S.hat === k ? null : k; else { S.items[k]--; S.hp = Math.min(Save.maxHp(S), S.hp + i.heal); Sound.play('heal'); } hud(); save(); draw(); }); if (!i.hat) b.disabled = S.hp >= Save.maxHp(S); r.append(b); l.append(r); } if (!l.children.length) l.append(h('p', '', 'התיק ריק. אפשר לקנות חטיפים במכולת.')); d.append(l); }; draw(); UI.modal('התיק', d);
   }
+  const bag = () => { if (S && !busy && !UI.open()) bagWin(); };
   const readFile = async (f, ok) => { const s = f && f.size < 2e5 ? Save.parse(await f.text()) : null; if (s) ok(s); else UI.toast('זה לא קובץ שמירה של המשחק'); };
   const picker = (label, ok, cls) => { const l = h('label', 'btn ' + (cls || ''), label), i = h('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => { readFile(i.files[0], ok); i.value = ''; }; l.append(i); return l; };
   const load = s => { UI.closeModal(); enter(s); save(); UI.toast('השמירה נטענה'); };
@@ -122,7 +132,7 @@ const Game = (() => {
   }
   function menu() {
     if (busy || UI.open()) return; const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; if (k === 'music') Sound.refresh(); save(); }, 'alt');
-    gr.append(btn('<b>תיק</b><small>חטיפים וכובעים</small>', bagWin, 'blue'), btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.10')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>שמירה</b><small>ייצוא וייבוא</small>', saves, 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); UI.closeModal(); S = null; demo = null; title(); }, 'alt'), tog('sfx', 'צלילים'), tog('music', 'מוזיקה')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); d.append(gr, h('p', 'fine', 'תנועה: חצים או WASD. דיבור ובדיקה: רווח. גיים פד: מקל לתנועה, A לבחירה, B לחזרה ולמחיקה, X לעזרה, Y לאישור, Start לתפריט, Select לתיק. להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.11')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true; loadMap(S.map, S.x, S.y, 'down'); }
   function title() {
@@ -138,8 +148,8 @@ const Game = (() => {
   addEventListener('pointerdown', e => { Sound.unlock(); if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true); if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
   const dp = $('#dpad'), nub = $('#nub'); const mv = e => { const b = dp.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / (b.width / 2), y = (e.clientY - b.top - b.height / 2) / (b.height / 2), l = Math.hypot(x, y); if (l < .2) pad.x = pad.y = 0; else { pad.x = x / Math.max(1, l); pad.y = y / Math.max(1, l); const n = Math.hypot(pad.x, pad.y); pad.x /= n; pad.y /= n; } nub.style.transform = `translate(${pad.x * 26}px,${pad.y * 26}px)`; };
   dp.addEventListener('pointerdown', e => { e.preventDefault(); dp.setPointerCapture(e.pointerId); mv(e); }); dp.addEventListener('pointermove', e => { if (dp.hasPointerCapture(e.pointerId)) mv(e); }); for (const n of ['pointerup', 'pointercancel']) dp.addEventListener(n, () => { pad.x = pad.y = 0; nub.style.transform = ''; });
-  $('#abtn').addEventListener('click', () => { if (!UI.act()) act(); }); $('#menuBtn').addEventListener('click', menu); $('#hud').addEventListener('click', e => { if (e.target.closest('#hStars')) { if (!busy && !UI.open()) report(); } });
+  $('#abtn').addEventListener('click', () => { if (!UI.act()) act(); }); $('#menuBtn').addEventListener('click', menu); $('#bagBtn').prepend(icon('bag', 30)); $('#bagBtn').addEventListener('click', () => { Sound.play('tap'); bag(); }); $('#hud').addEventListener('click', e => { if (e.target.closest('#hStars')) { if (!busy && !UI.open()) report(); } });
   addEventListener('resize', resize); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); document.addEventListener('contextmenu', e => { if (e.target.closest('#dpad,#abtn,canvas')) e.preventDefault(); });
   resize(); { const s = Computer.back() && Save.load(); if (s) { enter(s); P.dir = 'up'; } else title(); } requestAnimationFrame(loop);
-  return { get S() { return S; }, get P() { return P; }, get map() { return map; }, get busy() { return busy; }, loadMap, fight, mini, hits, hud, title, enter, act, menu, stick(x, y) { pad.x = x; pad.y = y; } };
+  return { get S() { return S; }, get P() { return P; }, get map() { return map; }, get busy() { return busy; }, loadMap, fight, mini, hits, hud, title, enter, act, menu, bag, stick(x, y) { pad.x = x; pad.y = y; } };
 })();
