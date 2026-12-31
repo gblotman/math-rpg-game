@@ -73,7 +73,7 @@ const Maps = (() => {
     for (const [x, art, t, to, tx, ty, lock] of doors) { const W = Art.get(art).w; block(x0, 3, x - x0, 1); x0 = x + W; o(art, x, 3); label(t, x + W / 2, .5); exit(x, 3, W, .8, to, tx, ty, art === 'stairsUp' ? 'down' : 'up', lock); }
     block(x0, 3, w - x0, 1); extra(k);
   }, { music: 'school' });
-  hall('hall1', 'קומה 0', 38, [[3, 'door', 'אחות', 'nurse', 6, 8], [7, 'door', 'כיתה ג׳2', 'class', 7, 9], [10, 'door', 'כיתה ג׳1', 'class1', 7, 8], [22, 'door', 'ספרייה', 'library', 7, 8], [28, 'door', 'אולם ספורט', 'gym', 9, 9], [33, 'stairsUp', 'לקומה 1', 'hall2', 34.5, 5]], k => {
+  hall('hall1', 'קומה 0', 38, [[3, 'door', 'מזכירות', 'nurse', 6, 8], [7, 'door', 'כיתה ג׳2', 'class', 7, 9], [10, 'door', 'כיתה ג׳1', 'class1', 7, 8], [22, 'door', 'ספרייה', 'library', 7, 8], [28, 'door', 'אולם ספורט', 'gym', 9, 9], [33, 'stairsUp', 'לקומה 1', 'hall2', 34.5, 5]], k => {
     const { f, o, foe, exit, block } = k; f(0, 8, 38, 1, 'wallTop'); f(16, 8, 2, 1, 'mat'); block(0, 8, 16, 1); block(18, 8, 20, 1); exit(16, 8.4, 2, .6, 'yard', 17, 9, 'down');
     o('noticeboard', 15, 2); k.m.acts.push({ x: 240, y: 48, w: 64, h: 16, do: 'board' }); o('hooks', 12, 2); o('hooks', 25, 2); o('window', 19, 2); o('plant', 1, 4); o('plant', 20, 4); o('trash', 13, 4); o('trash', 31, 4); foe('pencil', 25, 6, 50); foe('bag', 7, 6, 40);
   });
@@ -82,7 +82,8 @@ const Maps = (() => {
   });
   const room = (id, name, w, h, floor, to, tx, build, music = 'school', ty = to === 'town' ? 30 : 4) => map(id, name, w, h, floor, k => { walls(k.f, w, h); bottomDoor(k, w, h, Math.floor(w / 2) - 1, to, tx, ty); build(k); }, { music });
   room('class', 'כיתה ג׳2', 14, 11, 'terrazzo', 'hall1', 8, ({ o, npc, foe }) => { o('blackboard', 3, 2); o('window', 9, 2); o('tdesk', 1, 5); npc('teacher', 'teacher', 5, 4); for (const y of [7, 9]) for (const x of [1, 4, 8, 11]) o('desk', x, y); o('plant', 13, 4); foe('eraser', 10, 5, 24); });
-  room('nurse', 'חדר האחות', 12, 10, 'tileB', 'hall1', 4, ({ o, npc }) => { o('bed', 1, 6); o('window', 1, 2); o('cabinet', 9, 4); npc('nurse', 'nurse', 6, 4); o('plant', 11, 5); o('sofa', 7, 8); });
+  /* המזכירות. המזהה נשאר nurse, כי הוא כתוב בשמירות מהזמן שזה היה חדר האחות */
+  room('nurse', 'המזכירות', 12, 10, 'terrazzo', 'hall1', 4, ({ o, npc }) => { o('files', 0, 4); o('files', 2, 4); o('noticeboard', 4, 2); o('wallclock', 8, 1); o('copier', 8, 4); o('cabinet', 10, 4, 'meds'); npc('secretary', 'secretary', 5, 5); o('counter', 3, 6); o('chairs', 0, 8); o('cooler', 11, 6, 'cooler'); o('plant', 11, 8); });
   room('library', 'הספרייה', 14, 10, 'carpet', 'hall1', 23, ({ o, npc, foe }) => { [0, 3, 8, 11].forEach((x, i) => o('comics' + i, x, 4, 'comic' + i)); o('shelf', 0, 7); o('tdesk', 9, 8); npc('librarian', 'librarian', 11, 6); o('globe', 6, 4); foe('book', 4, 6, 26); });
   room('gym', 'אולם הספורט', 18, 11, 'wood', 'hall1', 29, ({ m, o, npc }) => { o('bars', 0, 4); o('bars', 3, 4); o('bars', 12, 4); o('bars', 15, 4); o('balls', 1, 8); o('window', 8, 2); npc('coach', 'coach', 9, 5); m.paint = r => { r(24, 82, 240, 1, '#fff'); r(24, 158, 240, 1, '#fff'); r(24, 82, 1, 76, '#fff'); r(264, 82, 1, 77, '#fff'); r(24, 120, 240, 1, '#d9302e'); }; });
   room('class1', 'כיתה ג׳1', 14, 10, 'terrazzo', 'hall1', 11, ({ o, foe }) => { o('window', 1, 2); o('blackboard', 5, 2); o('noticeboard', 10, 2); o('tdesk', 10, 5); o('plant', 0, 4); for (const [x, y] of [[1, 6], [4, 6], [1, 8], [4, 8], [9, 8], [12, 8]]) o('desk', x, y); foe('compass', 8, 6, 22); });

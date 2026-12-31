@@ -2,7 +2,7 @@
 const Party = (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms)), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, X = 272, COL = ['#d9302e', '#f2c230', '#2fa36b', '#4a7fd0', '#e0578a'];
   /* מי בא לחגיגה ואיפה עומדים. האמצע נשאר פנוי לטלוויזיה */
-  const GUESTS = [['grandma', 206, 202], ['guard', 334, 202], ['teacher', 190, 226], ['kidA', 226, 236], ['kidB', 318, 236], ['nurse', 352, 226], ['kidC', 208, 258], ['rabbi', 336, 260], ['coach', 184, 284], ['librarian', 358, 286], ['grocer', 212, 292], ['falafel', 330, 292], ['janitor', 162, 254]];
+  const GUESTS = [['grandma', 206, 202], ['guard', 334, 202], ['teacher', 190, 226], ['kidA', 226, 236], ['kidB', 318, 236], ['secretary', 352, 226], ['kidC', 208, 258], ['rabbi', 336, 260], ['coach', 184, 284], ['librarian', 358, 286], ['grocer', 212, 292], ['falafel', 330, 292], ['janitor', 162, 254]];
   const FRIENDS = [['eraser', 156, 180], ['pencil', 190, 176], ['test', 338, 172], ['clock', 374, 184], ['calc', 140, 206], ['board', 404, 214], ['book', 128, 250], ['compass', 398, 254], ['bag', 118, 292], ['pigeon', 408, 296]];
   const HAT = { pigeon: -9 }, tops = {}, balloon = {}, ball = c => balloon[c] ||= Art.make(13, 17, ({ r, el }) => { el(6, 6, 5, 6, c); r(4, 3, 2, 3, '#fff'); r(5, 12, 3, 2, c); });
   /* כובע מסיבה לכל יצור, על הפיקסל הכי גבוה מתחת לכובע */
