@@ -2,7 +2,7 @@
 const Sound = (() => {
   let ac, timer, cur, step = 0;
   /* sv, mv = עוצמת הצלילים והמוזיקה, 0 עד 100. sfx, music = פועל או כבוי */
-  const opt = { sfx: true, music: false, sv: 50, mv: 50 }; // אותן ברירות מחדל כמו ב-save.js
+  const opt = { sfx: true, music: false, sv: 70, mv: 70 }; // אותן ברירות מחדל כמו ב-save.js
   /* כל צליל עובר דרך אחד משני ערוצים, וכך העוצמה משתנה גם באמצע שיר. 100 = העוצמה המלאה של המשחק */
   let bus = {}, out = 'sv'; const line = k => bus[k] ||= (() => { const g = ac.createGain(); g.gain.value = opt[k] / 100; g.connect(ac.destination); return g; })();
   const ctx = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { } return ac; };
