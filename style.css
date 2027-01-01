@@ -80,6 +80,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 #title h1{font:900 clamp(34px,min(11.5vw,15vh),104px)/1 Rubik,sans-serif;color:var(--sun);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;text-shadow:0 .09em 0 var(--tile),0 .16em 0 var(--ink)}
 #title p{background:var(--tile);color:#fff;border:3px solid var(--ink);padding:4px 18px;font-weight:700;font-size:20px;margin-top:-4px}
 #tbtns{display:grid;gap:10px;width:min(300px,100%);margin-top:auto}
+#title #tnote{max-width:min(620px,100%);margin:0;padding:6px 12px;border:0;background:rgba(29,43,74,.82);color:#fff;font-size:14px;line-height:1.35;font-weight:500;text-wrap:balance}.note{line-height:1.4}.ver{margin-top:4px;opacity:.75}
 #tbtns .btn{flex-direction:column;gap:0}
 
 /* קרב */

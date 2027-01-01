@@ -192,7 +192,7 @@ const Game = (() => {
   function menu() {
     const inB = !$('#battle').hidden; if (inB ? !$('#modal').hidden || !$('#mini').hidden : busy || UI.open()) return; Sound.hold(true); const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; if (k === 'music') { Sound.hold(false); Sound.refresh(); } /* מי שמדליק את המוזיקה שומע אותה מיד */ b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; save(); }, 'alt');
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>עזרה</b><small>מקשים ומפלצות</small>', () => Help.open(menu), 'blue')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'), two = h('div', 'grid2'); two.append(tog('music', 'מוזיקה'), tog('sfx', 'צלילים')); snd.append(h('h3', '', 'צלילים ומוזיקה'), two); d.append(gr, snd, h('p', 'fine', 'להורים: זה תרגול נוסף, וייתכנו בו טעויות. גרסה 0.33.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>עזרה</b><small>מקשים ומפלצות</small>', () => Help.open(menu), 'blue')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'), two = h('div', 'grid2'); two.append(tog('music', 'מוזיקה'), tog('sfx', 'צלילים')); snd.append(h('h3', '', 'צלילים ומוזיקה'), two); d.append(gr, snd, h('p', 'fine note', SCRIPT.notice), h('p', 'fine ver', 'גרסה 0.33.1')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');
@@ -200,7 +200,7 @@ const Game = (() => {
     if (S.flags.party || S.map === 'home') loadMap(S.map, S.x, S.y, 'down'); else loadMap('home', 104, 112, 'down'); if (!S.flags.party) { busy = true; party().then(() => { hud(); save(); busy = false; }); }
   }
   function title() {
-    $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'); c.replaceChildren();
+    $('#tnote').textContent = SCRIPT.notice; $('#hud').hidden = true; $('#title').hidden = false; Sound.music(null); const c = $('#tbtns'); c.replaceChildren();
     const l = Save.all();
     c.append(btn('<b>התחל משחק</b>', () => slots(), 'red'), btn('<b>עזרה</b>', () => Help.open(), 'gold'), btn('<b>סרטון הפתיחה</b>', () => Film.play('intro'), 'alt')); if (l.some(s => s?.flags.won)) c.append(btn('<b>סרטון הסיום</b>', () => Film.play('ending'), 'alt'));
     /* הדפדפן מודיע שאפשר להתקין רק אחרי שהדף נטען, ולכן הכפתור מתווסף או נעלם גם באמצע */
