@@ -76,6 +76,7 @@ const Sound = (() => {
   }
   /* משנים עוצמה. k = sv או mv */
   const level = (k, v) => { opt[k] = v; if (bus[k]) bus[k].gain.setTargetAtTime(v / 100, ac.currentTime, .02); for (const p of [town, fight, joy, festa]) p.level(); };
-  const api = { opt, level, play: n => { if (opt.sfx) FX[n]?.(); }, music, hold, refresh: () => music(cur, talk), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get playing() { return !!want?.playing; }, get inFight() { return want === fight || want === joy; } };
+  const setup = o => { Object.assign(opt, o); level('sv', opt.sv); level('mv', opt.mv); };
+  const api = { opt, setup, level, play: n => { if (opt.sfx) FX[n]?.(); }, music, hold, refresh: () => music(cur, talk), unlock: () => { ctx(); if (want && !want.playing) songs(); }, get playing() { return !!want?.playing; }, get inFight() { return want === fight || want === joy; } };
   return api;
 })();

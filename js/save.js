@@ -5,6 +5,9 @@ const Save = (() => {
   const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
   const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, home: [], prac: 0, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: false, sv: 50, mv: 50, song: 0 } });
   const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
+  const opts = p => ({ sfx: p.sfx !== false, music: 'mv' in p && !!p.music, sv: int(p.sv, 0, 100, 50), mv: int(p.mv, 0, 100, 50), song: int(p.song, 0, 999, 0) });
+  /* הגדרות הצליל של המכשיר. הן קודמות לאלה שבשמירה, כדי שאפשר יהיה לשנות אותן גם במסך הפתיחה */
+  const SND = 'raanana-math-rpg-sound', loadSound = () => { try { const p = JSON.parse(localStorage.getItem(SND)); return p && typeof p === 'object' ? opts(p) : null; } catch { return null; } }, storeSound = p => { try { localStorage.setItem(SND, JSON.stringify(opts(p))); } catch { } };
   /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
   function clean(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
@@ -26,7 +29,7 @@ const Save = (() => {
     f.play = s.play ? 1 : 0; // 1 = ניצחו יצור, ומותר לשחק מיני-משחק אחד
     f.rap = int(s.rap, 0, 1e6, 0);
     /* עד גרסה 0.35 לא היו עוצמות. שמירה משם מקבלת פעם אחת את ברירת המחדל החדשה: מוזיקה כבויה וצלילים ב-50% */
-    const p = o(s.opts); f.opts = { sfx: p.sfx !== false, music: 'mv' in p && !!p.music, sv: int(p.sv, 0, 100, 50), mv: int(p.mv, 0, 100, 50), song: int(p.song, 0, 999, 0) };
+    f.opts = opts(o(s.opts));
     return f;
   }
   const maxHp = s => 40 + (s.lvl - 1) * 5;
@@ -45,5 +48,5 @@ const Save = (() => {
     if (window.claude?.use) { const dl = await window.claude.use('downloads'); if (!dl) return false; await dl.save({ filename, data }); return true; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
   }
-  return { fresh, load, store, remove, use, all, get slot() { return slot; }, text, parse, exportFile, maxHp, TOP };
+  return { fresh, loadSound, storeSound, load, store, remove, use, all, get slot() { return slot; }, text, parse, exportFile, maxHp, TOP };
 })();
