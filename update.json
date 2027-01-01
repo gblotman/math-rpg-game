@@ -1,5 +1,5 @@
 {
- "version": "0.33.2",
+ "version": "0.33.3",
  "shell": 1,
  "files": {
   "index.html": "8eae582190d89fc976c3591e696224ac63f36cc2c5f7337862916003265a021d",
@@ -15,7 +15,7 @@
   "js/comics.js": "bbe56acdacd225fb5199c3711de2d04ce6db9074c16275271621e98238191ded",
   "js/computer.js": "57646337485a4c005473fc999b96e1e50045677af43ee1b4617f643d04ba28e8",
   "js/film.js": "5ba2202db857a77caff5f057d7c0f1ff04289f096edec438a8e76ac0b495ddfc",
-  "js/game.js": "019922716a790ca88e57afdd1ba4e57ed9fb62e9c44b63032907a58f1a97de5f",
+  "js/game.js": "98d59e93e0ae4d4617047fd7867e6f4d9a8f40701168bda9eb3757263a62196f",
   "js/gamepad.js": "5cbb3950c2514e8c9d600e18484f6713e9fbe2930abb6ef2cea29e5dae08af3c",
   "js/help.js": "1b0f96fc34c47a837faf31e68867110101d2028f39e85c4e65dbcdd356df8198",
   "js/maps.js": "24ce68e514228afda7e4074e60b17820ea3a9eeeae25d507a78e67034191ae9d",
@@ -65,7 +65,7 @@
   "comics/test-3.webp": "76475dfe3658e34a510e44a79bb002bad055315188abe49a0625f42e1696ca7b",
   "comics/test-4.webp": "afea160f514493f4fed7953568cdb1b3c16fd14f63ed814e9a8bb67abe03e013",
   "gimel-math-t2/favicon-robot2.svg": "3e959a87d0a3e0161feeb32f0661658c0bd5c229c42d5249b2fae5f95e98f998",
-  "gimel-math-t2/files.js": "035826f71bf91d1da0bfa24c48c0c51524986a75034cd94ba9a839823c4bcf15",
+  "gimel-math-t2/files.js": "9964d63c02e9a577a29d5170321bdd0873cfdaa7e6a744a00111256f85afe1bd",
   "gimel-math-t2/fonts/LICENSE-Assistant.txt": "7eaf6282cfab122b99ffd62a122fc27b6c3c8f2c65b56ff9b3a25badbc64887d",
   "gimel-math-t2/fonts/LICENSE-GveretLevin.txt": "d9b228718f3f81e69ce614c6b2f4c382fd34396ca8149b4f28d07e85b8781eba",
   "gimel-math-t2/fonts/LICENSE-SuezOne.txt": "82b2dfd15a8c292127b8ebe0f5a5fef897454e699218353512e3f06c1b335304",
@@ -77,7 +77,7 @@
   "gimel-math-t2/icons/robot2-192.png": "7cda6884244b23e7f562a8fe1ef00810be813dd5b7005031b82ab6cdec90ba19",
   "gimel-math-t2/icons/robot2-512.png": "f3944c8e724f37e7f2ca78fe9b794654f11573213b42c1546adbbc047ff4910a",
   "gimel-math-t2/icons/robot2-apple-touch.png": "7cda6884244b23e7f562a8fe1ef00810be813dd5b7005031b82ab6cdec90ba19",
-  "gimel-math-t2/index.html": "997917109d4e95ed0f103ad79ed84b3998f1e3b4f6f3a93e495e8ae3d1edd66d",
+  "gimel-math-t2/index.html": "1cab73699f8acd1ed1923f2507d84610956caf41a777a2ff0fd28287685a47fe",
   "gimel-math-t2/manifest.webmanifest": "ff579b7c2e1734dd51c4fa3cf5175fc3f628c5cec5fc22a8d78426292e6f7f3d",
   "gimel-math-t2/music/song1.mp3": "1c88efe21c6ee47710df7c2a75659c6509fbc90f25d7092e5263bc794f190be6",
   "gimel-math-t2/music/song2.mp3": "f43f0455948a3b15a86909e4f69b4acce1b1529b775825cdc76fdaed3fff6b10",
