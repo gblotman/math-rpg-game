@@ -1,9 +1,9 @@
 {
- "version": "0.33.4",
+ "version": "0.33.5",
  "shell": 1,
  "files": {
   "index.html": "8eae582190d89fc976c3591e696224ac63f36cc2c5f7337862916003265a021d",
-  "style.css": "4c71d21196ffbdcb9383b0b88773e17ff35cc4c895d0d56e016c8cd9a9a6df5a",
+  "style.css": "3f402313f4df96761ff8cfd07e58655cb6e2df61494731c8cc650b287c747672",
   "questions.css": "0ecba5cc74e184787bf74e4128c0cb76db44827faa6c4dcece67298446a23afb",
   "js/answers.js": "23520723d3e4ef52bb0edd31c0370c3c0f5736bc781de60dbe7c0a67c41c6e21",
   "js/app.js": "ee0c17778f18dec4f7f784db2bf271e3342767fedba1b54d0aea60da395a931b",
@@ -15,7 +15,7 @@
   "js/comics.js": "bbe56acdacd225fb5199c3711de2d04ce6db9074c16275271621e98238191ded",
   "js/computer.js": "57646337485a4c005473fc999b96e1e50045677af43ee1b4617f643d04ba28e8",
   "js/film.js": "5ba2202db857a77caff5f057d7c0f1ff04289f096edec438a8e76ac0b495ddfc",
-  "js/game.js": "469a14eaf2326ebb33f9cb51e0ee4dd7c6b5630d530ff059b1be1557c5501aba",
+  "js/game.js": "a04d1474c6817716f1a8a5b1734d378127c2e4358c45f8ba489ead615ed7c5b4",
   "js/gamepad.js": "5cbb3950c2514e8c9d600e18484f6713e9fbe2930abb6ef2cea29e5dae08af3c",
   "js/help.js": "1b0f96fc34c47a837faf31e68867110101d2028f39e85c4e65dbcdd356df8198",
   "js/maps.js": "24ce68e514228afda7e4074e60b17820ea3a9eeeae25d507a78e67034191ae9d",
