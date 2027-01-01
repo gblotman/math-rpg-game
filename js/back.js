@@ -9,8 +9,11 @@
   const box = document.createElement('div'); box.className = 'audioctl rpg'; box.append(b);
   const css = document.createElement('style');
   /* לאורך: בצד שמאל, מול כפתור האישור. לרוחב: בצד ימין, כי המקלדת בצד שמאל. הריווח שומר שהכפתור לא יכסה את סוף הדף */
-  css.textContent = `#rpgBack{position:fixed;z-index:10000;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));min-height:44px;width:auto;height:auto;display:block;padding:4px 14px;border:3px solid #1b2856;border-radius:0;background:#fff7e0;color:#1b2856;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
-@media(orientation:landscape){#rpgBack{left:auto;right:calc(8px + env(safe-area-inset-right))}}.rpg{display:contents!important}#rpgBack small{display:none}.pad #rpgBack small{display:inline;font-size:.85em}body{padding-bottom:58px}.nomouse,.nomouse *{cursor:none!important}`;
+  css.textContent = `body{padding-bottom:58px}#rpgBack{position:fixed;z-index:10000;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));min-height:44px;width:auto;height:auto;display:block;padding:4px 14px;border:3px solid #1b2856;border-radius:0;background:#fff7e0;color:#1b2856;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
+@media(orientation:landscape){#rpgBack{left:auto;right:calc(8px + env(safe-area-inset-right))}}
+/* בזמן תרגיל הכפתור בא אחרי המקלדת, בסוף הדף, כדי שלא יכסה מקשים */
+body:has(#game.active){padding-bottom:calc(8px + env(safe-area-inset-bottom))}body:has(#game.active) #rpgBack{position:static;margin:0 auto}
+.rpg{display:contents!important}#rpgBack small{display:none}.pad #rpgBack small{display:inline;font-size:.85em}.nomouse,.nomouse *{cursor:none!important}`;
   document.head.append(css); b.onclick = back; document.body.append(box); if (over) parent.postMessage('rpg-ready', '*');
   let held = true, heldB = true, home = false; // כפתור שעוד לחוץ מהמסך הקודם לא נחשב
   /* המסך הראשי, בלי חלון או סרטון מעליו */
