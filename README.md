@@ -1,4 +1,4 @@
-# מבחן המתמטיקה של רובוטי (גרסה 0.36.1)
+# מבחן המתמטיקה של רובוטי (גרסה 0.36.2)
 
 Hebrew retro math RPG for grade 3, set in Raanana. The hero is the robot רובוטי. Plain HTML, CSS and JavaScript, no libraries. The browser version runs as it is; the build only refreshes the copy of gimel-math-t2 and makes the desktop version.
 

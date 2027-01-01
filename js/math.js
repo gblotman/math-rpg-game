@@ -830,6 +830,9 @@ function angleSVG(deg,rot,L1,L2,color='#2b62c9',box=0){
    <circle r="6" fill="${color}"/></svg>`;
 }
 const cornerBtn='<button class="toolbtn" data-corner>פינת דף לבדיקה</button>';
+/* ההפרש הקטן ביותר בין שתי זוויות שמשווים, כדי שיראו אותו בעין גם כשהן מסובבות ובאורך שונה.
+   ככל שהזוויות רחבות יותר קשה יותר להבחין, ולכן ההפרש גדל איתן: 18 מעלות לפחות באתגר, 30 בשאלה רגילה */
+const seen=(a,b,hard)=>Math.abs(a-b)>=Math.max(hard?18:30,Math.min(a,b)*(hard?.18:.25));
 const randAng=t=>t==='right'?90:t==='acute'?R(22,72):R(108,160);
 function genAng(sub){
   if(sub==='clockH'){/* נוסף במשחק הזה: בחצי השעה גם המחוג הקצר זז, ולכן 3:30 היא זווית חדה */
@@ -844,7 +847,7 @@ function genAng(sub){
       hints:['נשווה את הזווית לפינה של דף: היא צרה יותר, רחבה יותר, או בדיוק כמוה?','לחצו על הכפתור "פינת דף" – הוא מניח פינת דף על הזווית.',ANGEX],
       explain:`זו <b>זווית ${ANG[t]}</b>. ${ANGEX}`});}
   if(sub==='compare'||sub==='compareH'){const hard=sub==='compareH';let d1,d2;const eqCase=Math.random()<(hard?.15:.2);
-    if(eqCase){d1=d2=90}else if(hard){do{d1=R(30,150);d2=d1+P([-1,1])*R(15,22)}while(d2<25||d2>160)}else{do{d1=R(25,160);d2=R(25,160)}while(Math.abs(d1-d2)<25)}
+    if(eqCase){d1=d2=90}else if(hard){do{d1=R(30,150);d2=d1+P([-1,1])*R(18,28)}while(d2<25||d2>160||!seen(d1,d2,true))}else{do{d1=R(25,160);d2=R(25,160)}while(!seen(d1,d2))}
     const big=d1>d2?1:2;const longArms=(hard||Math.random()<.65)?(big===1?2:1):(big);
     const L=i=>i===longArms?R(90,110):R(45,60);
     const ans=eqCase?'eq':d1>d2?'a':'b';
@@ -923,8 +926,8 @@ function genAng(sub){
       choices:[{label:'גדולה יותר',value:'big'},{label:'קטנה יותר',value:'small'}],answer:ans,
       hints:['נסדר את סוגי הזוויות מהקטנה לגדולה: חדה, ישרה, קהה, שטוחה.','זווית ישרה היא כמו פינת דף. חדה – צרה ממנה, קהה – רחבה ממנה.','זווית שטוחה פתוחה עד הסוף – כמו קו ישר.'],
       explain:`הסדר מהקטנה לגדולה: חדה, ישרה, קהה, שטוחה. לכן זווית ${ANG[O[i]]} <b>${ans==='big'?'גדולה':'קטנה'}</b> יותר מזווית ${ANG[O[j]]}.`});}
-  if(sub==='extreme'||sub==='extremeH'){const big=Math.random()<.5,labels=['א','ב','ג'],hard=sub==='extremeH',[lo,hi]=hard?P([[25,82],[98,165]]):[25,165],gap=hard?12:22;let ds;
-    do{ds=[R(lo,hi),R(lo,hi),R(lo,hi)]}while(Math.min(Math.abs(ds[0]-ds[1]),Math.abs(ds[1]-ds[2]),Math.abs(ds[0]-ds[2]))<gap);
+  if(sub==='extreme'||sub==='extremeH'){const big=Math.random()<.5,labels=['א','ב','ג'],hard=sub==='extremeH',[lo,hi]=hard?P([[25,82],[98,165]]):[25,165];let ds;
+    do{ds=[R(lo,hi),R(lo,hi),R(lo,hi)]}while(!seen(ds[0],ds[1],hard)||!seen(ds[1],ds[2],hard)||!seen(ds[0],ds[2],hard));
     const target=ds.indexOf(big?Math.max(...ds):Math.min(...ds)),order=[...ds].sort((a,b)=>a-b);
     const len=d=>{const r=order.indexOf(d);return big?[95,75,50][r]:[50,75,95][r]};/* misleading arm lengths */
     const vis=`<div class="vcol corner-scope"><div class="angs three">${ds.map((d,i)=>`<div class="angbox"><span class="alabel">${labels[i]}</span>${angleSVG(d,R(0,3)*90+R(-20,20),len(d),len(d),['#2b62c9','#c77700','#1f7f55'][i],110)}</div>`).join('')}</div>${cornerBtn}</div>`;
@@ -940,7 +943,7 @@ const POLY=[['ריבוע',[[30,20],[150,20],[150,140],[30,140]]],['מלבן',[[1
   ['מרובע',[[30,140],[185,140],[120,30],[30,30]]],['מרובע',[[15,140],[145,140],[185,40],[55,40]]],['מרובע',[[100,10],[170,80],[100,150],[30,80]]],
   ['מרובע',[[100,30],[190,80],[100,130],[10,80]]],['מרובע',[[30,140],[170,140],[140,40],[30,40]]],['מרובע',[[15,140],[185,140],[140,40],[60,40]]],
   ['מחומש',[[40,145],[160,145],[160,75],[100,15],[40,75]]],['מחומש',[[100,15],[180,72],[150,148],[50,148],[20,72]]],['מחומש',[[30,140],[170,140],[170,70],[110,20],[30,60]]],
-  ['מחומש',[[30,140],[170,140],[185,70],[100,15],[15,70]]],['משושה',[[60,20],[140,20],[185,80],[140,140],[60,140],[15,80]]]];
+  ['מחומש',[[30,140],[170,140],[190,70],[100,15],[10,70]]],['משושה',[[60,20],[140,20],[185,80],[140,140],[60,140],[15,80]]]];
 /* a dashed "page corner" square at every vertex, lying along one side and pointing into the shape */
 function polyCorners(p,c=40){const n=p.length;return p.map((v,i)=>{const A=p[(i+n-1)%n],B=p[(i+1)%n];
   const L=Math.hypot(B[0]-v[0],B[1]-v[1]),e=[(B[0]-v[0])/L,(B[1]-v[1])/L];let m=[-e[1],e[0]];
