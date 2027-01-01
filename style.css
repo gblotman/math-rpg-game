@@ -79,9 +79,12 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 #title{position:fixed;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(5vh + env(safe-area-inset-top)) 16px calc(5vh + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(rgba(29,43,74,.55),rgba(29,43,74,0) 45%,rgba(29,43,74,.6));overflow:auto;gap:12px}
 #title h1{font:900 clamp(34px,min(11.5vw,15vh),104px)/1 Rubik,sans-serif;color:var(--sun);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;text-shadow:0 .09em 0 var(--tile),0 .16em 0 var(--ink)}
 #title p{background:var(--tile);color:#fff;border:3px solid var(--ink);padding:4px 18px;font-weight:700;font-size:20px;margin-top:-4px}
-#tbtns{display:grid;gap:10px;width:min(300px,100%);margin-top:auto}
+/* לאורך: "התחל משחק" לכל הרוחב, והשאר בזוגות. אם נשאר כפתור בודד, גם הוא לכל הרוחב */
+#tbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(360px,100%);margin-top:auto}#tbtns .btn{min-width:0;padding-inline:6px}#tbtns .btn:first-child,#tbtns .btn:last-child:nth-child(even){grid-column:1/-1}
 #title #tnote{max-width:min(620px,100%);margin:0;padding:6px 12px;border:0;background:rgba(29,43,74,.82);color:#fff;font-size:14px;line-height:1.35;font-weight:500;text-wrap:balance}.note{line-height:1.4}.ver{margin-top:4px;opacity:.75}
 #tbtns .btn{flex-direction:column;gap:0}
+/* לרוחב, גם במחשב ובטלוויזיה: כל הכפתורים בשורה אחת למטה, כדי שיראו את רובוטי ואת הרחוב */
+@media(orientation:landscape){#title h1 br{display:none}#title h1{font-size:min(14vh,6.6vw,120px)}#tbtns{display:flex;justify-content:center;width:100%}#tbtns .btn{flex:0 1 150px;line-height:1.15}#tbtns .btn:first-child{flex-basis:190px}#title #tnote{max-width:100%}}
 
 /* קרב */
 #battle{position:fixed;z-index:15;inset:0;display:grid;grid-template-rows:minmax(0,42%) minmax(0,1fr);background:var(--ink)}
@@ -157,7 +160,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
   .bask{display:none}.bmenu .grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.bmenu .grid2 .btn{min-height:68px;font-size:18px;padding:4px}#bpanel>.bmenu{width:min(860px,100%)}
   .q{gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}.qtop{float:left;margin:0 8px 2px 0}.qtop .tag{display:none}.btn.help{min-height:40px}.qtext>:is(.visual,.hints){clear:both}.pad{grid-template-columns:repeat(6,minmax(0,1fr));width:min(380px,100%)}.pad .btn{min-height:50px}.disp{min-height:44px;line-height:38px;font-size:28px}.prompt{font-size:18px}.choices .btn{font-size:17px;padding:4px}
   .hp,.act .hp{font-size:13px;width:min(21%,220px);padding:2px 8px}#hpMe,.act #hpMe{left:calc(10px + env(safe-area-inset-left));right:auto;top:8px;bottom:auto}#hpFoe{left:auto;right:calc(96px + env(safe-area-inset-right));top:8px}.act #hpFoe{right:calc(10px + env(safe-area-inset-right))}#bmenuBtn{top:8px;right:calc(10px + env(safe-area-inset-right))}
-  #title{padding-block:14px}#title h1 br{display:none}#title h1{font-size:min(15vh,6.6vw)}#tbtns{grid-template-columns:repeat(3,1fr);width:min(640px,100%)}
+  #title{padding-block:12px;gap:8px}#title h1{font-size:min(15vh,6.6vw)}#tbtns{gap:8px}#tbtns .btn{font-size:16px}#title #tnote{font-size:12.5px;padding:4px 10px}
 }
 @media(max-width:600px){
   #bagBtn span{display:none}.log{font-size:30px}
@@ -169,6 +172,7 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 }
 @media(max-width:600px) and (max-height:640px){#battle{grid-template-rows:minmax(0,22%) minmax(0,1fr)}#battle:has(.t-table,.t-clock,.t-draw,.t-num .visual :is(svg,.colx,.wallet,.packs,.dots,.digit-tiles,.blocks)):not(.act){grid-template-rows:0 minmax(0,1fr)}.pad .btn{min-height:44px}.prompt{font-size:18px}.disp{min-height:42px;line-height:36px;font-size:28px}.q{gap:6px}.hp{padding:1px 8px;font-size:13px}.hp small{display:none}.btn.help{min-height:38px}.pad{gap:4px}#mhead{font-size:15px;padding-inline:8px}#mhead .btn{min-height:44px;padding:4px 10px}}
 @media(max-width:600px) and (orientation:landscape){#hud{flex-wrap:nowrap;align-items:flex-start}.hbox{flex:0 0 190px}.goal{order:0;flex:0 1 auto;flex-flow:column;padding:5px 10px}#hud .hbtns .btn{min-height:48px}}
+@media(max-width:600px) and (max-height:640px) and (orientation:portrait){#title{padding-block:12px;gap:8px}#tbtns{gap:6px}#tbtns .btn{min-height:44px;padding-block:3px}#title #tnote{font-size:12.5px;padding:4px 10px}}
 @media(max-width:379px){.hbox{font-size:13px}.hrow{gap:6px}#bagBtn{padding-inline:5px}#menuBtn{padding-inline:8px;font-size:15px}.goal,.goal span{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 #film{position:fixed;z-index:40;inset:0;background:#1b2856;outline:0;transition:opacity .25s}#film.out{opacity:0}#film video{width:100%;height:100%;display:block}
