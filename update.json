@@ -1,5 +1,5 @@
 {
- "version": "0.36.0",
+ "version": "0.36.1",
  "shell": 1,
  "files": {
   "index.html": "8eae582190d89fc976c3591e696224ac63f36cc2c5f7337862916003265a021d",
@@ -15,7 +15,7 @@
   "js/comics.js": "bbe56acdacd225fb5199c3711de2d04ce6db9074c16275271621e98238191ded",
   "js/computer.js": "57646337485a4c005473fc999b96e1e50045677af43ee1b4617f643d04ba28e8",
   "js/film.js": "8c83b5202fbdbb1fcea1c4cf31468109c275ef7724db126a0c65f29905b4cbc2",
-  "js/game.js": "19997e1e8e6f02176bd2309d419a479ccd1a808631b0b7ddeafc6eb3bdbc9772",
+  "js/game.js": "8193a117866e03cf18323dd3751efd8c9c60ad734fa3f966609d4e714e032fa9",
   "js/gamepad.js": "5cbb3950c2514e8c9d600e18484f6713e9fbe2930abb6ef2cea29e5dae08af3c",
   "js/help.js": "b0f7f2cf6bf2e5e1770b19b31dfc44da0e5ac016cdd94fbbeec82049cb4e01cd",
   "js/maps.js": "24ce68e514228afda7e4074e60b17820ea3a9eeeae25d507a78e67034191ae9d",
@@ -24,7 +24,7 @@
   "js/nozoom.js": "814260aad546c892894696375b81cccda8570bc0782f54f49e6409cf5eb82bd3",
   "js/party.js": "0485a4ce7d89a77b83bf7e4e98d5ac7d9a46a2a2ea405029e8b285b3f72deb60",
   "js/save.js": "ce04c65baa2d5e1cbe29f1df70be8643b9c9532bf4a36565ca327798e9b6f450",
-  "js/script.js": "e856e32e0b0e886f61953ff4dd364d7950370a1e910cb73c6c44d9cede8ba2d5",
+  "js/script.js": "784ecd1ce6b639cda1fa4e3ff031a866483343936c4912a627a4523bde1ed496",
   "js/tv.js": "b679bbafb6e9501d0dd19e32a86b98468304f2572e2ba5242b27687e5cc767da",
   "js/ui.js": "bf3a42e1c41991a8798bb21aa18baecc2f92c2863ec19157d4747b624ab59715",
   "fonts/OFL.txt": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb",
