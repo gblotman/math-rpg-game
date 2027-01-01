@@ -22,7 +22,7 @@ const Art = (() => {
   /* ---------- דמויות 16×24 ---------- */
   const LOOKS = {
     teacher: { hair: '#8a4a2a', skin: '#eab88a', shirt: '#4c9a7a', pants: '#6a4a7a', long: 1, glasses: 1, adult: 1 },
-    teacher1: { hair: '#f6f7fb', skin: '#eab88a', shirt: '#3f6fa8', pants: '#5a4a3a', adult: 1, glasses: 1, brow: 1 },
+    teacher1: { hair: '#c4cad3', skin: '#eab88a', shirt: '#3f6fa8', pants: '#5a4a3a', adult: 1, glasses: 1, brow: 1 },
     guard: { hair: '#c9c9c9', skin: '#d79a6c', shirt: '#7fb0d8', pants: '#2e3a55', cap: '#2e3a55', adult: 1 },
     janitor: { hair: '#777', skin: '#c98a5e', shirt: '#3f6fb0', pants: '#3f6fb0', adult: 1, stache: 1 },
     secretary: { hair: '#a8502e', skin: '#eab88a', shirt: '#2f8a8a', pants: '#3a3f5a', long: 1, adult: 1 },
@@ -65,7 +65,7 @@ const Art = (() => {
       if (up) { r(3, 2, 10, 9, L.hair); r(4, 1, 8, 1, L.hair); r(4, 9, 8, 2, hs); if (L.long) { r(3, 9, 10, 5, L.hair); r(4, 13, 8, 1, hs); } }
       else if (side) { r(4, 1, 8, 3, L.hair); r(3, 2, 6, 8, L.hair); r(7, 5, 6, 6, L.skin); r(7, 10, 5, 1, ss); r(11, 7, 1, 2, INK); r(7, 4, 6, 1, hs); r(6, 7, 1, 2, ss); if (L.long) { r(2, 6, 4, 8, L.hair); r(2, 12, 4, 2, hs); } if (L.glasses) { r(10, 6, 3, 1, '#333'); r(7, 7, 3, 1, '#333'); } if (L.stache) r(10, 9, 3, 1, L.hair); }
       else { r(4, 1, 8, 1, L.hair); r(3, 2, 10, 5, L.hair); r(4, 5, 8, 6, L.skin); r(4, 10, 8, 1, ss); r(3, 7, 1, 2, L.skin); r(12, 7, 1, 2, L.skin); r(4, 4, 8, 1, hs); r(4, 5, 2, 1, L.hair); r(9, 5, 3, 1, L.hair); r(5, 7, 1, 2, INK); r(10, 7, 1, 2, INK); r(4, 9, 1, 1, '#e58a78'); r(11, 9, 1, 1, '#e58a78'); r(7, 9, 2, 1, '#a5493a'); if (L.long) { r(2, 4, 2, 10, L.hair); r(12, 4, 2, 10, L.hair); } if (L.glasses) { r(4, 6, 3, 1, '#333'); r(9, 6, 3, 1, '#333'); r(7, 7, 2, 1, '#333'); } if (L.stache) r(6, 9, 4, 1, L.hair); }
-      /* שיער קצר עם מצח גלוי ופאות, כדי ששיער לבן לא ייראה כמו כובע */
+      /* שיער קצר עם מצח גלוי ופאות, כדי ששיער בהיר לא ייראה כמו כובע */
       if (L.brow && side) { r(9, 3, 4, 2, L.skin); r(8, 2, 1, 1, hs); r(5, 5, 1, 3, hs); }
       else if (L.brow && !up) { r(5, 3, 6, 3, L.skin); r(8, 3, 3, 1, L.hair); r(6, 1, 1, 2, hs); r(9, 1, 1, 1, hs); r(3, 6, 1, 2, L.hair); r(12, 6, 1, 2, L.hair); }
       if (L.beard) { // זקן, כובע רחב שוליים ומיקרופון
