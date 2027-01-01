@@ -1,6 +1,6 @@
 /* made by tools/update-gimel.mjs */
 self.GIMEL = {
- "version": "f0f32c8b117b",
+ "version": "ab9a6ddca99a",
  "core": [
   "gimel-math-t2/favicon-robot2.svg",
   "gimel-math-t2/fonts/LICENSE-Assistant.txt",
