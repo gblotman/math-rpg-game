@@ -3,7 +3,7 @@
 const Save = (() => {
   const KEY = 'raanana-math-rpg-save-v1', GAME = 'raanana-math-rpg';
   const TOP = ['pv', 'add', 'mul', 'ops', 'ang', 'time', 'word'];
-  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, home: [], prac: 0, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: true, song: 0 } });
+  const fresh = () => ({ v: 1, hero: 'robot', map: 'home', x: 104, y: 124, hp: 40, lvl: 1, xp: 0, coins: 20, items: { snack: 2, choco: 0, icepop: 0 }, hats: [], hat: null, home: [], prac: 0, stickers: {}, flags: {}, stats: {}, best: {}, rap: 0, play: 0, opts: { sfx: true, music: false, sv: 50, mv: 50, song: 0 } });
   const int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   /* מקבל כל אובייקט ומחזיר שמירה תקינה: ערכים חסרים או מוזרים מוחלפים בברירת מחדל */
   function clean(s) {
@@ -25,8 +25,8 @@ const Save = (() => {
     f.at = int(s.at, 0, 9e15, 0); // מתי נשמר
     f.play = s.play ? 1 : 0; // 1 = ניצחו יצור, ומותר לשחק מיני-משחק אחד
     f.rap = int(s.rap, 0, 1e6, 0);
-    /* עד גרסה 0.13 הייתה מנגינה אחרת, כבויה כברירת מחדל. מי שמגיע משם שומע את השירים, ויכול להשתיק */
-    const p = o(s.opts); f.opts = { sfx: p.sfx !== false, music: 'song' in p ? !!p.music : true, song: int(p.song, 0, 999, 0) };
+    /* עד גרסה 0.35 לא היו עוצמות. שמירה משם מקבלת פעם אחת את ברירת המחדל החדשה: מוזיקה כבויה וצלילים ב-50% */
+    const p = o(s.opts); f.opts = { sfx: p.sfx !== false, music: 'mv' in p && !!p.music, sv: int(p.sv, 0, 100, 50), mv: int(p.mv, 0, 100, 50), song: int(p.song, 0, 999, 0) };
     return f;
   }
   const maxHp = s => 40 + (s.lvl - 1) * 5;

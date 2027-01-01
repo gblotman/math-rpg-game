@@ -9,7 +9,7 @@ const Film = (() => {
     /* הטלוויזיה גדולה ככל האפשר, והמסך שלה תמיד ביחס של הסרטון */
     const frame = t => { const W = innerWidth, H = innerHeight, b = Math.round(Math.max(10, Math.min(W, H) * .032)), k = t ? 9 / 16 : 16 / 9, top = Math.max(b * 2.3, t ? 58 : 0) /* האנטנה, ובטלפון לאורך גם הכפתור דלג */, w = Math.floor(Math.min(W - 2 * b - 20, (H - b * 4.6 - 16 - top) * k)); set.style.cssText = `--b:${b}px;--w:${w}px;--h:${Math.floor(w / k)}px;--top:${top}px`; };
    
-    const o = Save.load()?.opts || Sound.opt; v.playsInline = true; v.setAttribute('playsinline', ''); v.muted = !o.sfx && !o.music; let tall = null;
+    const o = Save.load()?.opts || Sound.opt; v.playsInline = true; v.setAttribute('playsinline', ''); v.muted = !o.sfx && !o.music; v.volume = Math.max(o.sfx ? o.sv : 0, o.music ? o.mv : 0) / 100; let tall = null;
     const end = () => { if (!now) return; now = null; mark(name); removeEventListener('resize', fit); box.classList.add('out'); v.pause(); for (const e of [$('#title'), $('#battle')]) e.inert = false; setTimeout(() => { box.remove(); v.removeAttribute('src'); v.load(); Sound.hold(false); finish(); }, 250); };
     const go = btn('▶', () => start(), 'gold play'), skip = btn('דלג', end, 'skip'); go.setAttribute('aria-label', 'לנגן את הסרטון'); go.hidden = true;
     const start = () => { go.hidden = true; v.play().catch(e => { if (now && e.name === 'NotAllowedError') { go.hidden = false; go.focus({ preventScroll: true }); } }); }; // הדפדפן לא מרשה צליל לפני לחיצה ראשונה

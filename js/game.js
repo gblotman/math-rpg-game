@@ -190,9 +190,21 @@ const Game = (() => {
     try { await navigator.clipboard.writeText(Save.text(s)); UI.toast('כאן אי אפשר להוריד קבצים, אז השמירה הועתקה כטקסט'); } catch { UI.toast('כאן אי אפשר להוריד קבצים'); }
   }
   function menu() {
-    const inB = !$('#battle').hidden; if (inB ? !$('#modal').hidden || !$('#mini').hidden : busy || UI.open()) return; Sound.hold(true); const d = h('div', 'body'), gr = h('div', 'grid2'); const tog = (k, n) => btn(`<b>${n}</b><small>${S.opts[k] ? 'פועל' : 'כבוי'}</small>`, b => { S.opts[k] = !S.opts[k]; Sound.opt[k] = S.opts[k]; if (k === 'music') { Sound.hold(false); Sound.refresh(); } /* מי שמדליק את המוזיקה שומע אותה מיד */ b.querySelector('small').textContent = S.opts[k] ? 'פועל' : 'כבוי'; save(); }, 'alt');
+    const inB = !$('#battle').hidden; if (inB ? !$('#modal').hidden || !$('#mini').hidden : busy || UI.open()) return; Sound.hold(true); const d = h('div', 'body'), gr = h('div', 'grid2');
+    /* שורה לכל ערוץ: כפתור הפעלה, ועוצמה בקפיצות של 10. k = פועל או כבוי, l = העוצמה */
+    const vol = (k, l, name) => {
+      const r = h('div', 'vol'), bar = h('input'); Object.assign(bar, { type: 'range', min: 0, max: 100, step: 10 }); bar.setAttribute('aria-label', 'עוצמת ' + name);
+      const put = (on, v) => {
+        S.opts[k] = Sound.opt[k] = on; S.opts[l] = v; Sound.level(l, v); show(); save();
+        if (k === 'music') { Sound.hold(!on); Sound.refresh(); } /* מי שמדליק את המוזיקה שומע אותה מיד */ else Sound.play('coin');
+      };
+      const set = v => { v = Math.max(0, Math.min(100, v)); put(v > 0, v); }, step = d => set((S.opts[k] ? S.opts[l] : 0) + d);
+      const on = btn('', () => S.opts[k] ? put(false, S.opts[l]) : put(true, S.opts[l] || 50), 'alt'), less = btn('−', () => step(-10), 'blue'), more = btn('+', () => step(10), 'blue');
+      const show = () => { const v = S.opts[k] ? S.opts[l] : 0; on.innerHTML = `<b>${name}</b><small>${v ? v + '%' : 'כבוי'}</small>`; on.setAttribute('aria-pressed', !!v); bar.value = v; bar.style.setProperty('--v', v + '%'); };
+      less.setAttribute('aria-label', name + ' חלש יותר'); more.setAttribute('aria-label', name + ' חזק יותר'); bar.oninput = () => set(+bar.value); show(); r.append(on, less, bar, more); return r;
+    };
     /* בזמן קרב אין שמירה, ייבוא ומסך פתיחה, כי הם היו קוטעים אותו */
-    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>עזרה</b><small>מקשים ומפלצות</small>', () => Help.open(menu), 'blue')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'), two = h('div', 'grid2'); two.append(tog('music', 'מוזיקה'), tog('sfx', 'צלילים')); snd.append(h('h3', '', 'צלילים ומוזיקה'), two); d.append(gr, snd, h('p', 'fine note', SCRIPT.notice), h('p', 'fine ver', 'גרסה 0.35.0')); UI.modal('תפריט', d);
+    gr.append(btn('<b>תעודה</b><small>מדבקות והתקדמות</small>', report, 'gold'), btn('<b>עזרה</b><small>מקשים ומפלצות</small>', () => Help.open(menu), 'blue')); if (!inB) gr.append(btn('<b>משחקים שמורים</b><small>החלפה, ייצוא וייבוא</small>', () => slots(), 'red'), btn('<b>מסך פתיחה</b><small>המשחק נשמר</small>', () => { save(); leave(); }, 'alt')); if (App.own) gr.append(btn('<b>יציאה מהמשחק</b><small>המשחק נשמר</small>', () => { save(); App.quit(); }, 'alt')); const snd = h('section', 'sound'); snd.append(h('h3', '', 'צלילים ומוזיקה'), vol('music', 'mv', 'מוזיקה'), vol('sfx', 'sv', 'צלילים')); d.append(gr, snd, h('p', 'fine note', SCRIPT.notice), h('p', 'fine ver', 'גרסה 0.36.0')); UI.modal('תפריט', d);
   }
   function enter(s) { S = s; Object.assign(Sound.opt, S.opts); $('#title').hidden = true;
     if (!S.flags.won) return loadMap(S.map, S.x, S.y, 'down');

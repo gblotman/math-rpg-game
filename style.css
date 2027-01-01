@@ -225,3 +225,9 @@ label.btn:focus-within{outline:3px solid var(--blue)}
 .ant,.ant:before,.ant:after{position:absolute;left:50%;bottom:100%}.ant:before,.ant:after{content:"";width:5px;height:calc(var(--b)*2.4);background:#a8b0be;border:1px solid var(--ink);transform-origin:50% 100%;transform:translateX(-50%) rotate(-42deg)}.ant:after{transform:translateX(-50%) rotate(42deg)}.tvset:after,.tvset:before{content:"";position:absolute;top:100%;width:calc(var(--b)*1.6);height:calc(var(--b)*.8);background:var(--ink);left:12%}.tvset:after{left:auto;right:12%}
 @keyframes tubeon{0%{clip-path:inset(49.5% 0);filter:brightness(3)}45%{clip-path:inset(49% 0)}100%{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){.tube video{animation:none}}
 @media(max-height:480px),(max-width:480px){#film.room .skip{left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));min-height:40px;padding:2px 10px;font-size:16px}}
+
+/* עוצמת המוזיקה והצלילים בתפריט */
+.vol{display:grid;grid-template-columns:minmax(84px,1.1fr) 52px minmax(40px,2fr) 52px;gap:8px;align-items:center}.vol .btn{min-width:0;min-height:52px}.vol .btn.blue{font-size:26px;font-weight:900;line-height:1}
+.vol input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:44px;margin:0;background:none;cursor:pointer}
+.vol input::-webkit-slider-runnable-track{height:16px;border:2px solid var(--ink);background:linear-gradient(to left,#5fae57 var(--v),#4a5470 var(--v))}.vol input::-moz-range-track{height:12px;border:2px solid var(--ink);background:linear-gradient(to left,#5fae57 var(--v),#4a5470 var(--v))}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:28px;margin-top:-8px;border:2px solid var(--ink);background:var(--sun)}.vol input::-moz-range-thumb{width:12px;height:24px;border:2px solid var(--ink);border-radius:0;background:var(--sun)}
