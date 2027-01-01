@@ -33,7 +33,7 @@ const Pad = (() => {
   /* סמן העכבר מוסתר מרגע שמשתמשים בגיים פד, וחוזר כשמזיזים את העכבר */
   const mouse = on => document.documentElement.classList.toggle('nomouse', !on);
   addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) mouse(true); }, true);
-  const use = () => { mouse(false); if (!document.body.classList.contains('gpad')) { document.body.classList.add('gpad'); document.body.classList.remove('touch'); } };
+  const use = () => { mouse(false); if (!document.body.classList.contains('gpad')) { document.body.classList.add('gpad'); } Game.hands(false); };
   function poll(t) {
     const all = pads(); if (!all.length) { run = false; old = { SEL: true }; dir = ''; Game.stick(0, 0); Mini.stick(0); return; } requestAnimationFrame(poll); if (document.hidden) return;
     const down = i => all.some(p => p.buttons[i]?.pressed), ax = i => all.map(p => p.axes[i] || 0).reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0); let x = ax(0), y = ax(1);

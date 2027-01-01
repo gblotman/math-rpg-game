@@ -1,5 +1,5 @@
 {
- "version": "0.38.1",
+ "version": "0.38.2",
  "shell": 1,
  "files": {
   "index.html": "8eae582190d89fc976c3591e696224ac63f36cc2c5f7337862916003265a021d",
@@ -15,8 +15,8 @@
   "js/comics.js": "bbe56acdacd225fb5199c3711de2d04ce6db9074c16275271621e98238191ded",
   "js/computer.js": "57646337485a4c005473fc999b96e1e50045677af43ee1b4617f643d04ba28e8",
   "js/film.js": "89583abff37edd3c3bbbf829cc59c8617a32e6d504ff17411fc8bffde5668194",
-  "js/game.js": "3fb1a079fbf2deebb39434dc5fb3c2673d493ebf52770d4feadd4e60e4a13675",
-  "js/gamepad.js": "5cbb3950c2514e8c9d600e18484f6713e9fbe2930abb6ef2cea29e5dae08af3c",
+  "js/game.js": "8118c7deedf24d08e7fd6a9a009dd59142ce21682dea218405777619e9bb27ca",
+  "js/gamepad.js": "43fed406089323433bb05a726d1a0d686415b90cf308d90182d14e69bcb0e4f1",
   "js/help.js": "b0f7f2cf6bf2e5e1770b19b31dfc44da0e5ac016cdd94fbbeec82049cb4e01cd",
   "js/maps.js": "24ce68e514228afda7e4074e60b17820ea3a9eeeae25d507a78e67034191ae9d",
   "js/math.js": "75c428eee75dd4af65b102c59028b287497d3b31ea7494c17fa43eff3503fed7",
