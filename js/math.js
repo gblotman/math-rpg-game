@@ -832,6 +832,12 @@ function angleSVG(deg,rot,L1,L2,color='#2b62c9',box=0){
 const cornerBtn='<button class="toolbtn" data-corner>פינת דף לבדיקה</button>';
 const randAng=t=>t==='right'?90:t==='acute'?R(22,72):R(108,160);
 function genAng(sub){
+  if(sub==='clockH'){/* נוסף במשחק הזה: בחצי השעה גם המחוג הקצר זז, ולכן 3:30 היא זווית חדה */
+    const h=P([1,2,3,4,7,8,9,10]),x=Math.abs(180-(h*30+15)),t=x<90?'acute':'obtuse';
+    return choiceQ({key:'gkh'+h,prompt:`השעון מראה את השעה ${h}:30. איזו זווית יוצרים <span class="hl">שני המחוגים</span>?`,visual:`<div class="clock">${clockSVG(h*60+30)}</div>`,
+      choices:['acute','right','obtuse'].map(k=>({label:'זווית '+ANG[k],value:k})),answer:t,c3:true,
+      hints:['זהירות: בחצי השעה המחוג הקצר כבר עבר את השעה, והוא נמצא באמצע הדרך לשעה הבאה.','רבע מהשעון (3 "קפיצות" של שעה) יוצר בדיוק פינה של דף. בין המחוגים יש יותר מזה או פחות?',ANGEX],
+      explain:`בשעה ${h}:30 המחוג הארוך על 6, והקצר באמצע הדרך בין ${h} ל-${h+1}. ביניהם יש ${x<90?'פחות':'יותר'} מרבע שעון, ולכן זו <b>זווית ${ANG[t]}</b>.`});}
   if(sub==='name'){const t=P(['acute','right','obtuse','acute','obtuse']),d=randAng(t),rot=R(0,359)*(Math.random()<.5?1:0)||R(0,3)*90,L1=R(70,105),L2=R(55,105);
     return choiceQ({key:'gn'+d+'_'+rot,prompt:'איזו זווית זו?',visual:`<div class="vcol corner-scope"><div class="angbox">${angleSVG(d,rot,L1,L2)}</div>${cornerBtn}</div>`,
       choices:['acute','right','obtuse'].map(k=>({label:'זווית '+ANG[k],value:k})),answer:t,c3:true,
@@ -955,12 +961,46 @@ const TOPICS=[
  {id:'word',name:'שאלות מילוליות',sub:'סיפורים עם מספרים',gen:genWord,subs:[...WP.map((_,i)=>i),'op','op','op'],hard:[...WPH.map((_,i)=>'h'+i)]},
 ];
 /* ================== המשחק ================== */
-const T_=Object.fromEntries(TOPICS.map(t=>[t.id,{name:t.name,sub:t.sub,gen:t.gen,subs:t.subs,hard:t.hard}]));
+/* הסיווג של המשחק, במקום זה של gimel-math-t2 (subs ו-hard ב-TOPICS למעלה לא בשימוש כאן).
+   subs = התקפה רגילה: קל עד בינוני, צעד אחד. hard = מכת על: בינוני פלוס עד קשה, כמה צעדים או מחשבה הפוכה.
+   סוג שמתאים לשתי הרמות מופיע בשתיהן, ו-FIT בוחר לפי המספרים: [תנאי להתקפה רגילה, תנאי למכת על] */
+const LEVELS={
+ pv:{subs:['digit','compose','composeH','value','valueWhich','expand','blocks','compare','compareExp','plusminus','plusminusH','build','wordsAny','between','hundreds','money','to1000','packs','props'],
+  hard:['regroup','packs','cards','desc','conv','conv','props','to1000','build']},
+ add:{subs:['tabCopy','tabCopy','tabAdd','tabAdd','sumConv','board','line','take','colAdd','colSub','colSub','rowAdd','rowSub','tens','pick','check'],
+  hard:['tabCopy','colAdd','colSub','colSub','rowSub','board','same','over','miss','missFirst','digit','digitH','zeros','zeros','chain','cmpNoCalc','mobile','ineq']},
+ mul:{subs:['prod','prod','div','div','missing','array','tf','which','family','multipleOf','chainMul'],
+  hard:['chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut','missingDiv','notMultiple','board','board']},
+ ops:{subs:['mul','mul','mulB','mulB','par','par','left','first','check','bigPar'],
+  hard:['two','cmp','pick','bigParH','long','long','where','miss','story']},
+ ang:{subs:['name','name','compare','pick','draw','draw','clock','shape','isAngle','name4','relation','extreme'],
+  hard:['compareH','poly','poly','extremeH','clockH']},
+ time:{subs:['read','read','which','words','toWords','set','set','h24','units','dur','digi','digi','early','arrive','end','end'],
+  hard:['readH','durH','digiH','digiH','window','start','two','seq','arrive','end']},
+ word:{subs:[0,1,2,3,4,5,6,7,8,9,10,11,14,15,16,17,18,19,20,21,22,23,24,'h2','op','op'],
+  hard:[5,12,13,24,'h0','h1','h3','h4','h5','h6','h7','h8','h9','h10']},
+};
+/* n = המספרים שבמפתח השאלה. one/more = המרה אחת / שתי המרות */
+const conv=(q,n)=>/[−-]/.test(q.key)?borrows(n[0],n[1]):carries(n[0],n[1]),C2=[(q,n)=>conv(q,n)===1,(q,n)=>conv(q,n)>1];
+const add1=[(q,n)=>carries(n[0],n[1])===1,(q,n)=>carries(n[0],n[1])>1],sub1=[(q,n)=>borrows(n[0],n[1])===1,(q,n)=>borrows(n[0],n[1])>1];
+const askTens=q=>/^pto/.test(q.key)&&q.answer%100>0,oddProp=q=>/סכום|גדולה/.test(q.key),has0=q=>q.key.includes('0');
+const tenFirst=n=>n.includes(2)&&n.includes(5);/* 2 × 5 = 10, ומשם קל */
+const FIT={
+ pv:{packs:[(q,n)=>n[1]<10,(q,n)=>n[1]>=10],props:[q=>!oddProp(q),oddProp],to1000:[q=>!askTens(q),askTens],build:[q=>!has0(q),has0]},
+ add:{tabCopy:C2,tabAdd:C2,colAdd:C2,rowAdd:C2,colSub:C2,rowSub:C2,pick:C2,check:C2,board:[q=>q.key.includes('false'),q=>q.key.includes('true')]},
+ mul:{chainMul:[(q,n)=>q.answer<=40||tenFirst(n),(q,n)=>q.answer>40&&!tenFirst(n)],chainMD:[,(q,n)=>n.length>3||n[0]>=24]},
+ ang:{poly:[,q=>q.answer>0]},
+ time:{digi:[(q,[s,e])=>s%5===0&&e%5===0||Math.floor(s/60)===Math.floor(e/60)],arrive:[(q,[t,a])=>Math.abs(t-a)<=20&&a%5===0,(q,[t,a])=>Math.abs(t-a)>20||a%5>0],
+  end:[(q,[,d])=>d<=60,(q,[s,d])=>d>60&&s%60+d%60>60],start:[,(q,[e,d])=>e%60<d%60],seq:[,(q,n)=>n[1]!==60]},
+ word:{0:add1,8:add1,16:add1,23:add1,24:add1,1:sub1,5:sub1,9:sub1,20:sub1},
+};
+const fits=(q,topic,hard,sub)=>{const f=FIT[topic]?.[sub]?.[hard?1:0];return !f||f(q,(q.key.match(/\d+/g)||[]).map(Number))};
+const T_=Object.fromEntries(TOPICS.map(t=>[t.id,{name:t.name,sub:t.sub,gen:t.gen,...LEVELS[t.id]}]));
 const bags={},recent={};
 /* שאלה אחת. בלי sub: עוברים על כל הסוגים לפי הסדר של שקית מעורבבת, ולא חוזרים על 40 השאלות האחרונות בנושא */
 function make(topic,hard,sub){const t=T_[topic],bk=topic+(hard?'!':''),old=recent[topic]=recent[topic]||[];let q;
   if(sub===undefined){if(!bags[bk]||!bags[bk].length)bags[bk]=shuffle(hard?t.hard:t.subs);sub=bags[bk].pop()}
-  for(let i=0;i<60;i++){q=t.gen(sub);if(q&&!old.includes(q.key))break}
+  for(let i=0;i<800;i++){const x=t.gen(sub);if(!x||!fits(x,topic,hard,sub))continue;q=x;if(!old.includes(x.key)||i>200)break}
   old.push(q.key);if(old.length>40)old.shift();
   q.topic=topic;q.sub=sub;q.hard=!!hard;return q}
 /* fill-in table: which digit belongs in every square ("row,column") */
